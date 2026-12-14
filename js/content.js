@@ -53,7 +53,7 @@ window.Studio = (() => {
   }
   function searchArtists(artists, query) {
     const term = query.trim().toLowerCase();
-    return artists.filter(a => [a.name, a.style, a.role, a.ig, a.label].join(' ').toLowerCase().includes(term));
+    return artists.filter(a => [a.name, a.style, a.role, a.ig].join(' ').toLowerCase().includes(term));
   }
   function portraitPath(artist) {
     const src = artist.photo;

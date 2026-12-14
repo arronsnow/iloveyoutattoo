@@ -703,7 +703,6 @@ window.StudioDesk = function (ui) {
       '/piercing/':'Body piercing','/piercing/#aftercare':'Piercing aftercare','/about/':'The shop','/guests/':'Guest artists','/events/':'Events','/store/':'Store','/aftercare/':'Aftercare',
       '/booking/':'Tattoo consult','/piercingbooking/':'Piercing consult'};
     team().forEach(a=>{if(a.slug)names['/team/#'+a.slug]=a.name;});
-    names['/team/#' + Studio.piercer(team()).slug] = 'Team · Body piercing';
     for(const [url,title] of Object.entries(names)) sel.add(new Option(title,url));
     sel.value=names[target]?target:'/';
     $('preview-dialog').showModal();

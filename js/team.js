@@ -4,12 +4,11 @@
   const grid = get('g-grid');
   const status = get('g-status');
   const pageSize = 12;
-  const {el, link, instagram, viewWork, availability, piercingDetails} = StudioTiles;
+  const {el, link, instagram, viewWork, availability} = StudioTiles;
   const filter = get('artist-filter');
   let active, selection, artists, tiles;
 
   function profile(info,a) {
-    if (a.service) return piercingDetails(info,a,false);
     info.append(el('div', 'acc-role overline', a.role || 'Artist'), el('h2', 'profile-name', a.name));
     if (a.style) info.append(el('div', 'acc-style', a.style));
     availability(info,a);
@@ -21,7 +20,6 @@
     const actions = el('div', 'acc-actions');
     actions.append(link('Consult with ' + a.name + ' →','/booking/#artist-' + a.slug,'btn-gold'));
     if (Studio.instagram(a.ig)) actions.append(instagram(a.ig));
-    if (a.slug === 'zoie') actions.append(link('Body piercing →','/piercing/'));
     actions.append(viewWork());
     if (bio.childElementCount) info.append(bio);
     info.append(actions);
@@ -66,16 +64,13 @@
   async function select(a, kind, updateHash) {
     const changed = active !== a;
     active = a;
-    const tabs = a.service ? { piercing:'Piercings' } : {work:'Current work',flash:'Available flash & art'};
-    if (a.slug === 'zoie') tabs.piercing = 'Piercings';
-    if (a.service) kind = 'piercing';
-    else if (!Object.hasOwn(tabs, kind)) kind = 'work';
-    const hash = a.slug + (kind === 'work' || a.service ? '' : '/' + kind);
+    const tabs = {work:'Current work',flash:'Available flash & art'};
+    if (!Object.hasOwn(tabs, kind)) kind = 'work';
+    const hash = a.slug + (kind === 'work' ? '' : '/' + kind);
     selection = hash;
     if (updateHash) history.replaceState(null, '', '#' + hash);
     if (changed) {
       tiles.activate(a);
-      get('g-tabs').hidden = !!a.service;
       get('g-tabs').replaceChildren();
       for (const [key, title] of Object.entries(tabs)) {
         const tab = el('button', 'btn-outline', title);
@@ -87,16 +82,16 @@
     for (const tab of get('g-tabs').children) {
       tab.setAttribute('aria-pressed', String(tab.dataset.kind === kind));
     }
-    get('g-title').textContent = a.name + '’s ' + (kind === 'work' ? 'work' : kind === 'flash' ? 'flash & art' : 'piercings');
+    get('g-title').textContent = a.name + '’s ' + (kind === 'work' ? 'work' : 'flash & art');
     get('g-count').textContent = '';
     get('g-pagination').style.display = 'none';
     grid.replaceChildren();
     status.hidden = false;
     status.textContent = 'Loading gallery…';
     try {
-      const all = await Studio.gallery(kind === 'piercing' ? 'zoie-piercing' : a.gallery || a.slug);
+      const all = await Studio.gallery(a.gallery || a.slug);
       if (selection !== hash) return;
-      const photos = all.filter(p => kind === 'piercing' || (p.kind || 'work') === kind);
+      const photos = all.filter(p => (p.kind || 'work') === kind);
       if (!photos.length) {
         status.textContent = kind === 'flash' ? 'No flash listed right now. Ask ' + a.name + ' about available designs.' :
           'More work coming soon.' + (a.ig ? ' Find ' + a.name + ' on Instagram for updates.' : '');
@@ -111,6 +106,12 @@
   }
   function followHash() {
     const [slug, kind] = location.hash.slice(1).toLowerCase().split('/');
+    // Send bookmarks for the retired service tile and portfolio tab to the dedicated page.
+    if ((slug === 'body-piercing' && !artists.some(a => a.slug === slug)) ||
+        (slug === 'zoie' && kind === 'piercing')) {
+      location.replace('/piercing/' + location.search);
+      return;
+    }
     filter.value = '';
     tiles.filter(artists);
     get('portfolio').hidden = false;
@@ -118,15 +119,12 @@
     select(artists.find(a => a.slug === slug) || artists[0], kind, false);
   }
   async function start() {
-    const [list, photos] = await Promise.all([window.studioArtists, Studio.gallery('zoie-piercing').catch(() => [])]);
-    const service = Studio.piercer(list);
-    // The service is a directory entry only. Keep the booking roster, staff
-    // records, gallery permissions and Fresh Ink ordering unchanged.
-    service.label = 'Body piercing';
-    service.shortLabel = 'Piercing';
-    service.cover = photos[0]?.src;
-    artists = list.slice();
-    artists.splice(1,0,service);
+    artists = await window.studioArtists;
+    if (!artists.length) {
+      status.textContent = 'No artists listed yet.';
+      filter.disabled = true;
+      return;
+    }
     tiles = StudioTiles.create(artists,profile,a => select(a,'work',true));
     filter.addEventListener('input',search);
     followHash();

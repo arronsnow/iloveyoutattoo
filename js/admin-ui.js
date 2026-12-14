@@ -245,7 +245,7 @@
 
       if (a.slug === 'zoie') {
         body.append(field(a, 'piercingIntro', 'Piercing introduction', {
-          textarea:true, rows:3, hint:'Appears on Body piercing and the piercing tile under Artists.'
+          textarea:true, rows:3, hint:'Appears on the Body piercing page.'
         }));
       }
       if (owner) body.append(desk.portfolioLink(a));

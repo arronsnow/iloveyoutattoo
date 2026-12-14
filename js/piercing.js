@@ -4,12 +4,26 @@
   const grid = get('piercing-grid');
   const status = get('g-status');
   const tabs = get('g-tabs');
-  const {el, link, viewWork, piercingDetails} = StudioTiles;
+  const {el, link, viewWork, availability, instagram} = StudioTiles;
   const short = {ears:'Ears', face:'Face', jewelry:'Jewelry'};
   const count = n => n + (n === 1 ? ' photo' : ' photos');
 
+  function piercingDetails(info, artist) {
+    info.append(el('div','acc-role overline','Resident piercer'),
+      el('h2','profile-name',artist.name),
+      el('div','acc-style','Placement & jewelry'));
+    availability(info,artist);
+    const intro = el('div','acc-bio');
+    intro.append(el('p','',artist.piercingIntro || 'Talk with us about placement, jewelry and the look you have in mind.'));
+    const actions = el('div','acc-actions');
+    actions.append(link('Piercing consult →','/piercingbooking/','btn-gold'), viewWork('View piercings ↓'));
+    if (Studio.instagram(artist.ig)) actions.append(instagram(artist.ig));
+    if (artist.hasProfile) actions.append(link('Tattoo profile →','/team/#zoie'));
+    info.append(intro,actions);
+  }
+
   function profile(info, entry) {
-    if (entry.service) return piercingDetails(info,entry,true);
+    if (entry.service) return piercingDetails(info,entry);
     info.append(el('div','acc-role overline','Portfolio · ' + count(entry.photos.length)),
       el('h2','profile-name',entry.name));
     const samples = el('div','collection-samples');

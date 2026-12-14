@@ -36,22 +36,6 @@ window.StudioTiles = (() => {
     if (artist.walkIns) box.append(el('p','','Walk-ins · ' + artist.walkIns));
     if (box.children.length) info.append(box);
   }
-  function piercingDetails(info,artist,standalone) {
-    info.append(el('div','acc-role overline',standalone ? 'Resident piercer' : 'Body piercing'),
-      el('h2','profile-name',artist.name),
-      el('div','acc-style',standalone ? 'Placement & jewelry' : 'Resident piercer'));
-    availability(info, artist);
-    const intro = el('div','acc-bio');
-    intro.append(el('p','',artist.piercingIntro || 'Talk with us about placement, jewelry and the look you have in mind.'));
-    const actions = el('div','acc-actions');
-    actions.append(link('Piercing consult →','/piercingbooking/','btn-gold'),
-      standalone ? viewWork('View piercings ↓') : link('Piercing gallery →','/piercing/','btn-ig see-portfolio'));
-    if (!standalone) actions.append(link('Aftercare ↓','/piercing/#aftercare'));
-    if (Studio.instagram(artist.ig)) actions.append(instagram(artist.ig));
-    if (standalone && artist.hasProfile) actions.append(link('Tattoo profile →','/team/#zoie'));
-    info.append(intro,actions);
-  }
-
   function create(entries, renderDetails, choose) {
     const acc = get('acc');
     const panels = new Map();
@@ -60,8 +44,7 @@ window.StudioTiles = (() => {
     function panel(a) {
       const row = el('article', 'acc-panel');
       row.id = 'panel-' + a.slug;
-      const label = a.label || a.name;
-      if (a.service) row.classList.add('service-tile');
+      const label = a.name;
       if (a.collection) row.classList.add('collection-tile');
       const photo = el('div', 'acc-photo');
       const img = new Image();
@@ -74,19 +57,12 @@ window.StudioTiles = (() => {
       const name = el('button', 'acc-name');
       name.setAttribute('aria-label', label);
       name.setAttribute('aria-controls', 'info-' + a.slug);
-      if (a.photo || a.cover) {
+      if (a.photo) {
         const thumb = new Image();
         thumb.alt = '';
         thumb.onerror = () => thumb.replaceWith(initial(a));
-        thumb.src = a.cover || img.src;
-        if (a.cover) {
-          const cover = new Image();
-          cover.alt = '';
-          cover.className = 'service-cover';
-          cover.onerror = () => cover.remove();
-          cover.src = a.cover;
-          photo.append(cover);
-        } else Studio.framePortrait(thumb,a);
+        thumb.src = img.src;
+        Studio.framePortrait(thumb,a);
         name.append(thumb);
       } else name.append(initial(a));
       name.append(el('span', 'tile-name', label));
@@ -190,5 +166,5 @@ window.StudioTiles = (() => {
     requestAnimationFrame(() => requestAnimationFrame(() => acc.classList.add('ready')));
     return { activate,filter };
   }
-  return { create, el, link, instagram, viewWork, availability, piercingDetails };
+  return { create, el, link, instagram, viewWork, availability };
 })();

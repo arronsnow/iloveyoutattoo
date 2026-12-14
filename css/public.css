@@ -734,9 +734,7 @@
 /* Use the artist controls for the studio's piercing work at every width. */
 .work-paths { display:flex; align-items:center; gap:clamp(18px,2.3vw,42px); }
 #artist-index .tile-name:has(+ .tile-short),.tiles .tile-short { display:none; }
-.acc-photo .service-cover { transition:opacity .28s; }
-.open .acc-photo .service-cover { opacity:0; }
-.collection-tile .acc-photo img,.acc-photo img.service-cover { object-position:center; }
+.collection-tile .acc-photo img { object-position:center; }
 .piercing-directory #artist-index { justify-content:center; }
 .piercing-directory .acc-name { flex:1 1 0; min-width:0; }
 .collection-samples { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:24px; }
@@ -745,7 +743,6 @@
 .collection-samples button:hover img { transform:scale(1.05); }
 .directory .collection-tile .profile-name { font-size:clamp(34px,3.25vw,54px); }
 @media (min-width:1000px) {
-  .page-team .acc.tiles { --tile:clamp(36px,5.35vw - 18px,78px); }
   .piercing-directory .acc.tiles { --tile:clamp(96px,10.6vw,166px); max-width:1440px; margin-inline:auto; }
   .piercing-directory .tiles .acc-panel { --expanded:calc(100cqw - var(--others) * (var(--tile) + var(--seam)) - .1px); }
 }

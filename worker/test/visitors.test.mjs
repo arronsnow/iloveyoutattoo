@@ -102,7 +102,36 @@ test('the piercing profile uses the same hours and portrait without changing the
   assert.equal(roster.length,2);
   assert.equal(person.service,undefined);
   assert.equal(Studio.piercer([]).hasProfile,false);
-  assert.equal(Studio.searchArtists([...roster,{...entry,label:'Body piercing'}],'body piercing').length,1);
+  assert.equal(Studio.searchArtists(roster,'Zoie').length,1);
+});
+
+test('Artists builds tiles from the roster alone and routes old piercing bookmarks separately', async () => {
+  const roster = [{slug:'jenni',name:'Jenni'},{slug:'zoie',name:'Zoie'}];
+  const previews = [], loads = [], redirects = [];
+  const location = {hash:'#zoie',search:'',replace:path=>redirects.push(path)};
+  const nodes = {};
+  const node = () => ({children:[],style:{},replaceChildren(){this.children=[];},
+    append(item){this.children.push(item);},setAttribute(){},addEventListener(){},scrollIntoView(){}});
+  const directory = {create(entries) {
+    previews.push(...entries);
+    return {activate(){},filter(){}};
+  }, el:(_tag,_cls,label)=>({...node(),dataset:{},label})};
+  const context = {
+    document:{getElementById:id=>nodes[id] ||= node()},location,StudioTiles:directory,
+    Studio:{gallery:async id=>{loads.push(id);return [];}},
+    window:{studioArtists:Promise.resolve(roster),addEventListener:(event,fn)=>{context[event]=fn;}}
+  };
+  vm.runInNewContext(read('js/team.js'),context);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(previews.map(a=>a.slug),['jenni','zoie']);
+  assert.deepEqual(loads,['zoie']);
+  assert.deepEqual(nodes['g-tabs'].children.map(b=>b.label),['Current work','Available flash & art']);
+  for (const hash of ['#body-piercing','#zoie/piercing']) {
+    location.hash = hash;
+    context.hashchange();
+  }
+  assert.deepEqual(redirects,['/piercing/','/piercing/']);
+  assert.deepEqual(loads,['zoie']);
 });
 
 test('piercing groups preserve gallery order and accept ungrouped uploads without empty tiles', () => {

@@ -114,7 +114,7 @@ If enabled, use a fresh browser profile and check refusal, acceptance, and withd
 ### Visitor checks
 
 - In **Homepage**, choose a landscape image from the shop, preview the draft at desktop and phone widths, then restore the team photo. A removed gallery photo falls back to the original cover. The shop story uses the first available gallery photo different from the cover.
-- Search the team by name or style. Visit `/team/#zoie/piercing`, check the gallery tabs, open an image and close it with Escape. At widths of 1,000 pixels and above, select a vertical tile by click or arrow key. Check the portrait chooser on a phone. Missing portraits show the shop logo in the tiles and an initial in the phone chooser. The original photos stay intact when repositioned.
+- Search the team by name or style. Visit `/team/#zoie` and check her tattoo work and flash. Confirm Zoie appears once in Artists and that the Body piercing page has its own gallery. Older links to `/team/#body-piercing` and `/team/#zoie/piercing` open `/piercing/`. Open a photo and close it with Escape. At widths of 1,000 pixels and above, select a vertical tile by click or arrow key. Check the portrait chooser on a phone. Missing portraits show the shop logo in the tiles and an initial in the phone chooser. The original photos stay intact when repositioned.
 - Choose a tattoo consult from an artist profile. The request page reminds the visitor which name to include. The form receives no automatic artist selection. Confirm that the piercing link opens the separate piercing form.
 - Confirm that the walk-in hours, phone number and map destination match **Studio details** and **Shop hours**. Analytics and checkout behavior follow **Connections** and **Payments**.
 
