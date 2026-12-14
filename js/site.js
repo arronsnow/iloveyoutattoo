@@ -59,6 +59,25 @@
     return site;
   }
 
+  const links = window.StudioLinks;
+  // A preview must never submit a booking or load a third-party form.
+  window.mountStudioForm = function (frame,url) {
+    const src = links.embedded(url);
+    if (!src) { frame.remove(); return; }
+    if (window.ILYTPreview) {
+      const panel = document.createElement('div');
+      panel.className = 'form-preview';
+      const heading = document.createElement('strong');
+      heading.textContent = frame.title;
+      const source = document.createElement('span');
+      source.textContent = url;
+      panel.append(heading,source,'Submissions are disabled in preview.');
+      frame.replaceWith(panel);
+      return;
+    }
+    frame.src = src;
+  };
+
   function render(site) {
     derive(site);
     document.querySelectorAll('[data-site]').forEach(function (el) {
@@ -75,13 +94,39 @@
     });
 
     document.querySelectorAll('[data-site-href]').forEach(function (el) {
-      var value = dig(site, el.getAttribute('data-site-href'));
+      const key = el.getAttribute('data-site-href');
+      let value = dig(site,key);
+      if (key.startsWith('social.')) {
+        value = links.social(key.slice(7),value);
+        if (!value) {
+          el.removeAttribute('href');
+          el.hidden = true;
+          return;
+        }
+      }
       if (value) el.setAttribute('href', value);
+    });
+    document.querySelectorAll('[data-instagram-name]').forEach(el => {
+      el.textContent = links.instagramName(site);
+    });
+    document.querySelectorAll('[data-form-link]').forEach(el => {
+      const url = links.form(site,el.dataset.formLink);
+      if (url) el.href = url;
+      else el.href = site.emailHref || 'mailto:iloveyoutattoo143@gmail.com';
+    });
+    document.querySelectorAll('[data-studio-form]').forEach(frame => {
+      window.mountStudioForm(frame,links.form(site,frame.dataset.studioForm));
     });
   }
 
   window.studioSite = fetch('/data/site.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (site) { render(site); return site; })
-    .catch(function () { return {}; });
+    .catch(function () {
+      // If site.json is temporarily unavailable, retain the original form links.
+      document.querySelectorAll('[data-studio-form]').forEach(frame => {
+        window.mountStudioForm(frame,links.form({},frame.dataset.studioForm));
+      });
+      return {};
+    });
 })();

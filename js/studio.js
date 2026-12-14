@@ -91,10 +91,10 @@
   }
   async function guests() {
     const site = await window.studioSite;
-    const url = Studio.link(site.guestForm, 'jotform.com');
+    const url = StudioLinks.form(site,'guestForm');
     const apply = byId('guest-apply');
     if (url) {
-      const studioForm = url.split('?')[0] === 'https://www.jotform.com/app/251847711631154';
+      const studioForm = StudioLinks.shared(site);
       if (!studioForm) document.querySelector('.page-hero-sub').textContent =
         'Planning a visit to Maryville? Request a guest spot using the form below.';
       const emailLink = element('a', 'btn-outline', 'Email a guest request →');
@@ -104,11 +104,8 @@
       apply.textContent = studioForm ? 'Studio appointment form ↗' : 'Open guest form in new tab ↗';
       const frame = element('iframe', 'guest-form');
       frame.title = studioForm ? 'Tattoo appointment request' : 'Guest artist spot request';
-      if (window.ILYTPreview) {
-        frame.srcdoc = '<p style="padding:2rem;font:16px system-ui">Jotform is disabled while previewing changes.</p>';
-        frame.style.height = '120px';
-      } else frame.src = studioForm ? url + '?appEmbedded=1' : url;
       byId('guest-request').after(frame);
+      window.mountStudioForm(frame,url);
     } else {
       apply.href = email(site, 'Guest spot request');
     }

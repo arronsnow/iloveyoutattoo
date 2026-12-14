@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/css/catalog-art.css">
 <link rel="stylesheet" href="/admin/studio.css">
 <link rel="stylesheet" href="/admin/payments.css">
+<link rel="stylesheet" href="/admin/connections.css">
 <script src="/js/theme.js"></script>
 </head>
 <body>
@@ -59,6 +60,7 @@
       <button id="menu" aria-expanded="false" aria-controls="nav">Menu ▾</button>
       <nav class="adm-nav" aria-label="Manage studio" id="nav">
         <button data-panel="overview" class="on">Overview</button>
+        <button data-panel="connections">Connections</button>
         <button data-panel="history">Update history</button>
         <div class="adm-nav-sep">Artists &amp; work</div>
         <button data-panel="artists">The team</button>
@@ -93,6 +95,12 @@
         <h1>Studio <em>overview</em></h1>
         <p class="adm-sub" id="intro">Loading studio details…</p>
         <div id="overview-body"></div>
+      </section>
+      <section class="adm-panel" id="p-connections">
+        <h2>Connections</h2>
+        <p class="adm-sub">Manage the links and services your website uses. Status reflects the settings in your draft. Sign in to each service to check account access.</p>
+        <div id="connection-list"></div>
+        <div class="connection-contact">Studio inquiries <button id="connection-contact" class="desk-link"></button></div>
       </section>
       <section class="adm-panel" id="p-history">
         <h2>Update history</h2>
@@ -206,7 +214,7 @@
 
       <section class="adm-panel" id="p-shop">
         <h2>Shop details</h2>
-        <p class="adm-sub">Update contact details, social links and the homepage tagline. The guest request form is under Guest artists.</p>
+        <p class="adm-sub">Update contact details, social links and the homepage tagline. Manage booking forms and other services in Connections.</p>
         <div id="shop-form"></div>
       </section>
 
@@ -257,6 +265,18 @@
   </div>
 </div>
 
+<dialog id="connection-dialog" aria-labelledby="connection-heading">
+  <div class="dialog-body">
+    <div class="eyebrow">Connections</div>
+    <h2 id="connection-heading"></h2>
+    <div id="connection-fields"></div>
+    <p id="connection-error" class="desk-warning" role="alert" hidden></p>
+    <div class="desk-actions">
+      <button type="button" class="adm-btn" id="connection-cancel">Cancel</button>
+      <button type="button" class="adm-btn primary" id="connection-save">Add to draft</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="payment-dialog" aria-labelledby="payment-heading">
   <div class="dialog-body">
     <div id="payment-caption" class="eyebrow"></div>
@@ -306,6 +326,8 @@
 <script src="/js/catalog-art.js"></script>
 <script src="/js/admin-store.js"></script>
 <script src="/js/admin-payments.js"></script>
+<script src="/js/connections.js"></script>
+<script src="/js/admin-connections.js"></script>
 <script src="/js/admin-changes.js"></script>
 <script src="/js/admin-studio.js"></script>
 <script src="/js/admin-ui.js"></script>

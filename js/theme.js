@@ -27,7 +27,7 @@
     if(!a)return;
     e.preventDefault();
     const url = new URL(a.href);
-    if(url.origin !== location.origin || ['/booking/','/piercingbooking/','/tattoobooking/'].includes(url.pathname) || url.pathname.startsWith('/admin')) return;
+    if(url.origin !== location.origin || url.pathname==='/tattoobooking/' || url.pathname.startsWith('/admin')) return;
     url.searchParams.set('studio-preview','1');
     location.href=url.href;
   },true);

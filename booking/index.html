@@ -56,7 +56,7 @@
     .consult-fact dd { color: var(--muted); margin: 0; }
 
     /* ── the JotForm app embed ── */
-    .consult-form { position: sticky; top: 84px; }
+    .consult-form { position: sticky; top: 84px; min-width:0; max-width:100%; }
     .consult-form-frame {
       background: var(--bg2);
       border: 1px solid var(--border);
@@ -163,15 +163,14 @@
       <div class="consult-form-frame">
         <div class="consult-form-label">Tattoo Appointment Request</div>
         <iframe
-          id="JotFormIFrame-251847711631154"
+          data-studio-form="tattooForm"
           title="Tattoo Appointment Request"
           allow="geolocation; microphone; camera"
-          src="https://www.jotform.com/app/251847711631154?appEmbedded=1"
           loading="lazy"></iframe>
       </div>
       <p class="consult-form-fallback">
         Form not loading?
-        <a href="https://www.jotform.com/app/251847711631154" target="_blank" rel="noopener">Open it in a new tab →</a>
+        <a data-form-link="tattooForm" href="https://www.jotform.com/app/251847711631154" target="_blank" rel="noopener">Open it in a new tab →</a>
       </p>
     </div>
   </div>
@@ -188,11 +187,11 @@
         <div class="alt-badge">Follow along</div>
         <div class="alt-title">See it <em>first</em></div>
         <p class="alt-desc">Flash drops, guest artist announcements and last-minute openings go up on Instagram before anywhere else. Tag us in your healed work - we love seeing it.</p>
-        <span class="btn-outline">@iloveyou.tattoo →</span>
+        <span class="btn-outline"><span data-instagram-name>@iloveyou.tattoo</span> →</span>
       </a>
     </div>
     <div class="info-note">
-      <p><strong>Not sure who to ask for?</strong> Leave the artist blank on the form, or message us at <a data-site-href="emailHref" href="mailto:iloveyoutattoo143@gmail.com" style="color:var(--gold-lt)"><span data-site="email">iloveyoutattoo143@gmail.com</span></a> or on <a data-site-href="social.instagram" href="https://instagram.com/iloveyou.tattoo" style="color:var(--gold-lt)">Instagram</a> - we'll point you in the right direction.</p>
+      <p><strong>Not sure who to ask for?</strong> Leave the artist blank on the form, or message us at <a data-site-href="emailHref" href="mailto:iloveyoutattoo143@gmail.com" style="color:var(--gold-lt)"><span data-site="email">iloveyoutattoo143@gmail.com</span></a><span class="social-phrase"> or on <a data-site-href="social.instagram" href="https://instagram.com/iloveyou.tattoo" style="color:var(--gold-lt)">Instagram</a></span> - we'll point you in the right direction.</p>
     </div>
   </div>
 
@@ -216,24 +215,26 @@
         <div class="footer-heading">Contact</div>
         <div class="footer-links">
           <a data-site-href="phoneHref" href="tel:8657241322"><span data-site="phone">(865) 724-1322</span></a>
-          <a href="mailto:iloveyoutattoo143@gmail.com">Email us</a>
+          <a data-site-href="emailHref" href="mailto:iloveyoutattoo143@gmail.com">Email us</a>
           <a data-site-href="social.instagram" href="https://instagram.com/iloveyou.tattoo">Instagram</a>
         </div>
       </div>
     </div>
     <div class="footer-bottom">
       <span>© 2025 I Love You Tattoo · Maryville, TN</span>
-      <span>(865) 724-1322</span>
+      <span data-site="phone">(865) 724-1322</span>
     </div>
   </footer>
   <div class="bottom-bar">
     <span>© 2025 I Love You Tattoo · Est. 2021 · Maryville, TN · 143 Cherokee Heights Drive</span>
-    <span>(865) 724-1322 · iloveyoutattoo143@gmail.com</span>
+    <span><span data-site="phone">(865) 724-1322</span> · <span data-site="email">iloveyoutattoo143@gmail.com</span></span>
     <a class="staff-cog" href="/admin/" aria-label="Staff sign in" title="Staff sign in">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
     </a>
   </div>
+  <script src="/js/connections.js"></script>
   <script src="/js/site.js"></script>
+  <script src="/js/analytics.js"></script>
   <script src="/js/content.js"></script>
   <script src="/js/main.js"></script>
 </body>

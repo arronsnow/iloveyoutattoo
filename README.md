@@ -36,6 +36,7 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 | Update the roster | In **The team**, add or edit the name, bio, style, role and Instagram username. Use **Change portrait** to upload directly. New page addresses and gallery IDs are generated automatically. Reordering changes the menu and team page. |
 | Set hours | Use **Artist schedules** for the entire roster. Use **Shop hours** for each day’s walk-in times. Change the general appointment note in **Studio details**. |
 | Feature work | In **Fresh Ink**, pick an image or leave the first current work photo selected. Use the arrows for a custom homepage order. Add an optional Instagram post URL. This is a manual link, with the artist’s profile as the default. |
+| Connections | **Connections** brings booking forms, studio social links, Google reviews, payments and analytics together. It is available to owners. |
 | Guest spots | **Guest artists** lets you replace the temporary studio Jotform, add guest photos, search by name, and edit names, handles and visit details. Blank handles keep the photo unlinked. Select **Skip link** to clear the reminder. |
 | Shop and artist photos | In **Photo galleries**, tap **First** to bring a photo to the front or use the arrows to move it one place. Assign work to Current work or Available flash & art. The shop wall shows the latest uploads first in groups of 30. Off portfolio hides a file from the grid only. |
 | Events | Enter dates, location, links and attending artists in **Events**. Enter the same date twice for a one-day event. Add photos directly to the event and choose the cover. Visitors can open the whole album. Dates move to the archive on Maryville time. |
@@ -43,6 +44,18 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 | Checkout | In **Payments**, add hosted links for one or more providers. Choose **Email** for inquiries without checkout. |
 | Care guides | Review each draft with the studio, edit one step per line and choose whether it appears. The fourth guide is on **Piercing**. |
 | Reminders | Import the calendar file from **Overview** once. The review repeats on the first of each month. |
+
+### Connections guide for owners
+
+Choose **Connections** in the sidebar. The cards describe your current settings, including draft edits. An address can have the right format even if the provider has deactivated it. Check that each link belongs to the studio and opens the right page. Never paste passwords, API keys, private dashboard URLs or customer data into the public site.
+
+1. **Jotform** controls tattoo and piercing consults, including their open-in-new-tab links. For guest artists, use the tattoo form until a dedicated request form is ready. In shared mode the guest link follows edits to the tattoo link. You can switch to a separate public Jotform or email only. The **Guest artists** panel edits the same guest link.
+2. **Instagram** accepts a studio profile link or handle. **Guest links** filters the guest list to profiles that need attention. Artist handles and Fresh Ink post links stay under their own editors. There is no automatic Instagram import.
+3. **Payments** counts in-stock choices that have at least one active checkout destination. Use **Manage payments** to edit links and **Preview store** to try a selection.
+4. **Facebook** and **Google reviews** set the studio page and review invitation. Clear a social link to hide it. Manage displayed testimonials in **Reviews**.
+5. **Google Analytics** starts off. Enter the public GA4 [measurement ID](https://support.google.com/analytics/answer/9539598) and enable the visitor prompt only if the shop chooses to use Analytics. Check the studio's privacy disclosures and analytics settings first. Reports are viewed in the studio's Google account. You can turn analytics off without removing the ID.
+
+**Add to draft** stages an edit. **Preview site** includes tattoo and piercing consults, with inert panels that show the destination instead of loading a form. **Review changes** shows the before and after values. Use **Update history** to undo a published edit. The offline demo uses simulated services and resets on reload.
 
 ### Store guide for owners
 
@@ -88,11 +101,17 @@ Publishing a restore creates a new update. Uploaded photos and newly created por
 - Deploy the [updated admin Worker](worker/README.md) to the existing installation first. It must accept owner-only `POST /publish`, `GET /history` and `GET /history/:sha` requests and preserve existing sign-ins and artist routes. Publishing the static site alone cannot upgrade the Worker.
 - Release the reviewed static pages and verify a real owner login, a small approved update, the resulting public pages and Jotform links. Account and billing changes are unnecessary for this release.
 
+### Analytics checks
+
+The analytics loader runs only on the HTTPS production domains `iloveyou.tattoo` and `www.iloveyou.tattoo` after visitor opt-in. The editor, previews and local servers send no tag requests. The visitor can change their choice from the footer. Changing the measurement ID prompts again. If browser storage is unavailable the choice lasts for the current page. The analytics prompt only controls the site's Google tag. Booking embeds and external provider pages are separate.
+
+If enabled, use a fresh browser profile and check refusal, acceptance, and withdrawal before relying on reports. Check requests and the intended Google property after opt-in. Tests simulate the tag and cannot confirm the shop's account setup.
+
 ## Content files
 
 The site uses directory URLs such as `/team/` and `/about/`. Shared page code is in `js/`, with the editor in `admin/` and its sign-in service in `worker/`. The older files under `pages/` are legacy pages.
 
-The roster is in `data/artists.json`. Shop details, hours and the guest form are in `data/site.json`. Events, products and guides live in `data/events.json`, `data/store.json` and `data/aftercare.json`. A gallery in `data/galleries/` can contain path strings or objects with a `src` and metadata. The Worker appends uploads. The editor and site display these lists in reverse order, except the existing curated guest list. No filename counts need updating.
+The roster is in `data/artists.json`. Shop details, hours, Jotform URLs, public social links and analytics settings are in `data/site.json`. Events, products and guides live in `data/events.json`, `data/store.json` and `data/aftercare.json`. A gallery in `data/galleries/` can contain path strings or objects with a `src` and metadata. The Worker appends uploads. The editor and site display these lists in reverse order, except the existing curated guest list. No filename counts need updating.
 
 ## Google reviews
 

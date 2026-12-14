@@ -5,7 +5,7 @@ window.StudioChanges = (() => {
   const D = window.ILYData;
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const labels = {ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
-    guestForm:'Guest request form', featuredPhoto:'Featured photo', hidden:'Visibility',
+    guestForm:'Guest request form', tattooForm:'Tattoo form', piercingForm:'Piercing form', social:'Social links', analytics:'Google Analytics', featuredPhoto:'Featured photo', hidden:'Visibility',
     appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', url:'Link', stock:'Quantity', variants:'Options', category:'Product type', paymentLinks:'Payment links', pausedPayments:'Paused providers', emailOnly:'Email only'};
   function changedFields(before, after) {
     return [...new Set([...Object.keys(before), ...Object.keys(after)])]
@@ -46,9 +46,14 @@ window.StudioChanges = (() => {
       }
     }
     if (key === 'site') {
-      for (const [field, label] of Object.entries({phone:'Phone', email:'Email', tagline:'Tagline', guestForm:'Guest form'})) {
+      for (const [field, label] of Object.entries({phone:'Phone', email:'Email', tagline:'Tagline', guestForm:'Guest form', tattooForm:'Tattoo form', piercingForm:'Piercing form'})) {
         compare(label, before[field], after[field]);
       }
+      for (const [field,label] of Object.entries({instagram:'Instagram',facebook:'Facebook',googleReview:'Google reviews'})) {
+        compare(label,before.social?.[field],after.social?.[field]);
+      }
+      compare('Analytics ID',before.analytics?.measurementId,after.analytics?.measurementId);
+      compare('Analytics consent prompt',before.analytics?.enabled?'On':'Off',after.analytics?.enabled?'On':'Off');
       const hours = h => h.closed ? 'Closed' : h.appointmentOnly ? 'By appointment' : [h.open,h.close].join(' – ');
       for (const day of (after.hours || [])) {
         const old = before.hours?.find(h => h.day === day.day);

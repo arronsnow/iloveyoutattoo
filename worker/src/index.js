@@ -166,6 +166,12 @@ export default {
         const prepared = {};
         for (const [p, content] of Object.entries(files)) {
           if (typeof content !== 'string') return json(env, { error: `bad content for ${p}` }, 400);
+          if (p === 'data/site.json' && user.role === 'owner') {
+            let error;
+            try { error = globalThis.StudioLinks.check(JSON.parse(content)); }
+            catch { error = 'Check the studio settings.'; }
+            if (error) return json(env, {error}, 400);
+          }
           if (p === 'data/store.json' && user.role === 'owner') {
             let error;
             try { error = globalThis.StudioCatalog.check(JSON.parse(content)); }

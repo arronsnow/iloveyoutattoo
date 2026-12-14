@@ -28,6 +28,10 @@ The owner editor sends a single authenticated `POST /publish` with serialized co
 
 The existing `/save` and `/upload` routes remain for older clients and artists. Deploy the updated Worker before the static admin. Preserve the existing user namespace, secrets, origin and publishing branch. Before using a test deployment, give it an isolated repository target and staff namespace.
 
+## Connections
+
+The owner editor and both Worker write routes use the same `js/connections.js` checks for `data/site.json`. Keep that file and `js/catalog.js` available when building the Worker. Older snapshots without booking settings use the previous tattoo and piercing form URLs. Analytics stays off when its settings are absent. No provider API credentials are required for these public links.
+
 ## Store listings
 
 Keep the repository's `js/catalog.js` file available when building the Worker from `worker/`. Both the site and Worker use it for stock, gift amounts and hosted link validation. The owner routes validate `data/store.json` before writing. No payment keys are used. Store images and listing changes publish in the same update as other owner changes.

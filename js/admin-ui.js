@@ -668,9 +668,9 @@
       !g.title.trim() || !g.steps.length || (g.source && !Studio.link(g.source)))) return 'Check the title, instructions and reference link on each guide.';
     if (dirty.has('site')) {
       const s = D.get('site');
-      if (Object.values(s.social || {}).some(value => value && !Studio.link(value) && !/^http:\/\/(www\.)?facebook\.com\//i.test(value))) return 'Check your studio social links. Use full HTTPS addresses.';
+      const issue = StudioLinks.check(s);
+      if (issue) return issue;
       if (s.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) return 'Check the studio email address.';
-      if (s.guestForm && !Studio.link(s.guestForm, 'jotform.com')) return 'Use an HTTPS Jotform link or leave the guest form blank.';
       if (s.hours.some(h => !h.closed && !h.appointmentOnly && (!h.open.trim() || !h.close.trim()))) return 'Enter both walk-in times or select By appointment.';
     }
     for (const key of dirty) {
@@ -775,7 +775,7 @@
     f.appendChild(field(s.address, 'zip', 'ZIP'));
 
     s.social = s.social || {};
-    f.appendChild(field(s.social, 'instagram', 'Instagram URL'));
+    f.appendChild(field(s.social, 'instagram', 'Instagram profile URL or handle'));
     f.appendChild(field(s.social, 'facebook', 'Facebook URL'));
     f.appendChild(field(s.social, 'googleReview', 'Google review URL'));
 
@@ -906,7 +906,7 @@
      this just keeps the admin from offering it. */
   function applyRole() {
     var owner = A.isOwner();
-    var ownerOnly = ['overview', 'history', 'schedule', 'guests', 'fresh', 'events', 'store', 'payments', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
+    var ownerOnly = ['overview', 'connections', 'history', 'schedule', 'guests', 'fresh', 'events', 'store', 'payments', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
 
     document.querySelectorAll('#nav button').forEach(function (b) {
       var panel = b.getAttribute('data-panel');
@@ -959,6 +959,7 @@
         desk.navigate(panel);
         if (panel === 'photos' && !$('photo-file').disabled) { renderGalleryPicker(); renderPhotos(); }
         if (panel === 'events') renderCollections();
+        if (panel === 'shop') renderShop();
         // these two read from the service, so fetch when opened
         if (panel === 'users' && window.ILYPeople) window.ILYPeople.renderUsers();
         if (panel === 'account' && window.ILYPeople) window.ILYPeople.renderAccount();

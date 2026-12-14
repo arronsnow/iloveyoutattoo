@@ -125,12 +125,12 @@ window.StudioDesk = function (ui) {
     const products = items('store').filter(p => !p.hidden && !StudioCatalog.soldOut(p) &&
       StudioCatalog.rows(p).some(row => StudioCatalog.available(row) && !StudioCatalog.destination(p,row)?.url)).length;
     const archived = items('events').filter(e => !e.hidden && !photos('events').some(p => p.eventId === e.id)).length;
-    const formMissing = !studio?.guestForm || studio.guestForm.includes('/app/251847711631154');
+    const formMissing = !!studio && StudioLinks.shared(studio);
     const tasks = [
       ['schedule', 'Artist availability', noSchedule, 'profiles need hours or a walk-in policy'],
       ['artists', 'Profile photos', noPortrait, 'artists need a portrait'],
       ['guests', 'Guest Instagram links', guestCount, 'guest photos have no link'],
-      ['guests', 'Guest request form', formMissing ? 1 : 0, 'dedicated form link to add'],
+      ['connections', 'Guest request form', formMissing ? 1 : 0, 'shared tattoo form in use'],
       ['store','Checkout links', products,'items have an email-only option'],
       ['events','Event albums', archived, 'events have no photos']
     ];
@@ -138,7 +138,7 @@ window.StudioDesk = function (ui) {
       const b = button('', () => {
         if (title==='Guest Instagram links') { $('guest-filter').value='missing'; $('guest-search').value=''; }
         go(title==='Checkout links'?'payments':key);
-        if (title==='Guest request form') $('guest-request-form').querySelector('input')?.focus();
+        if (title==='Guest request form') $('connection-forms')?.querySelector('button').click();
       }, 'check-row');
       const block=el('span');
       block.append(node('strong','',title),node('small','',count ? count + ' ' + detail : 'Up to date'));
@@ -560,8 +560,9 @@ window.StudioDesk = function (ui) {
   }
   const routes={overview:'/',guests:'/guests/',schedule:'/team/',artists:'/team/',fresh:'/#work',events:'/events/',
     store:'/store/',payments:'/store/',aftercare:'/aftercare/',hours:'/#hours',reviews:'/#reviews',sections:'/',shop:'/',theme:'/'};
-  function preview(){
+  function preview(requested){
     let target=routes[panel] || '/';
+    if (panel==='connections') target=typeof requested==='string'?requested:StudioConnections.previewPath();
     if (panel === 'history') {
       const key = D.dirtyKeys()[0] || '';
       target = routes[key] || ({'gallery:shop':'/about/', 'gallery:zoie-piercing':'/piercing/'})[key] ||
@@ -580,7 +581,8 @@ window.StudioDesk = function (ui) {
     const sel=$('preview-route');
     sel.replaceChildren();
     const names={'/':'Home','/#work':'Fresh Ink','/#hours':'Hours','/#reviews':'Reviews','/team/':'Team',
-      '/piercing/':'Piercing','/about/':'The shop','/guests/':'Guest artists','/events/':'Events','/store/':'Store','/aftercare/':'Aftercare'};
+      '/piercing/':'Piercing','/about/':'The shop','/guests/':'Guest artists','/events/':'Events','/store/':'Store','/aftercare/':'Aftercare',
+      '/booking/':'Tattoo consult','/piercingbooking/':'Piercing consult'};
     team().forEach(a=>{if(a.slug)names['/team/#'+a.slug]=a.name;});
     for(const [url,title] of Object.entries(names)) sel.add(new Option(title,url));
     sel.value=names[target]?target:'/';
@@ -608,6 +610,7 @@ window.StudioDesk = function (ui) {
     $('menu').textContent=document.querySelector('#nav button.on').textContent+'  ▾';
     if(key==='overview')overview();
     if(key==='history')historyList();
+    if(key==='connections')StudioConnections.render({go,preview});
     if(key==='payments')StudioPayments.render();
     if(key==='guests')guests();
     if(key==='schedule')schedules();
@@ -620,6 +623,7 @@ window.StudioDesk = function (ui) {
     if(A.isOwner()){
       if(panel==='overview')overview();
       if(panel==='history')historyList();
+      if(panel==='connections')StudioConnections.render({go,preview});
       if(panel==='payments')StudioPayments.render();
       if(panel==='guests')guests();
       if(panel==='schedule')schedules();
@@ -627,6 +631,7 @@ window.StudioDesk = function (ui) {
     }
   }
   const paths={
+    connections:'M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7',
     history:'M3 5v5h5M3 10a9 9 0 119 11 9 9 0 01-8-5M12 7v5l4 2',
     overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     artists:'M4 20v-2a5 5 0 015-5h3a5 5 0 015 5v2M14 7a4 4 0 11-8 0 4 4 0 018 0M18 5a3 3 0 010 6M19 14q3 1 3 5',
