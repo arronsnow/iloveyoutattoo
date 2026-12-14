@@ -85,6 +85,7 @@
     "slug": "remy",
     "name": "Remy",
     "photo": "remy.jpg",
+    "portraitFocus": "45% 23%",
     "ig": "_remytats_",
     "role": "Resident Artist",
     "style": "Bold Color · Anime · Traditional",
@@ -119,7 +120,7 @@
     "name": "Zoie",
     "photo": "zoie.jpg",
     "ig": "kittystabz",
-    "pos": "64% 18%",
+    "portraitFocus": "57% 27%",
     "role": "Apprentice · Resident Piercer",
     "style": "Tiny Tattoos · Apprentice",
     "bio": [

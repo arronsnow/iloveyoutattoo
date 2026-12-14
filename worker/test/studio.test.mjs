@@ -97,3 +97,53 @@ for (const [gallery, destination, field] of [
     assert.deepEqual(tree.map(item => item.path), [result.path.slice(1), 'data/galleries/' + gallery + '.json']);
   });
 }
+
+test('portrait focus accepts bounded percentage points and ignores invalid values', () => {
+  const {Studio} = editor();
+  assert.deepEqual({...Studio.portraitPoint('0% 100%')},{x:0,y:100});
+  assert.deepEqual({...Studio.portraitPoint('47% 21%')},{x:47,y:21});
+  for (const input of ['101% 3%', '10% -5%', 'top', '2 3', undefined]) {
+    assert.equal(Studio.portraitPoint(input),null);
+  }
+});
+
+test('the same portrait point centers in different frames without adding blank edges', () => {
+  const {Studio} = editor();
+  for (const [w,h] of [[64,560],[300,560],[80,80],[390,290],[1000,300]]) {
+    const focus = {x:56,y:29};
+    const scale = Math.max(w/1000,h/1500);
+    const position = Studio.portraitPosition(focus,1000,1500,w,h).split(' ').map(parseFloat);
+    for (const [axis,size,frame,value] of [[0,1000,w,focus.x],[1,1500,h,focus.y]]) {
+      const extent = size * scale;
+      const offset = (extent-frame) * position[axis]/100;
+      const ideal = extent*value/100 - frame/2;
+      assert.ok(position[axis] >= 0 && position[axis] <= 100);
+      assert.ok(Math.abs(offset - Math.max(0, Math.min(extent-frame,ideal))) < .01);
+    }
+  }
+  assert.equal(Studio.portraitPosition({x:0,y:0},0,0,64,560),'50% 50%');
+});
+
+test('framing saves with artist data and stays attached to the same portrait only', async () => {
+  const {Studio,ILYData:data} = editor();
+  await data.loadAll();
+  const artist = data.get('artists')[0];
+  artist.portraitFocus = '42% 25%';
+  let saved;
+  data.backend = {commit(files){
+    assert.deepEqual(Object.keys(files),['data/artists.json']);
+    saved = JSON.parse(files['data/artists.json'])[0];
+  }};
+  await data.save();
+  assert.equal(saved.portraitFocus,'42% 25%');
+  assert.equal(saved.photo,artist.photo);
+  Studio.changePortrait(saved,artist.photo);
+  assert.equal(saved.portraitFocus,'42% 25%');
+  saved.pos = '48% 25%';
+  Studio.changePortrait(saved,'/images/artists/new.jpg');
+  assert.equal(Studio.portraitPath(saved),'/images/artists/new.jpg');
+  assert.equal(saved.portraitFocus,undefined);
+  assert.equal(saved.pos,undefined);
+  Studio.changePortrait(saved,'');
+  assert.equal(Studio.portraitPath(saved),'');
+});

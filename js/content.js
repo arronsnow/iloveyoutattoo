@@ -55,5 +55,57 @@ window.Studio = (() => {
     const term = query.trim().toLowerCase();
     return artists.filter(a => [a.name, a.style, a.role, a.ig].join(' ').toLowerCase().includes(term));
   }
-  return { read, gallery, id, photo, order, link, instagram, featured, homeOrder, coverPhoto, searchArtists };
+  function portraitPath(artist) {
+    const src = artist.photo;
+    return !src ? '' : src.startsWith('/images/') ? src : '/images/artists/' + encodeURIComponent(src);
+  }
+  function portraitPoint(value) {
+    const match = /^(\d{1,3})% (\d{1,3})%$/.exec(value || '');
+    if (!match || +match[1] > 100 || +match[2] > 100) return null;
+    return {x:Number(match[1]),y:Number(match[2])};
+  }
+  // A focal point is a location in the uncut source. Center it in each
+  // viewport as far as the available image allows, without leaving gaps.
+  function portraitPosition(point, sourceWidth, sourceHeight, width, height) {
+    if (!(sourceWidth && sourceHeight && width && height)) return '50% 50%';
+    const scale = Math.max(width / sourceWidth, height / sourceHeight);
+    function position(percent, source, frame) {
+      const overflow = source * scale - frame;
+      if (overflow < 0.01) return '50%';
+      const ratio = (percent * source * scale - 50 * frame) / overflow;
+      return Math.max(0, Math.min(100,ratio)).toFixed(3) + '%';
+    }
+    return position(point.x,sourceWidth,width) + ' ' + position(point.y,sourceHeight,height);
+  }
+  const points = new WeakMap();
+  let sizes;
+  function positionPortrait(img) {
+    const point = points.get(img);
+    if (point) img.style.objectPosition = portraitPosition(point, img.naturalWidth, img.naturalHeight,
+      img.clientWidth, img.clientHeight);
+  }
+  function framePortrait(img, artist) {
+    const point = portraitPoint(artist.portraitFocus);
+    if (!point) {
+      points.delete(img);
+      sizes?.unobserve(img);
+      img.style.objectPosition = portraitPoint(artist.pos) ? artist.pos : '';
+      return;
+    }
+    if (!points.has(img)) {
+      sizes ||= new ResizeObserver(entries => entries.forEach(entry => positionPortrait(entry.target)));
+      sizes.observe(img);
+      img.addEventListener('load', () => positionPortrait(img));
+    }
+    points.set(img,point);
+    positionPortrait(img);
+  }
+  function changePortrait(artist, path) {
+    if (artist.photo === path) return;
+    artist.photo = path;
+    delete artist.portraitFocus;
+    delete artist.pos;
+  }
+  return { read, gallery, id, photo, order, link, instagram, featured, homeOrder, coverPhoto, searchArtists,
+    portraitPath, portraitPoint, portraitPosition, framePortrait, changePortrait };
 })();

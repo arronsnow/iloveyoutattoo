@@ -189,7 +189,14 @@
 
       var head = el('div', 'adm-item-head');
       if (owner) head.appendChild(el('span', 'adm-handle', '&#8942;&#8942;'));
-      if (owner) head.append(desk.portrait(a));
+      if (owner) {
+        head.append(desk.portrait(a));
+        // Preview the most recently edited profile when several rows are open.
+        row.addEventListener('focusin', () => {
+          list.querySelector('[data-current]')?.removeAttribute('data-current');
+          row.dataset.current = '';
+        });
+      }
       var nameEl = el('span', 'adm-name', esc(a.name || '(unnamed)'));
       head.appendChild(nameEl);
       head.appendChild(el('span', 'adm-meta', esc(a.role || '')));
@@ -464,7 +471,7 @@
         if (!confirm('Take this photo off the site?')) return;
         if (ph.kind === 'portrait') {
           const artist = (D.get('artists') || []).find(a => a.gallery === currentGallery && a.photo === src);
-          if (artist) { artist.photo = ''; renderArtists(); }
+          if (artist) { Studio.changePortrait(artist,''); renderArtists(); }
         }
         arr.splice(i, 1);
         D.touch();
@@ -552,10 +559,10 @@
       if (artist && (A.isOwner() || artist.slug === A.artistSlug())) types.push(['portrait', 'Profile portrait']);
       cell.append(choices(ph, 'kind', 'Show in', types, () => {
         if (artist && ph.kind === 'portrait') {
-          artist.photo = ph.src;
+          Studio.changePortrait(artist,ph.src);
           renderArtists();
         } else if (artist && artist.photo === ph.src) {
-          artist.photo = '';
+          Studio.changePortrait(artist,'');
           renderArtists();
         }
         attach();

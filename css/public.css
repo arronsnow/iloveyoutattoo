@@ -416,23 +416,19 @@
     font-size:12px; letter-spacing:.16em; line-height:1.65;
   }
 
-  /* Limit both dimensions of the portrait. The last face in the team photo
-     ends at 29% of the photo width. Place the copy below that point. */
+  /* Keep the whole width of the group portrait. Its lowest face ends at
+     about 29% of the image width, above the headline even on ultra-wide screens. */
   .front-cover {
-    --portrait:min(100vw,clamp(900px,128vh,max(1540px,min(72vw,2048px))));
     display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
-    min-height:0; padding:calc(.318 * var(--portrait)) 4% 36px;
-    text-align:center;
+    padding:31.8% 4% clamp(32px,3vw,60px); text-align:center; overflow:hidden;
   }
-  .front-cover .team-picture {
-    inset:0 0 auto; margin-inline:auto;
-    width:var(--portrait); max-width:100%; aspect-ratio:1.7; max-height:100%;
-    mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);
-  }
-  .front-cover .team-picture img { object-position:center 35%; }
+  .front-cover .team-picture { inset:0 0 auto; width:100%; height:min(100%,58.79vw); }
+  .front-cover .team-picture img { object-position:center top; }
   .front-cover .team-picture::after {
-    background:linear-gradient(transparent 26%,color-mix(in srgb,var(--ink) 26%,transparent) 45%,
-      color-mix(in srgb,var(--ink) 87%,transparent) 63%,var(--ink) 93%);
+    background:linear-gradient(transparent 12vw,rgba(12,7,4,.12) 23vw,
+      color-mix(in srgb,var(--ink) 27%,transparent) 28vw,
+      color-mix(in srgb,var(--ink) 76%,transparent) 33vw,
+      color-mix(in srgb,var(--ink) 96%,transparent) 90%,var(--ink));
   }
   .cover-copy { max-width:100%; display:flex; flex-direction:column; align-items:center; }
   .front-cover .overline {
@@ -441,10 +437,11 @@
   }
   .front-cover .spark { color:var(--honey); }
   .front-cover h1 {
-    max-width:min(100%,1250px); font-size:clamp(46px,5.1vw,84px);
+    max-width:min(100%,1460px); padding-inline:.12em; font-size:clamp(46px,5.1vw,84px);
     letter-spacing:normal; line-height:1.18; text-shadow:0 2px 16px #0005;
   }
-  .front-cover h1 br,.front-cover .heart-etching { display:none; }
+  .front-cover h1 br { display:none; }
+  .front-cover .heart-etching { width:.92em; height:.78em; vertical-align:-.035em; transform:rotate(9deg); }
   .front-cover .hero-quote { font-size:24px; margin:16px 0 24px; max-width:60ch; }
   .front-cover .hero-quote span:first-child { font-size:13px; letter-spacing:.15em; }
   .public-site .consult-pair { justify-content:center; gap:16px; }
@@ -639,4 +636,109 @@
   .public-site .consult-pair > a { min-height:58px; min-width:234px; font-size:18px; }
   .public-site :is(.crew-link,.text-link,.nav-book),#main-nav .nav-links { font-size:17px; }
   .picture-rail { --per:5; }
+}
+
+@media (min-width:1000px) and (min-aspect-ratio:2/1) {
+  .front-cover { padding-top:30.7%; }
+  .front-cover .hero-quote { margin:10px 0 16px; }
+  .front-cover .overline { margin-bottom:6px; }
+}
+
+/* Desktop artist tiles. The profile copy keeps its final width while its
+   panel opens, so sentences don't reflow on every animation frame. */
+@media (min-width:1000px) {
+  .directory { padding:clamp(32px,3vw,56px) max(2.5%,(100% - 1810px)/2) var(--space); }
+  .directory-heading,.directory .gallery-section { margin-inline:auto; width:min(100%,1440px); }
+  .directory-heading { margin-bottom:clamp(26px,2.3vw,42px); }
+  .directory-heading h1 { font-size:clamp(44px,4.2vw,68px); }
+  #artist-result { margin:0 auto 20px; width:min(100%,1440px); }
+  .directory-strip { display:none; }
+  .acc { --artist-tiles:1; }
+  .acc.tiles {
+    --tile:clamp(40px,6vw - 20px,88px);
+    --seam:clamp(4px,.45vw,9px);
+    --slide:560ms cubic-bezier(.23,.82,.23,1);
+    display:flex; gap:var(--seam); justify-content:safe center; align-items:stretch;
+    height:clamp(550px,40vw,670px); padding:0; border:0;
+    container-type:inline-size; overflow-x:auto; overflow-y:hidden;
+    overscroll-behavior-inline:contain; scrollbar-width:thin; scrollbar-color:var(--text-rule) transparent;
+  }
+  .tiles .acc-panel {
+    --expanded:clamp(544px,100cqw - var(--others) * (var(--tile) + var(--seam)) - .1px,1000px);
+    --photo:calc(var(--expanded) * .405);
+    display:block; position:relative; isolation:isolate; overflow:hidden;
+    flex:none; width:var(--tile); background:var(--ink-soft);
+    border-radius:6px; margin:0; max-width:none; contain:layout paint;
+  }
+  .tiles.ready .acc-panel { transition:width var(--slide); }
+  .tiles .acc-panel.open { width:var(--expanded); }
+  .tiles .acc-photo {
+    position:absolute; inset:0 auto 0 0; width:100%; max-width:var(--photo); height:100%;
+    border-radius:0; background:var(--ink-soft); aspect-ratio:auto;
+  }
+  .tiles .acc-photo img { object-position:50% 28%; }
+  .tiles .acc-photo::after {
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg,rgba(13,9,5,.13),rgba(13,9,5,.35) 39%,rgba(13,9,5,.9));
+    transition:opacity .4s ease;
+  }
+  .tiles .open .acc-photo::after { opacity:0; }
+  .tiles .acc-photo.no-photo {
+    display:grid; place-items:center;
+    background:radial-gradient(ellipse at top,var(--accent-wash),transparent),var(--ink-soft);
+  }
+  .tiles .acc-photo.no-photo img { position:static; object-fit:contain; height:50%; padding:0; opacity:.65; }
+  .tiles .acc-panel:not(.open) .no-photo img { opacity:.35; width:66%; height:auto; margin-bottom:230px; }
+  .tiles .acc-name {
+    position:absolute; inset:0 auto 0 0; width:100%; max-width:var(--photo); z-index:1;
+    border:0; margin:0; padding:0; color:var(--paper);
+    background:transparent; border-radius:6px;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--paper) 13%,transparent);
+    transition:box-shadow .25s;
+  }
+  .tiles .acc-name :is(img,.profile-initial) { display:none; }
+  .tiles .acc-name:focus-visible { outline-offset:-4px; }
+  .tiles .tile-name {
+    position:absolute; left:50%; bottom:72px; max-height:calc(100% - 90px);
+    writing-mode:vertical-rl; transform:translateX(-50%) rotate(180deg);
+    font:400 clamp(19px,1.75vw,31px)/1.2 var(--font-display); letter-spacing:.02em;
+    text-shadow:0 1px 6px #0007; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .tiles .acc-name::after {
+    content:'+'; position:absolute; bottom:22px; left:50%; transform:translateX(-50%);
+    display:grid; place-items:center; width:27px; height:27px; border-radius:50%;
+    font:400 19px/1 var(--font-body); color:var(--honey); border:1px solid var(--border2);
+  }
+  .tiles .tile-name,.tiles .acc-name::after { transition:opacity .22s .22s, color .22s, background .22s; }
+  .tiles .open .acc-name { cursor:default; box-shadow:none; }
+  .tiles .open .tile-name,.tiles .open .acc-name::after { opacity:0; transition-delay:0s; transition-duration:95ms; }
+  .tiles .acc-panel:not(.open):is(:hover,:focus-within) .acc-photo::after { opacity:.72; }
+  .tiles .acc-panel:not(.open):is(:hover,:focus-within) .acc-name { box-shadow:inset 0 0 0 1px var(--honey); }
+  .tiles .acc-panel:not(.open):is(:hover,:focus-within) .acc-name::after { background:var(--honey); color:var(--ink); }
+  .tiles .acc-info {
+    position:absolute; inset:0 auto 0 var(--photo); width:calc(var(--expanded) - var(--photo));
+    display:flex; flex-direction:column; justify-content:safe center; overflow-y:auto;
+    padding:clamp(20px,2.1vw,40px); scrollbar-width:thin; scrollbar-color:var(--text-rule) transparent;
+    opacity:0; visibility:hidden; transform:translateX(14px);
+    transition:opacity 115ms, visibility 0s 115ms, transform 160ms;
+  }
+  .tiles .open .acc-info {
+    visibility:visible; opacity:1; transform:none;
+    transition:opacity .32s ease .18s, transform .45s ease .14s, visibility 0s;
+  }
+  .tiles .acc-info > * { flex-shrink:0; }
+  .tiles .acc-role { font-size:11px; letter-spacing:.13em; gap:10px; margin-bottom:8px; }
+  .tiles .acc-role::before { width:21px; }
+  .tiles .profile-name { font-size:clamp(43px,3.6vw,65px); }
+  .tiles .acc-style { font-size:clamp(21px,1.58vw,28px); line-height:1.28; margin-top:12px; }
+  .tiles .acc-availability { line-height:1.55; }
+  .tiles .acc-bio {
+    border-top:1px solid var(--rule); padding-top:16px; margin-top:18px;
+    font-size:clamp(15px,1.08vw,18px); line-height:1.6;
+  }
+  .tiles .acc-bio summary,.tiles .btn-ig { font-size:14px; }
+  .tiles .acc-actions { margin-top:20px; gap:7px 13px; }
+  .tiles .acc-actions .btn-gold,.tiles .see-portfolio { min-height:43px; padding:10px 13px; font-size:14px; }
+  .tiles .btn-ig:not(.see-portfolio) { min-height:36px; }
+  .tiles .acc-actions .btn-gold { order:-2; }
 }

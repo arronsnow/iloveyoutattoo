@@ -35,8 +35,11 @@ window.StudioDesk = function (ui) {
     return img;
   }
   function portrait(a) {
-    const path = a.photo?.startsWith('/images/') ? a.photo : a.photo ? '/images/artists/' + encodeURIComponent(a.photo) : '';
-    return path ? picture(path, '', 'desk-avatar') : node('span', 'desk-avatar initials', a.name?.slice(0,1) || '+');
+    const path = Studio.portraitPath(a);
+    if (!path) return node('span', 'desk-avatar initials', a.name?.slice(0,1) || '+');
+    const img = picture(path, '', 'desk-avatar');
+    Studio.framePortrait(img,a);
+    return img;
   }
   function go(key) {
     const b = document.querySelector('#nav [data-panel="' + key + '"]');
@@ -65,6 +68,115 @@ window.StudioDesk = function (ui) {
     }
     return true;
   }
+  function editPosition(a, trigger) {
+    const dialog = el('dialog','position-dialog');
+    dialog.setAttribute('aria-labelledby','position-title');
+    const title = node('h2','', 'Position ' + (a.name ? a.name + '’s portrait' : 'portrait'));
+    title.id = 'position-title';
+    const help = node('p','', 'Select a face in the photo or drag the marker. Use the arrow keys for small adjustments.');
+    help.id = 'position-help';
+    const top = el('header');
+    top.append(title,help);
+
+    const layout = el('div','position-layout');
+    const source = el('div','position-source');
+    const target = button('',null,'position-target');
+    target.setAttribute('aria-label','Set portrait focal point');
+    target.setAttribute('aria-describedby',help.id);
+    const path = Studio.portraitPath(a);
+    const original = picture(path,'');
+    original.loading = 'eager';
+    original.draggable = false;
+    const marker = el('span','position-marker');
+    target.append(original,marker);
+    source.append(target);
+    const previews = el('div','position-previews');
+    const samples = [];
+    for (const [style, label] of [['strip','Tile'],['profile','Profile'],['round','Phone']]) {
+      const figure = el('figure','position-' + style);
+      const img = picture(path,'');
+      img.loading = 'eager';
+      samples.push(img);
+      figure.append(img,node('figcaption','',label));
+      previews.append(figure);
+    }
+    layout.append(source,previews);
+
+    const controls = el('div','position-controls');
+    const readout = node('output','');
+    const fields = [];
+    for (const [key,label] of [['x','Horizontal'],['y','Vertical']]) {
+      const wrap = node('label','',label);
+      const slider = el('input');
+      slider.type = 'range';
+      slider.min = 0;
+      slider.max = 100;
+      slider.oninput = () => { point[key] = slider.valueAsNumber; refresh(); };
+      fields.push(slider);
+      wrap.append(slider);
+      controls.append(wrap);
+    }
+    const point = Studio.portraitPoint(a.portraitFocus || a.pos) || {x:50,y:28};
+    function refresh() {
+      marker.style.left = point.x + '%';
+      marker.style.top = point.y + '%';
+      fields[0].value = point.x;
+      fields[1].value = point.y;
+      readout.textContent = point.x + '% across · ' + point.y + '% down';
+      for (const img of samples) Studio.framePortrait(img, {portraitFocus:point.x + '% ' + point.y + '%'});
+    }
+    function clamp(value) { return Math.min(100, Math.max(0, Math.round(value))); }
+    function move(e) {
+      const bounds = original.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      point.x = clamp((e.clientX - bounds.left) * 100 / bounds.width);
+      point.y = clamp((e.clientY - bounds.top) * 100 / bounds.height);
+      refresh();
+    }
+    target.onpointerdown = e => {
+      if (!e.isPrimary || e.button !== 0) return;
+      target.setPointerCapture(e.pointerId);
+      move(e);
+    };
+    target.onpointermove = e => { if (target.hasPointerCapture(e.pointerId)) move(e); };
+    target.onkeydown = e => {
+      const arrow = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if (!arrow) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 5 : 1;
+      point.x = clamp(point.x + arrow[0]*step);
+      point.y = clamp(point.y + arrow[1]*step);
+      refresh();
+    };
+    const actions = el('div','position-actions');
+    const apply = button('Use position', () => {
+      a.portraitFocus = point.x + '% ' + point.y + '%';
+      const row = trigger.closest('.adm-item');
+      row.querySelectorAll('img.desk-avatar').forEach(img => Studio.framePortrait(img,a));
+      D.touch();
+      dialog.close();
+    },'adm-btn primary');
+    const center = button('Center', () => {
+      point.x = point.y = 50;
+      refresh();
+    });
+    apply.disabled = true;
+    original.onload = () => { apply.disabled = false; refresh(); };
+    original.onerror = () => {
+      help.textContent = 'This photo could not load. Choose another portrait first.';
+      apply.disabled = true;
+    };
+    actions.append(center,readout,button('Cancel', () => dialog.close(),'adm-btn'), apply);
+    dialog.append(top,layout,controls,actions);
+    document.body.append(dialog);
+    dialog.onclose = () => {
+      samples.forEach(img => Studio.framePortrait(img,{}));
+      dialog.remove();
+      trigger.focus({preventScroll:true});
+    };
+    dialog.showModal();
+    refresh();
+  }
   function portraitPicker(a) {
     const group = el('div', 'desk-actions');
     const image = portrait(a);
@@ -72,6 +184,7 @@ window.StudioDesk = function (ui) {
       if (!canStage()) return toast('Connect the admin service to upload photos.', true);
       if (ensurePortfolio(a)) pick(a.gallery, 'portrait', a, false);
     }));
+    if (a.photo) group.append(button('Position photo', e => editPosition(a, e.currentTarget)));
     return group;
   }
   function portfolioLink(a) {
@@ -319,12 +432,16 @@ window.StudioDesk = function (ui) {
       for(const {ph,url} of prepared){
         D.stage(ph.src,url);
         arr.unshift(ph);
-        if(artist) artist.photo=ph.src;
+        if (artist) Studio.changePortrait(artist,ph.src);
       }
       D.touch();
       if (artist) {
         ui.renderArtists();
-        $('artist-list').children[team().indexOf(artist)]?.classList.add('open');
+        const current = $('artist-list').children[team().indexOf(artist)];
+        if (current) {
+          current.classList.add('open');
+          current.dataset.current = '';
+        }
       }
       if(gallery==='shop' && panel==='photos') ui.selectGallery('shop');
       if (gallery==='guests' && panel==='guests') {
@@ -569,7 +686,7 @@ window.StudioDesk = function (ui) {
         routes[key.slice(8)] || (key.startsWith('gallery:') ? '/team/' : '/');
     }
     if(panel==='artists'||panel==='schedule'){
-      const row=$('artist-list').querySelector('.open');
+      const row=$('artist-list').querySelector('.open[data-current]') || $('artist-list').querySelector('.open');
       const artist=panel==='schedule'?team().find(a=>a.slug===lastSchedule) || team().find(a=>a.hours || a.walkIns):team()[Array.from($('artist-list').children).indexOf(row)];
       if(artist?.slug)target='/team/#'+artist.slug;
     }

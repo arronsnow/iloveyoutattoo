@@ -34,6 +34,7 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 | --- | --- |
 | Undo an update | Open **Update history → View changes → Restore as draft**. Preview the earlier content and review it before publishing. You can discard the draft at any point. |
 | Update the roster | In **The team**, add or edit the name, bio, style, role and Instagram username. Use **Change portrait** to upload directly. New page addresses and gallery IDs are generated automatically. Reordering changes the menu and team page. |
+| Position an artist portrait | Choose **The team → Edit → Position photo**. Click or drag the marker to the face, then check the tile, profile and phone previews. **Center** places it in the middle. Choose **Use position** to save it in the draft and review before publishing. A new photo resets the old position. |
 | Set hours | Use **Artist schedules** for the entire roster. Use **Shop hours** for each day’s walk-in times. Change the general appointment note in **Studio details**. |
 | Edit the homepage | In **Homepage**, choose a shop photo, edit both headline lines, the tagline or the shop story, and reorder or hide sections. **Use team photo** restores the original cover. |
 | Show a review | In **Reviews**, enter the name and quote. Only enter a star rating if the client gave one. Without testimonials the page shows the review invitation when its link is enabled. |
@@ -112,7 +113,7 @@ If enabled, use a fresh browser profile and check refusal, acceptance, and withd
 ### Visitor checks
 
 - In **Homepage**, choose a landscape image from the shop, preview the draft at desktop and phone widths, then restore the team photo. A removed gallery photo falls back to the original cover. The shop story uses the first available gallery photo different from the cover.
-- Search the team by name or style. Visit `/team/#zoie/piercing`, check the gallery tabs, open an image and close it with Escape. Profiles without a portrait use an initial in the chooser.
+- Search the team by name or style. Visit `/team/#zoie/piercing`, check the gallery tabs, open an image and close it with Escape. At widths of 1,000 pixels and above, select a vertical tile by click or arrow key. Check the portrait chooser on a phone. Missing portraits show the shop logo in the tiles and an initial in the phone chooser. The original photos stay intact when repositioned.
 - Choose a tattoo consult from an artist profile. The request page reminds the visitor which name to include. The form receives no automatic artist selection. Confirm that the piercing link opens the separate piercing form.
 - Confirm that the walk-in hours, phone number and map destination match **Studio details** and **Shop hours**. Analytics and checkout behavior follow **Connections** and **Payments**.
 

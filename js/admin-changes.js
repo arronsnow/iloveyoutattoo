@@ -6,7 +6,7 @@ window.StudioChanges = (() => {
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const labels = {ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
     guestForm:'Guest request form', tattooForm:'Tattoo form', piercingForm:'Piercing form', social:'Social links', analytics:'Google Analytics', featuredPhoto:'Featured photo', hidden:'Visibility',
-    appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', url:'Link', stock:'Quantity', variants:'Options', category:'Product type', paymentLinks:'Payment links', pausedPayments:'Paused providers', emailOnly:'Email only'};
+    appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', portraitFocus:'Portrait position', url:'Link', stock:'Quantity', variants:'Options', category:'Product type', paymentLinks:'Payment links', pausedPayments:'Paused providers', emailOnly:'Email only'};
   function changedFields(before, after) {
     return [...new Set([...Object.keys(before), ...Object.keys(after)])]
       .filter(key => !equal(before[key], after[key]))
@@ -68,7 +68,7 @@ window.StudioChanges = (() => {
       for (const item of before) if (!newIds.has(item.id)) compare('Removed item',describe(item),'Unlisted');
     }
     const fields = {
-      artists: {hours:'Hours', walkIns:'Walk-ins', ig:'Instagram', style:'Style'},
+      artists: {portraitFocus:'Portrait position', hours:'Hours', walkIns:'Walk-ins', ig:'Instagram', style:'Style'},
       store: {price:'Price', url:'Checkout', stock:'Quantity', options:'Details'},
       events: {start:'First day', end:'Last day', city:'Location'},
       'gallery:guests': {ig:'Instagram', info:'Visit details'}

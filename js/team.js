@@ -22,31 +22,33 @@
     const photo = el('div', 'acc-photo');
     const img = new Image();
     img.alt = '';
-    img.src = !a.photo ? '/images/logo-transparent.png' :
-      a.photo.startsWith('/images/') ? a.photo : '/images/artists/' + encodeURIComponent(a.photo);
+    img.src = Studio.portraitPath(a) || '/images/logo-transparent.png';
     if (!a.photo) photo.classList.add('no-photo');
-    if (a.pos) img.style.objectPosition = a.pos;
+    Studio.framePortrait(img,a);
     img.onerror = () => { img.onerror = null; photo.classList.add('no-photo'); img.src = '/images/logo-transparent.png'; };
     photo.append(img);
     const name = el('button', 'acc-name');
-    name.setAttribute('aria-controls', row.id);
+    name.setAttribute('aria-label', a.name);
+    name.setAttribute('aria-controls', 'info-' + a.slug);
     if (a.photo) {
       const thumb = new Image();
       thumb.alt = '';
       thumb.onerror = () => thumb.replaceWith(initial(a));
       thumb.src = img.src;
-      if (a.pos) thumb.style.objectPosition = a.pos;
+      Studio.framePortrait(thumb,a);
       name.append(thumb);
     } else name.append(initial(a));
-    name.append(el('span', '', a.name));
-    name.onclick = () => select(a, 'work', true);
+    name.append(el('span', 'tile-name', a.name));
+    name.onclick = () => {
+      if (active !== a) select(a, 'work', true);
+    };
     directory.append(name);
     name.onkeydown = e => {
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!step) return;
       e.preventDefault();
       const next = matches[(matches.indexOf(a) + step + matches.length) % matches.length];
-      panels.get(next.slug).name.focus();
+      panels.get(next.slug).name.focus({preventScroll:true});
       select(next, 'work', true);
     };
     const info = el('div', 'acc-info');
@@ -88,18 +90,53 @@
     if (bio.childElementCount) info.append(bio);
     info.append(actions);
     row.append(photo, info);
+    row.addEventListener('transitionend', e => {
+      if (tiles && active === a && e.target === row && e.propertyName === 'width') showName(a);
+    });
     acc.append(row);
-    panels.set(a.slug, { row, info, name });
+    panels.set(a.slug, { row, info, name, more, second:bio.querySelector('p:nth-of-type(2)') });
   }
   function initial(a) {
     const letter = el('span', 'profile-initial', a.name[0]);
     letter.setAttribute('aria-hidden','true');
     return letter;
   }
+  // Reuse the same buttons, links and bio in both layouts. This keeps the
+  // selected artist and open portfolio intact when rotating a device.
+  let tiles, compact;
+  function layout() {
+    const wide = getComputedStyle(acc).getPropertyValue('--artist-tiles').trim() === '1';
+    const shortBio = wide && innerWidth < 1360;
+    if (tiles === wide && compact === shortBio) return;
+    const focused = document.activeElement;
+    panels.forEach(({row,name,second,more}) => {
+      if (tiles !== wide) {
+        if (wide) row.prepend(name);
+        else directory.append(name);
+      }
+      // Reserve space for both consultation and portfolio actions on laptops.
+      if (second && more.parentNode) {
+        if (shortBio) more.firstElementChild.after(second);
+        else more.before(second);
+      }
+    });
+    tiles = wide;
+    compact = shortBio;
+    acc.classList.toggle('tiles', tiles);
+    if (focused?.classList.contains('acc-name')) focused.focus({preventScroll:true});
+    if (active) showName(active);
+  }
+  function filterPanels() {
+    for (const a of artists) {
+      const panel = panels.get(a.slug);
+      panel.name.hidden = panel.row.hidden = !matches.includes(a);
+    }
+    acc.style.setProperty('--others', Math.max(0,matches.length-1));
+  }
   function search() {
     const query = filter.value.trim();
     matches = Studio.searchArtists(artists, query);
-    for (const a of artists) panels.get(a.slug).name.hidden = !matches.includes(a);
+    filterPanels();
     acc.hidden = get('portfolio').hidden = !matches.length;
     const result = get('artist-result');
     result.hidden = !query;
@@ -109,7 +146,16 @@
     else if (matches.length) showName(active);
   }
   function showName(a) {
-    const button = panels.get(a.slug).name;
+    const {row, name:button} = panels.get(a.slug);
+    if (tiles) {
+      if (acc.scrollWidth > acc.clientWidth + 1) {
+        const strip = acc.getBoundingClientRect(), rect = row.getBoundingClientRect();
+        const delta = rect.left < strip.left ? rect.left - strip.left :
+          rect.right > strip.right ? rect.right - strip.right : 0;
+        if (delta) acc.scrollBy({left:delta,behavior:'instant'});
+      }
+      return;
+    }
     const left = button.offsetLeft - (directory.clientWidth - button.offsetWidth) / 2;
     directory.scrollTo({left, behavior:'instant'});
   }
@@ -193,7 +239,7 @@
     const [slug, kind] = location.hash.slice(1).toLowerCase().split('/');
     filter.value = '';
     matches = artists;
-    panels.forEach(({name}) => name.hidden = false);
+    filterPanels();
     acc.hidden = get('portfolio').hidden = false;
     get('artist-result').hidden = true;
     const a = artists.find(a => a.slug === slug) || artists[0];
@@ -205,7 +251,10 @@
     if (!list.length) { status.textContent = 'No artists listed yet.'; filter.disabled = true; return; }
     filter.addEventListener('input', search);
     list.forEach(panel);
+    layout();
     followHash();
+    window.addEventListener('resize', layout);
+    requestAnimationFrame(() => requestAnimationFrame(() => acc.classList.add('ready')));
     window.addEventListener('hashchange', () => {
       followHash();
       get('content').scrollIntoView({block:'start'});
