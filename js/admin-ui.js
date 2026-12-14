@@ -431,6 +431,11 @@
       arr.splice(to, 0, arr.splice(from, 1)[0]);
       D.touch();
       renderPhotos();
+      const moved = grid.children[to];
+      moved.tabIndex = -1;
+      moved.focus({preventScroll:true});
+      moved.scrollIntoView({block:'nearest',behavior:'instant'});
+      toast('Photo moved to position ' + (to + 1) + '.');
     }
 
     arr.forEach(function (ph, i) {
@@ -472,6 +477,12 @@
       /* Reorder buttons. Dragging does not exist on a touchscreen, so
          without these a phone cannot reorder a gallery at all. */
       var tools = el('div', 'adm-photo-tools');
+      const first = el('button', 'adm-move move-first', 'First');
+      first.type = 'button';
+      first.disabled = i === 0;
+      first.setAttribute('aria-label', 'Move photo ' + (i + 1) + ' to first position');
+      first.onclick = () => move(i, 0);
+      tools.append(first);
       [['&#8249;', -1, 'earlier'], ['&#8250;', 1, 'later']].forEach(function (spec) {
         var b = el('button', 'adm-move', spec[0]);
         b.type = 'button';
@@ -898,7 +909,7 @@
      this just keeps the admin from offering it. */
   function applyRole() {
     var owner = A.isOwner();
-    var ownerOnly = ['overview', 'schedule', 'guests', 'fresh', 'events', 'store', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
+    var ownerOnly = ['overview', 'history', 'schedule', 'guests', 'fresh', 'events', 'store', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
 
     document.querySelectorAll('#nav button').forEach(function (b) {
       var panel = b.getAttribute('data-panel');

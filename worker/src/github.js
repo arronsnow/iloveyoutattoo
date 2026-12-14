@@ -107,3 +107,13 @@ export async function commitFiles(env, files, message, author, revision) {
 
   return { sha: commit.sha, files: Object.keys(files).length };
 }
+
+// The client can select a recent studio edit, never an arbitrary branch or path.
+export function recentChanges(env) {
+  const query = new URLSearchParams({sha: env.GITHUB_BRANCH || 'main', path: 'data', per_page: '30'});
+  return gh(env, repoPath(env) + '/commits?' + query);
+}
+
+export function changeDetails(env, sha) {
+  return gh(env, repoPath(env) + '/commits/' + sha + '?per_page=100');
+}

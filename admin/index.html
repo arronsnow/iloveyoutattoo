@@ -52,29 +52,33 @@
     </div>
   </header>
   <div class="adm-layout">
-    <button id="menu" aria-expanded="false" aria-controls="nav">Menu ▾</button>
-    <nav class="adm-nav" aria-label="Manage studio" id="nav">
-      <button data-panel="overview" class="on">Overview</button>
-      <div class="adm-nav-sep">Artists &amp; work</div>
-      <button data-panel="artists">The team</button>
-      <button data-panel="schedule">Artist schedules</button>
-      <button data-panel="guests">Guest artists</button>
-      <button data-panel="fresh">Fresh Ink</button>
-      <button data-panel="photos">Photo galleries</button>
-      <div class="adm-nav-sep">Studio</div>
-      <button data-panel="hours">Shop hours</button>
-      <button data-panel="events">Events</button>
-      <button data-panel="store">Store</button>
-      <button data-panel="aftercare">Aftercare</button>
-      <button data-panel="reviews">Reviews</button>
-      <div class="adm-nav-sep">Website</div>
-      <button data-panel="shop">Studio details</button>
-      <button data-panel="sections">Homepage sections</button>
-      <button data-panel="theme">Colors &amp; fonts</button>
-      <div class="adm-nav-sep">Account</div>
-      <button data-panel="users">Staff access</button>
-      <button data-panel="account">My password</button>
-    </nav>
+    <div class="desk-menu">
+      <button class="adm-btn" id="mobile-preview" hidden>Preview site →</button>
+      <button id="menu" aria-expanded="false" aria-controls="nav">Menu ▾</button>
+      <nav class="adm-nav" aria-label="Manage studio" id="nav">
+        <button data-panel="overview" class="on">Overview</button>
+        <button data-panel="history">Update history</button>
+        <div class="adm-nav-sep">Artists &amp; work</div>
+        <button data-panel="artists">The team</button>
+        <button data-panel="schedule">Artist schedules</button>
+        <button data-panel="guests">Guest artists</button>
+        <button data-panel="fresh">Fresh Ink</button>
+        <button data-panel="photos">Photo galleries</button>
+        <div class="adm-nav-sep">Studio</div>
+        <button data-panel="hours">Shop hours</button>
+        <button data-panel="events">Events</button>
+        <button data-panel="store">Store</button>
+        <button data-panel="aftercare">Aftercare</button>
+        <button data-panel="reviews">Reviews</button>
+        <div class="adm-nav-sep">Website</div>
+        <button data-panel="shop">Studio details</button>
+        <button data-panel="sections">Homepage sections</button>
+        <button data-panel="theme">Colors &amp; fonts</button>
+        <div class="adm-nav-sep">Account</div>
+        <button data-panel="users">Staff access</button>
+        <button data-panel="account">My password</button>
+      </nav>
+    </div>
 
     <main id="workspace">
       <div class="workspace-top">
@@ -86,6 +90,11 @@
         <h1>Studio <em>overview</em></h1>
         <p class="adm-sub" id="intro">Loading studio details…</p>
         <div id="overview-body"></div>
+      </section>
+      <section class="adm-panel" id="p-history">
+        <h2>Update history</h2>
+        <p class="adm-sub" id="history-intro"></p>
+        <div id="history-list" aria-live="polite"></div>
       </section>
       <section class="adm-panel" id="p-schedule">
         <h2>Artist schedules</h2>
@@ -118,7 +127,7 @@
 
       <section class="adm-panel" id="p-photos">
         <h2>Photos</h2>
-        <p class="adm-sub">Shop and portfolio uploads appear first. Drag or use the arrows to reorder. To add guest names, Instagram links and visit details, choose Guest artists. Use Guest artists to set the request form.</p>
+        <p class="adm-sub">New photos appear first. Use First to bring a favorite to the front, or use the arrows to move one place. Edit guest details in Guest artists.</p>
         <div class="adm-f" style="max-width:280px">
           <label for="gallery-pick">Gallery</label>
           <select id="gallery-pick"></select>
@@ -248,6 +257,7 @@
 <script src="/js/content.js"></script>
 <script src="/js/admin-data.js"></script>
 <script src="/js/admin-people.js"></script>
+<script src="/js/admin-changes.js"></script>
 <script src="/js/admin-studio.js"></script>
 <script src="/js/admin-ui.js"></script>
 </body>

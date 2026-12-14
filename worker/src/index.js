@@ -8,6 +8,7 @@
    Routes
      POST   /login          email + password  -> session token
      GET    /me             who am I
+     GET    /history       recent edits and /history/:sha details (owner only)
      POST   /publish       reviewed content and photos (owner only)
      POST   /save           publish changed JSON files
      POST   /upload         publish a photo into a gallery
@@ -27,6 +28,7 @@
    ───────────────────────────────────────── */
 
 import { hashPassword, verifyPassword, issueToken, readToken } from './auth.js';
+import { history } from './history.js';
 import { publish } from './publish.js';
 import { commitFiles, readFile } from './github.js';
 import { checkWrite, uploadPathFor, galleryFileFor, cleanGalleryDir, galleriesFor, dirFromPhotos } from './scope.js';
@@ -47,7 +49,7 @@ function cors(env) {
 function json(env, body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json', ...cors(env) }
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(env) }
   });
 }
 
@@ -137,6 +139,13 @@ export default {
       if (path === '/me' && request.method === 'GET') {
         if (!user) return json(env, { error: 'Not signed in' }, 401);
         return json(env, { user });
+      }
+
+      const recent = /^\/history(?:\/([a-f0-9]{40}))?$/.exec(path);
+      if (recent && request.method === 'GET') {
+        if (!user) return json(env, {error:'Not signed in'},401);
+        const result = await history(env, user, recent[1]);
+        return json(env, result, result.status || 200);
       }
 
       if (path === '/publish' && request.method === 'POST') {

@@ -2,7 +2,7 @@
    An artist continues to use the separately scoped /save and /upload routes. */
 import { commitFiles, readFile, head } from './github.js';
 
-const jsonKey = /^data\/(artists|site|theme|sections|reviews|events|store|aftercare|galleries\/[a-z0-9-]+)\.json$/;
+export const jsonKey = /^data\/(artists|site|theme|sections|reviews|events|store|aftercare|galleries\/[a-z0-9-]+)\.json$/;
 const mediaKey = /^\/images\/(?:[a-zA-Z0-9 _-]+\/)+studio_[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(jpeg|webp|png)$/;
 const conflict = 'Someone changed this content after you opened it. Keep this tab open, compare the latest website in another tab and reapply your edits there.';
 const bad = (error, status = 400) => ({error, status});

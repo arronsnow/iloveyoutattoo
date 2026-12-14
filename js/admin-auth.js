@@ -143,6 +143,9 @@ window.ILYAuth = (function () {
   /* ── the things the panels call ── */
 
   var backend = {
+    history: function (id) {
+      return call('/history' + (id ? '/' + encodeURIComponent(id) : ''));
+    },
     commit: function (files, batch) {
       if (isOwner() && batch) {
         return call('/publish', { method: 'POST', body: { files, ...batch } })

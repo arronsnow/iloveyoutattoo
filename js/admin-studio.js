@@ -380,7 +380,7 @@ window.StudioDesk = function (ui) {
   async function start() {
     panel = A.isOwner() ? 'overview' : 'artists';
     $('menu').textContent = (A.isOwner() ? 'Overview' : 'The team') + '  ▾';
-    $('view-draft').hidden=!A.isOwner();
+    $('mobile-preview').hidden=$('view-draft').hidden=!A.isOwner();
     if(!A.isOwner()) return;
     $('upload-hint').textContent='Photos stay in your draft until you confirm the update. Only upload work approved for public display.';
     $('add-guest').disabled=!canStage();
@@ -399,19 +399,129 @@ window.StudioDesk = function (ui) {
       catch(e){draftConflict=true;notice(e.message,true);}
     }catch{database=null;notice('Draft storage is unavailable in this browser. Keep this tab open while editing.',true);}
   }
+  let historyRequest = 0;
+  function reviewLine(key, summary, before, after) {
+    const group = el('div','review-group');
+    const row = el('div','review-line');
+    row.append(node('strong','',label(key)),node('span','',summary));
+    group.append(row);
+    const details = StudioChanges.comparisons(key, before, after);
+    for (const {label:title,was,now} of details) {
+      const line = el('div','review-detail');
+      if (title !== summary) line.append(node('small','',title));
+      const previous = node('del','',was);
+      const current = node('span','',now);
+      line.append(previous, ' → ', current);
+      group.append(line);
+    }
+    if (key === 'gallery:shop' && before && after) {
+      const first = doc => doc.photos.length ? Studio.photo(doc.photos.at(-1)).src : '';
+      const old = first(before), next = first(after);
+      if (old && next && old !== next) {
+        const line = el('div','review-photo');
+        line.append(node('span','','First photo'),picture(old,'Previous first photo'), ' → ', picture(next,'New first photo'));
+        group.append(line);
+      }
+    }
+    return group;
+  }
+  function historyRow(item) {
+    const card = el('article','desk-card update');
+    const heading = el('div','update-head');
+    const meta = el('div');
+    const date = new Date(item.date).toLocaleString('en-US', {dateStyle:'medium', timeStyle:'short'});
+    meta.append(node('small','',date),node('h3','',item.title + ' · ' + item.by));
+    const details = el('div','update-details');
+    details.hidden = true;
+    const open = button('View changes', async () => {
+      if (!details.hidden) {
+        details.hidden = true;
+        open.textContent = 'View changes';
+        open.setAttribute('aria-expanded','false');
+        return;
+      }
+      open.disabled = true;
+      open.setAttribute('aria-expanded','true');
+      open.textContent = 'Close';
+      details.hidden = false;
+      details.replaceChildren(node('p','','Checking this update…'));
+      try {
+        const {changes} = await D.backend.history(item.id);
+        const rows = StudioChanges.inspect(changes);
+        details.replaceChildren(...rows.map(row => reviewLine(row.key, row.summary, row.before, row.after)));
+        if (D.isDirty()) {
+          details.append(node('p','desk-warning','Review or discard the open draft before restoring an update.'));
+        } else if (rows.some(row => !row.matches)) {
+          const affected = rows.filter(row => !row.matches).map(row => label(row.key)).join(', ');
+          details.append(node('p','desk-warning',affected + ' differs from this version. Check more recent edits or reload after the website finishes updating.'));
+        } else {
+          details.append(node('p','','Restore the content from just before this update. Uploaded images stay on file.'));
+          const restore = button('Restore as draft', async () => {
+            if (busy || !card.isConnected || panel !== 'history') return;
+            busy = true;
+            $('workspace').inert = $('nav').inert = true;
+            try {
+              await StudioChanges.stage(changes);
+              ui.renderAll();
+              notice('Earlier content restored to your draft. Preview it, review the changes or discard the draft.');
+              window.scrollTo({top:0,behavior:'instant'});
+            } catch (e) {
+              details.append(node('p','desk-warning',e.message));
+            } finally {
+              busy = false;
+              $('workspace').inert = $('nav').inert = false;
+              dirty();
+            }
+          }, 'adm-btn primary');
+          details.append(restore);
+        }
+      } catch (e) {
+        details.replaceChildren(node('p','desk-warning',e.message));
+      } finally { open.disabled = false; }
+    }, 'adm-btn');
+    open.setAttribute('aria-expanded','false');
+    heading.append(meta,open);
+    card.append(heading,details);
+    return card;
+  }
+  async function historyList() {
+    if (!A.isOwner()) return;
+    const request = ++historyRequest;
+    const list = $('history-list');
+    const demo = A.isOffline();
+    $('history-intro').textContent = demo
+      ? 'Updates stay in this tab. Reset clears the demo history.'
+      : 'Review recent studio edits. Restoring creates a draft for you to check before publishing.';
+    if (!D.backend?.history) {
+      list.replaceChildren(node('p','adm-note','History is available when connected to the studio service.'));
+      return;
+    }
+    list.replaceChildren(node('p','adm-note','Loading updates…'));
+    try {
+      const result = await D.backend.history();
+      if (request !== historyRequest) return;
+      if (!Array.isArray(result.list)) throw new Error('Could not read studio history.');
+      if (!result.list.length) {
+        const empty = el('section','desk-card month');
+        empty.append(node('h3','','No recent updates'),node('p','',demo
+          ? 'Try changing an artist’s hours. Choose Review changes, then Apply in preview. Come back here to undo that update.'
+          : 'Studio updates appear here once saved. Setup and code changes are excluded.'),
+          button('Edit artist schedules →', () => go('schedule'), 'desk-link'));
+        list.replaceChildren(empty);
+      } else list.replaceChildren(...result.list.map(historyRow));
+    } catch (e) {
+      if (request === historyRequest) list.replaceChildren(node('p','desk-warning',e.message),button('Try again',historyList));
+    }
+  }
   function review(){
     const error=ui.validationError();
     $('review-listing').replaceChildren();
     for(const key of D.dirtyKeys()){
-      const row = el('div','review-line');
-      const doc=D.get(key);
-      const before=D.baseline(key);
-      const entries=doc.photos || (Array.isArray(doc)?doc:null);
-      const detail=entries ? entries.filter((item,i)=>JSON.stringify(item)!==JSON.stringify((before?.photos||before||[])[i])).length : 0;
-      const removed=entries?Math.max(0,(before?.photos||before||[]).length-entries.length):0;
-      const summary=entries ? [detail ? detail+' updated or moved' : '',removed?removed+' removed':''].filter(Boolean).join(' · '):'Edited';
-      row.append(node('strong','',label(key)),node('span','',summary));
-      $('review-listing').append(row);
+      const before = D.baseline(key), after = D.get(key);
+      const summary = StudioChanges.summarize(key, before, after);
+      // In-memory galleries already start with the first visible photo.
+      const asFile = doc => key === 'gallery:shop' && doc ? {...doc,photos:doc.photos.slice().reverse()} : doc;
+      $('review-listing').append(reviewLine(key, summary, asFile(before), asFile(after)));
     }
     const count=Object.keys(D.photosInUse()).length;
     if(count)$('review-listing').append(node('p','',count+' new photo'+(count===1?'':'s')+' included.'));
@@ -451,6 +561,11 @@ window.StudioDesk = function (ui) {
     store:'/store/',aftercare:'/aftercare/',hours:'/#hours',reviews:'/#reviews',sections:'/',shop:'/',theme:'/'};
   function preview(){
     let target=routes[panel] || '/';
+    if (panel === 'history') {
+      const key = D.dirtyKeys()[0] || '';
+      target = routes[key] || ({'gallery:shop':'/about/', 'gallery:zoie-piercing':'/piercing/'})[key] ||
+        routes[key.slice(8)] || (key.startsWith('gallery:') ? '/team/' : '/');
+    }
     if(panel==='artists'||panel==='schedule'){
       const row=$('artist-list').querySelector('.open');
       const artist=panel==='schedule'?team().find(a=>a.slug===lastSchedule) || team().find(a=>a.hours || a.walkIns):team()[Array.from($('artist-list').children).indexOf(row)];
@@ -491,6 +606,7 @@ window.StudioDesk = function (ui) {
     $('menu').setAttribute('aria-expanded','false');
     $('menu').textContent=document.querySelector('#nav button.on').textContent+'  ▾';
     if(key==='overview')overview();
+    if(key==='history')historyList();
     if(key==='guests')guests();
     if(key==='schedule')schedules();
     if(key==='artists')ui.renderArtists();
@@ -501,12 +617,14 @@ window.StudioDesk = function (ui) {
   function refresh(){
     if(A.isOwner()){
       if(panel==='overview')overview();
+      if(panel==='history')historyList();
       if(panel==='guests')guests();
       if(panel==='schedule')schedules();
       if(panel==='fresh')fresh();
     }
   }
   const paths={
+    history:'M3 5v5h5M3 10a9 9 0 119 11 9 9 0 01-8-5M12 7v5l4 2',
     overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     artists:'M4 20v-2a5 5 0 015-5h3a5 5 0 015 5v2M14 7a4 4 0 11-8 0 4 4 0 018 0M18 5a3 3 0 010 6M19 14q3 1 3 5',
     guests:'M3 21v-2a6 6 0 016-6h2a6 6 0 016 6v2M14 7a4 4 0 11-8 0 4 4 0 018 0M20 7v6m-3-3h6',
@@ -548,7 +666,16 @@ window.StudioDesk = function (ui) {
     $('publish-dialog').oncancel=e=>{if(busy)e.preventDefault();};
     $('confirm-save').onclick=publish;
     $('edit-again').onclick=()=>$('publish-dialog').close();
-    $('view-draft').onclick=preview;
+    $('mobile-preview').onclick=$('view-draft').onclick=preview;
+    document.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && $('nav').classList.contains('expanded')) {
+        $('menu').click();
+        $('menu').focus();
+      }
+    });
+    document.addEventListener('click',e=>{
+      if ($('nav').classList.contains('expanded') && !e.target.closest('#menu, #nav')) $('menu').click();
+    });
     $('preview-route').onchange=previewPage;
     $('preview-size').onclick=()=>{
       $('preview-size').textContent=$('preview-frame').classList.toggle('narrow')?'Full width':'Phone view';

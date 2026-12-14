@@ -16,6 +16,8 @@ Nothing here is a framework and there are no dependencies.
 | `src/index.js`  | the routes                                          |
 | `src/auth.js`   | password hashing, session tokens                    |
 | `src/scope.js`  | who may write what — **the security boundary**      |
+| `src/history.js` | recent content updates and their previous values |
+| `src/publish.js` | validation and conflict checks for owner edits |
 | `src/github.js` | committing, via the Git Data API so a save is one commit |
 
 Run the tests with `npm test` from this directory. They use local fixtures and simulated GitHub responses.
@@ -25,6 +27,14 @@ Run the tests with `npm test` from this directory. They use local fixtures and s
 The owner editor sends a single authenticated `POST /publish` with serialized content files, expected previous JSON and any new image data. The Worker checks the expected data at a single Git revision, writes images as blobs and creates a tree with the new content. The final non-forced reference update publishes the batch together. The public site still refreshes through GitHub Pages. When the server responds with a conflict, keep the editor open and compare the latest content before reapplying.
 
 The existing `/save` and `/upload` routes remain for older clients and artists. Deploy the updated Worker before the static admin. Preserve the existing user namespace, secrets, origin and publishing branch. Before using a test deployment, give it an isolated repository target and staff namespace.
+
+## Reviewing and undoing a publish
+
+Owners can use `GET /history` to list studio edits from the 30 most recent commits touching `data` on the configured branch. The service filters by the existing studio, site edit and photo upload messages. `GET /history/:sha` verifies the selection against that list and reads the allowed JSON files at the commit and its parent. Both routes are read-only. Existing repository access and account settings are sufficient.
+
+Merges, mixed code changes, deleted files, updates with 100 or more paths, or more than 20 JSON files require manual review. The editor checks that the affected documents still match the chosen version. It stages the previous contents of modified files, preserves newly created albums and image files, and uses the same `POST /publish` checks for the files it writes. No branch reset is involved.
+
+Test on an isolated target by changing an artist’s hours and moving a shop photo to first position in the same update. Check the history details, restore it as a draft, discard it and verify both changes remain. Then repeat and publish the restore. Check the public site after the build and confirm an artist login has no history access.
 
 ## Deploying it
 

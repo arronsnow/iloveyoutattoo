@@ -1,0 +1,132 @@
+/* The editor uses display order, history uses the public file order.
+   Undo only stages an inverse edit. The normal review and publish apply. */
+window.StudioChanges = (() => {
+  'use strict';
+  const D = window.ILYData;
+  const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const labels = {ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
+    guestForm:'Guest request form', featuredPhoto:'Featured photo', hidden:'Visibility',
+    appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', url:'Link'};
+  function changedFields(before, after) {
+    return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+      .filter(key => !equal(before[key], after[key]))
+      .map(key => labels[key] || (key[0]?.toUpperCase() + key.slice(1)).replace(/([a-z])([A-Z])/g,'$1 $2'));
+  }
+  function summarize(key, before, after) {
+    if (before == null) return 'New gallery';
+    const gallery = key.startsWith('gallery:');
+    const rows = doc => gallery ? doc.photos : Array.isArray(doc) ? doc : null;
+    const prev = rows(before), next = rows(after);
+    if (!prev || !next) return changedFields(before, after).join(', ') || 'Edited';
+    const identify = item => gallery ? Studio.photo(item).src : item.id || item.slug || item.title;
+    const old = new Map(prev.map(item => [identify(item), item]));
+    const latest = new Map(next.map(item => [identify(item), item]));
+    if (old.size !== prev.length || latest.size !== next.length) return 'List updated';
+    const stayed = [...latest.keys()].filter(id => old.has(id));
+    const changed = stayed.filter(id => !equal(old.get(id), latest.get(id)));
+    const summary = [];
+    if (next.length > stayed.length) summary.push((next.length - stayed.length) + ' added');
+    if (prev.length > stayed.length) summary.push((prev.length - stayed.length) + ' removed');
+    if (changed.length === 1 && !gallery) {
+      const id = changed[0], item = latest.get(id);
+      summary.push([item.name || item.title, ...changedFields(old.get(id), item)].filter(Boolean).join(' · '));
+    } else if (changed.length) summary.push(changed.length + ' edited');
+    if (!equal(stayed, [...old.keys()].filter(id => latest.has(id)))) summary.push('Order changed');
+    return summary.join(' · ') || 'Edited';
+  }
+
+  // Show exact values for the most common edits, keeping long biographies
+  // and instructions in the full website preview.
+  function comparisons(key, before, after) {
+    const details = [];
+    if (!before || !after) return details;
+    function compare(label, was, now) {
+      if ((was ?? '') !== (now ?? '')) {
+        details.push({label, was: String(was || 'Not set'), now: String(now || 'Not set')});
+      }
+    }
+    if (key === 'site') {
+      for (const [field, label] of Object.entries({phone:'Phone', email:'Email', tagline:'Tagline', guestForm:'Guest form'})) {
+        compare(label, before[field], after[field]);
+      }
+      const hours = h => h.closed ? 'Closed' : h.appointmentOnly ? 'By appointment' : [h.open,h.close].join(' – ');
+      for (const day of (after.hours || [])) {
+        const old = before.hours?.find(h => h.day === day.day);
+        if (old) compare(day.day, hours(old), hours(day));
+      }
+    }
+    const fields = {
+      artists: {hours:'Hours', walkIns:'Walk-ins', ig:'Instagram', style:'Style'},
+      store: {price:'Price', url:'Checkout', options:'Options'},
+      events: {start:'First day', end:'Last day', city:'Location'},
+      'gallery:guests': {ig:'Instagram', info:'Visit details'}
+    }[key];
+    if (fields) {
+      const records = doc => key === 'gallery:guests' ? doc.photos.map(Studio.photo) : doc;
+      const id = row => row.slug || row.id || row.src;
+      const previous = new Map(records(before).map(row => [id(row),row]));
+      for (const row of records(after)) {
+        const old = previous.get(id(row));
+        if (!old) continue;
+        const name = row.name || row.caption || 'Guest';
+        for (const [field,label] of Object.entries(fields)) {
+          compare(name + ' · ' + label, old[field], row[field]);
+        }
+      }
+    }
+    return details;
+  }
+
+  function inspect(changes) {
+    const docs = D.currentDocs();
+    const keys = [...Object.keys(D.FILES), ...D.GALLERIES.map(id => 'gallery:' + id)];
+    const unavailable = 'This version cannot be opened in this editor. Nothing has changed.';
+    if (!Array.isArray(changes) || !changes.length) throw new Error(unavailable);
+    return changes.map(({path, before, after}) => {
+      const key = keys.find(k => D.path(k) === path);
+      if (!key || !docs[path] || !after || (before === null && !key.startsWith('gallery:'))) {
+        throw new Error(unavailable);
+      }
+      if (before !== null) {
+        if (typeof before !== 'object' || Array.isArray(before) !== Array.isArray(docs[path]) ||
+            (key.startsWith('gallery:') && !Array.isArray(before.photos)) ||
+            (key === 'site' && !Array.isArray(before.hours)) ||
+            (key === 'events' && before.some(e => !Array.isArray(e.artists))) ||
+            (key === 'aftercare' && before.some(g => !Array.isArray(g.steps)))) throw new Error(unavailable);
+      }
+      return {key, before, after, summary:summarize(key, before, after), matches:equal(docs[path], after)};
+    });
+  }
+
+  async function stage(changes) {
+    // Require all affected documents to match, including a new gallery
+    // that would be unlisted when restoring an earlier roster.
+    function checked() {
+      if (!window.ILYAuth.isOwner()) throw new Error('Owner access required.');
+      if (D.isDirty()) throw new Error('Review or discard your current draft first.');
+      const rows = inspect(changes);
+      if (rows.some(row => !row.matches)) throw new Error('Another version of this content is open. Reload and check newer updates first.');
+      return rows;
+    }
+    const roster = checked().find(row => row.key === 'artists')?.before || [];
+    // If an artist was removed, their saved gallery can be absent from
+    // the current roster after a page reload. Reconnect it before editing.
+    for (const artist of roster) {
+      const slug = artist.gallery || artist.slug;
+      if (!Studio.id(slug)) throw new Error('An older artist profile needs a developer to restore it.');
+      if (!D.get('gallery:' + slug)) await D.load('gallery:' + slug);
+      if (!D.GALLERIES.includes(slug)) D.GALLERIES.push(slug);
+    }
+    const entries = [];
+    for (const {key, before} of checked()) {
+      if (before === null) continue;
+      const value = JSON.parse(JSON.stringify(before));
+      if (key.startsWith('gallery:')) value.photos = Studio.order(key.slice(8), value.photos);
+      const base = JSON.stringify(D.baseline(key));
+      if (JSON.stringify(value) !== base) entries.push({key, base, value});
+    }
+    if (!entries.length) throw new Error('There are no changes to restore.');
+    D.restore({entries});
+  }
+  return {summarize, comparisons, inspect, stage};
+})();

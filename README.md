@@ -32,22 +32,29 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 
 | Task | Where to go |
 | --- | --- |
+| Undo an update | Open **Update history → View changes → Restore as draft**. Preview the earlier content and review it before publishing. You can discard the draft at any point. |
 | Update the roster | In **The team**, add or edit the name, bio, style, role and Instagram username. Use **Change portrait** to upload directly. New page addresses and gallery IDs are generated automatically. Reordering changes the menu and team page. |
 | Set hours | Use **Artist schedules** for the entire roster. Use **Shop hours** for each day’s walk-in times. Change the general appointment note in **Studio details**. |
 | Feature work | In **Fresh Ink**, pick an image or leave the first current work photo selected. Use the arrows for a custom homepage order. Add an optional Instagram post URL. This is a manual link, with the artist’s profile as the default. |
 | Guest spots | **Guest artists** lets you replace the temporary studio Jotform, add guest photos, search by name, and edit names, handles and visit details. Blank handles keep the photo unlinked. Select **Skip link** to clear the reminder. |
-| Shop and artist photos | Use **Photo galleries** to upload and reorder. Assign work to Current work or Available flash & art. The shop wall shows the latest uploads first in groups of 30. Off portfolio hides a file from the grid only. |
+| Shop and artist photos | In **Photo galleries**, tap **First** to bring a photo to the front or use the arrows to move it one place. Assign work to Current work or Available flash & art. The shop wall shows the latest uploads first in groups of 30. Off portfolio hides a file from the grid only. |
 | Events | Enter dates, location, links and attending artists in **Events**. Enter the same date twice for a one-day event. Add photos directly to the event and choose the cover. Visitors can open the whole album. Dates move to the archive on Maryville time. |
 | Products | **Store** supports prices, sizes, fulfillment details, images, visibility and a hosted checkout URL. Leave the URL empty to collect email inquiries. The payment provider handles transactions, inventory and gift cards. |
 | Care guides | Review each draft with the studio, edit one step per line and choose whether it appears. The fourth guide is on **Piercing**. |
 | Reminders | Import the calendar file from **Overview** once. The review repeats on the first of each month. |
+
+### Recovery for owners
+
+History shows eligible studio edits among the last 30 updates to the content folder. Finish or discard your current draft before restoring. The editor checks each affected file. If any file differs, reload after the latest publish finishes and check newer updates first. For example, another artist’s schedule change also affects the roster, so restoring an older roster could erase that change. Edits to unrelated files stay in place.
+
+Publishing a restore creates a new update. Uploaded photos and newly created portfolios stay on file even when removed from view. History excludes passwords, staff access and code changes. It relies on the site repository, so keep separate backups for disaster recovery.
 
 ## Release and testing
 
 - Use a current Node.js release. From `worker/`, run `npm test`. Automated coverage includes owner-only publishing, stale edits, draft recovery and photo metadata. The suite uses mocked GitHub calls.
 - For local development serve the root directory over localhost and open `/admin/`. Use `/admin/?as=gia` to check an artist view. Live accounts require the configured Worker.
 - Before rollout, confirm the care guides, walk-in hours and starter merchandise. Compare newer staff edits to the content files before merging.
-- Deploy the [updated admin Worker](worker/README.md) to the existing installation first. It must accept the new owner-only `POST /publish` request and preserve existing sign-ins and artist routes. Publishing the static site alone cannot upgrade the Worker.
+- Deploy the [updated admin Worker](worker/README.md) to the existing installation first. It must accept owner-only `POST /publish`, `GET /history` and `GET /history/:sha` requests and preserve existing sign-ins and artist routes. Publishing the static site alone cannot upgrade the Worker.
 - Release the reviewed static pages and verify a real owner login, a small approved update, the resulting public pages and Jotform links. Account and billing changes are unnecessary for this release.
 
 ## Content files
