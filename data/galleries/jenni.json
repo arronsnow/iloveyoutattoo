@@ -2,30 +2,111 @@
   "id": "jenni",
   "title": "Jenni's work",
   "photos": [
-    "/images/tattoo galleries/jenni/jenni_002.jpg",
-    "/images/tattoo galleries/jenni/jenni_003.jpg",
-    "/images/tattoo galleries/jenni/jenni_004.jpg",
-    "/images/tattoo galleries/jenni/jenni_005.jpg",
-    "/images/tattoo galleries/jenni/jenni_006.jpg",
-    "/images/tattoo galleries/jenni/jenni_007.jpg",
-    "/images/tattoo galleries/jenni/jenni_008.jpg",
-    "/images/tattoo galleries/jenni/jenni_009.jpg",
-    "/images/tattoo galleries/jenni/jenni_010.jpg",
-    "/images/tattoo galleries/jenni/jenni_011.jpg",
-    "/images/tattoo galleries/jenni/jenni_012.jpg",
-    "/images/tattoo galleries/jenni/jenni_013.jpg",
-    "/images/tattoo galleries/jenni/jenni_014.jpg",
-    "/images/tattoo galleries/jenni/jenni_015.jpg",
-    "/images/tattoo galleries/jenni/jenni_016.jpg",
-    "/images/tattoo galleries/jenni/jenni_017.jpg",
-    "/images/tattoo galleries/jenni/jenni_018.jpg",
-    "/images/tattoo galleries/jenni/jenni_019.jpg",
-    "/images/tattoo galleries/jenni/jenni_020.jpg",
-    "/images/tattoo galleries/jenni/jenni_021.jpg",
-    "/images/tattoo galleries/jenni/jenni_022.jpg",
-    "/images/tattoo galleries/jenni/jenni_023.jpg",
-    "/images/tattoo galleries/jenni/jenni_024.jpg",
-    "/images/tattoo galleries/jenni/jenni_025.jpg",
-    "/images/tattoo galleries/jenni/jenni_026.jpg"
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_002.jpg",
+      "tags": "Color, Florals, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_003.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_004.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_005.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_006.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_007.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_008.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_009.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_010.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_011.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_012.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_013.jpg",
+      "title": "Traditional rose",
+      "tags": "Color, Florals",
+      "spotlight": 10
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_014.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_015.jpg",
+      "title": "Tiger in motion",
+      "tags": "Color, Animals",
+      "spotlight": 1
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_016.jpg",
+      "tags": "Black & gray"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_017.jpg",
+      "tags": "Color, Florals, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_018.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_019.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_020.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_021.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_022.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_023.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_024.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_025.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/jenni/jenni_026.jpg",
+      "title": "Eagle in flight",
+      "tags": "Color, Animals",
+      "spotlight": 17
+    }
   ]
 }

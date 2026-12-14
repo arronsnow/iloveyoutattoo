@@ -68,7 +68,8 @@ if (document.querySelector('.front-cover, #studio-scene') && window.Studio) {
     function show(img, photo) {
       if (!img) return;
       img.onerror = () => { img.onerror = null; img.src = fallback.src; img.alt = fallback.caption; };
-      img.src = photo.src;
+      if(img.id==='studio-scene')window.StudioThumb(img,photo);
+      else img.src = photo.src;
       img.alt = photo.caption || 'Inside I Love You Tattoo';
     }
     show(document.querySelector('.team-picture img'), cover);
@@ -121,18 +122,18 @@ if (window.Studio) {
       Studio.gallery(a.gallery || a.slug).then(photos => {
         const latest = Studio.featured(a, photos);
         if (!latest) return tile.remove();
-        const url = Studio.instagram(latest.instagram || a.ig);
-        tile.href = url || '/team/#' + a.slug;
+        const url = Studio.instagram(latest.instagram);
+        tile.href = url || '/portfolio/#piece-' + encodeURIComponent(latest.src);
         if (url) {
           tile.target = '_blank';
           tile.rel = 'noopener noreferrer';
           tile.setAttribute('aria-label', a.name + ' on Instagram (new tab)');
         }
         const img = new Image();
-        img.alt = 'Tattoo by ' + a.name;
+        img.alt = (latest.title || 'Work') + ' by ' + a.name;
         img.loading = 'lazy';
         img.onerror = () => { tile.remove(); updateStatus(); };
-        img.src = latest.src;
+        window.StudioThumb(img,latest);
         const label = document.createElement('span');
         label.className = 'showcase-label';
         label.textContent = a.name;

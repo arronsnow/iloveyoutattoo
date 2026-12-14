@@ -100,7 +100,7 @@ window.StudioTiles = (() => {
     // selected artist and open portfolio intact when rotating a device.
     let tiles, compact;
     function layout() {
-      const wide = getComputedStyle(acc).getPropertyValue('--artist-tiles').trim() === '1';
+      const wide = !get('share-profile') && getComputedStyle(acc).getPropertyValue('--artist-tiles').trim() === '1';
       const shortBio = wide && innerWidth < 1360;
       if (tiles === wide && compact === shortBio) return;
       const focused = document.activeElement;
@@ -142,6 +142,7 @@ window.StudioTiles = (() => {
         }
         return;
       }
+      if (get('share-profile')) return;
       const left = button.offsetLeft - (directory.clientWidth - button.offsetWidth) / 2;
       directory.scrollTo({left, behavior:'instant'});
     }

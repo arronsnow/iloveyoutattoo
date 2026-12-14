@@ -65,7 +65,7 @@ window.ILYData = (function () {
   function photosInUse() {
     const active = new Set();
     for (const key of Object.keys(cache)) {
-      if (key.startsWith('gallery:')) cache[key].photos.forEach(p => active.add(Studio.photo(p).src));
+      if (key.startsWith('gallery:')) cache[key].photos.forEach(p => {const item=Studio.photo(p);active.add(item.src);if(item.thumb)active.add(item.thumb);});
     }
     return Object.fromEntries(Object.entries(staged).filter(([path]) => active.has(path)));
   }

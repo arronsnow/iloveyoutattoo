@@ -53,6 +53,7 @@ window.StudioChanges = (() => {
       for (const [field,label] of Object.entries({instagram:'Instagram',facebook:'Facebook',googleReview:'Google reviews'})) {
         compare(label,before.social?.[field],after.social?.[field]);
       }
+      compare('Studio activity reports',before.activityReports?'On':'Off',after.activityReports?'On':'Off');
       compare('Analytics ID',before.analytics?.measurementId,after.analytics?.measurementId);
       compare('Analytics consent prompt',before.analytics?.enabled?'On':'Off',after.analytics?.enabled?'On':'Off');
       const hours = h => h.closed ? 'Closed' : h.appointmentOnly ? 'By appointment' : [h.open,h.close].join(' – ');
@@ -69,11 +70,11 @@ window.StudioChanges = (() => {
     }
     const fields = {
       'gallery:zoie-piercing': {collection:'Piercing group', caption:'Caption'},
-      artists: {piercingIntro:'Piercing introduction', portraitFocus:'Portrait position', hours:'Hours', walkIns:'Walk-ins', ig:'Instagram', style:'Style'},
+      artists: {walkToday:'Daily availability',walkDate:'Walk-in date',opening:'Next opening',piercingIntro:'Piercing introduction', portraitFocus:'Portrait position', hours:'Hours', walkIns:'Walk-ins', ig:'Instagram', style:'Style'},
       store: {price:'Price', url:'Checkout', stock:'Quantity', options:'Details'},
       events: {start:'First day', end:'Last day', city:'Location'},
-      'gallery:guests': {ig:'Instagram', info:'Visit details'}
-    }[key];
+      'gallery:guests': {visitDate:'Next visit',ig:'Instagram', info:'Visit details'}
+    }[key] || (key.startsWith('gallery:') ? {kind:'Portfolio',title:'Title',tags:'Filters',status:'Flash status',price:'Price',size:'Size',freshSrc:'Paired work'} : null);
     if (fields) {
       const records = doc => key.startsWith('gallery:') ? doc.photos.map(Studio.photo) : doc;
       const id = row => row.slug || row.id || row.src;
@@ -81,7 +82,7 @@ window.StudioChanges = (() => {
       for (const row of records(after)) {
         const old = previous.get(id(row));
         if (!old) continue;
-        const name = row.name || row.caption || (key === 'gallery:zoie-piercing' ? row.src.split('/').pop() : 'Guest');
+        const name = row.name || row.caption || (key.startsWith('gallery:') ? row.src.split('/').pop() : 'Item');
         if (key === 'store') {
           compare(name + ' · Visibility',old.hidden ? 'Hidden' : 'Visible',row.hidden ? 'Hidden' : 'Visible');
           compare(name + ' · Email only',old.emailOnly?'On':'Off',row.emailOnly?'On':'Off');

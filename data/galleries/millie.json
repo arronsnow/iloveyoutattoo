@@ -2,18 +2,63 @@
   "id": "millie",
   "title": "Millie's work",
   "photos": [
-    "/images/tattoo galleries/millie/millie_002.jpg",
-    "/images/tattoo galleries/millie/millie_003.jpg",
-    "/images/tattoo galleries/millie/millie_004.jpg",
-    "/images/tattoo galleries/millie/millie_005.jpg",
-    "/images/tattoo galleries/millie/millie_006.jpg",
-    "/images/tattoo galleries/millie/millie_007.jpg",
-    "/images/tattoo galleries/millie/millie_008.jpg",
-    "/images/tattoo galleries/millie/millie_009.jpg",
-    "/images/tattoo galleries/millie/millie_010.jpg",
-    "/images/tattoo galleries/millie/millie_011.jpg",
-    "/images/tattoo galleries/millie/millie_012.jpg",
-    "/images/tattoo galleries/millie/millie_013.jpg",
-    "/images/tattoo galleries/millie/millie_014.jpg"
+    {
+      "src": "/images/tattoo galleries/millie/millie_002.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_003.jpg",
+      "title": "Chrysanthemum",
+      "tags": "Black & gray, Florals",
+      "spotlight": 2
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_004.jpg",
+      "tags": "Black & gray, Florals, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_005.jpg",
+      "tags": "Black & gray, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_006.jpg",
+      "tags": "Black & gray, Florals, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_007.jpg",
+      "tags": "Black & gray, Florals, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_008.jpg",
+      "tags": "Black & gray"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_009.jpg",
+      "tags": "Black & gray, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_010.jpg",
+      "tags": "Black & gray, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_011.jpg",
+      "tags": "Black & gray"
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_012.jpg",
+      "title": "Sun, moon & stars",
+      "tags": "Black & gray",
+      "spotlight": 14
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_013.jpg",
+      "title": "Apple blossoms",
+      "tags": "Color, Florals",
+      "spotlight": 24
+    },
+    {
+      "src": "/images/tattoo galleries/millie/millie_014.jpg",
+      "tags": "Black & gray"
+    }
   ]
 }

@@ -1,0 +1,53 @@
+/* Shared navigation and visit information */
+@media(min-width:1051px) and (max-width:1390px){
+ .public-site #main-nav{padding-inline:3%;gap:12px}
+ #main-nav .nav-links{gap:clamp(11px,1.1vw,17px);font-size:clamp(13px,1.12vw,15px)}
+ .public-site #main-nav .wordmark{font-size:clamp(17px,1.46vw,21px);gap:9px}
+ .public-site .nav-book{font-size:14px;padding-inline:13px;gap:8px}
+}
+@media(min-width:1051px){#main-nav .nav-links>a,#main-nav .nav-book{white-space:nowrap}}
+.more-work,.artist-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0}
+.artist-tools{max-width:1440px;margin:-15px auto 20px}
+.artist-tools button,button.text-link{background:none;border:0;cursor:pointer}
+.ink-shelf .more-work{grid-column:1/-1}
+.page-artist .acc{max-width:1150px;margin-inline:auto}
+.page-artist .acc-panel.open{grid-template-columns:minmax(0,42%) minmax(0,1fr)}
+.page-artist .acc-photo{max-height:670px;min-height:min(450px,60vw)}
+.page-artist .profile-name{font:400 clamp(48px,5vw,85px)/1.15 var(--font-display)}
+.page-artist .acc-bio{font-size:17px}
+.page-artist .gallery-section{max-width:1240px}
+.illustration-note,.today-details{color:var(--honey)}
+.today-details{margin-top:8px;line-height:1.45;font-size:15px}
+.today-details span,.today-details a{display:block}
+.today-details a{min-height:32px;margin-top:6px}
+.design-state{position:absolute;inset:auto auto 12px 12px;background:#15110de8;color:white;padding:6px 12px;border-radius:3px;font-size:14px}
+.availability-board{grid-column:1/-1;width:100%;margin:25px 0 0;padding:24px 0 0!important;border:0!important;border-top:1px solid var(--rule)!important;display:block!important}
+.availability-board[hidden]{display:none!important}
+.availability-board h2{font:400 32px var(--font-display);letter-spacing:-.03em;text-transform:none;color:var(--paper)}
+.availability-board p{max-width:none}
+.availability-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px;margin-top:16px}
+.availability-list>div{padding:18px 20px;border:1px solid var(--text-rule);border-radius:4px;background:var(--ink-soft)}
+.availability-list>div>a{font:400 26px var(--font-display);min-height:0;color:var(--paper)}
+.booking-extras{margin:0 auto;max-width:1000px;padding:0 var(--gutter) 32px}
+.booking-extras :is(.first-visit,#consult-note){border:1px solid var(--text-rule);padding:19px 24px;border-radius:5px;background:var(--ink-soft);scroll-margin-top:calc(var(--bar) + 20px)}
+.booking-extras summary{font:400 25px/1.35 var(--font-display);color:var(--honey);cursor:pointer}
+.booking-extras p{color:var(--sand);line-height:1.65;margin:10px 0}
+.booking-extras .text-link{margin-right:18px}
+.booking-extras h2{font:400 25px/1.25 var(--font-display);margin-top:18px}
+#consult-note{margin-bottom:16px}
+#consult-note textarea,.gift-message textarea{display:block;width:100%;background:var(--ink);color:var(--paper);padding:14px 16px;border:1px solid var(--rule);font:16px/1.5 var(--font-body);border-radius:4px;resize:vertical;margin:12px 0}
+#consult-note button{margin-right:15px}
+.gift-message{margin:15px 0;color:var(--sand);font:15px/1.5 var(--font-body)}
+.gift-message summary{color:var(--honey);cursor:pointer;min-height:36px}
+.gift-message button{background:none;border:0;cursor:pointer}
+@media(max-width:740px){
+ .ink-shelf .more-work{grid-area:4/1/5/3;margin-top:-15px}
+ .more-work .text-link,.artist-tools .text-link{font-size:clamp(12px,3.5vw,15px)}
+ .artist-tools{margin:0 auto 12px}
+ .page-artist .acc-photo{min-height:0}
+ .booking-extras :is(.first-visit,#consult-note){padding:16px}
+ .first-visit summary{font-size:21px}
+ .availability-list>div{padding:13px 16px}
+}
+.public-site .care-guide{scroll-margin-top:calc(var(--bar) + 18px)}
+.gallery-cell{position:relative}

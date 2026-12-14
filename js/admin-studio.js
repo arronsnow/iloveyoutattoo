@@ -270,7 +270,9 @@ window.StudioDesk = function (ui) {
       button('Add to calendar ↓',reminder,'desk-link'));
     side.append(wall,month);
     area.append(list,side);
-    root.append(top,area);
+    root.append(top);
+    StudioTools.dashboard(root,team(),photos,go,openGallery);
+    root.append(area);
   }
   let lastSchedule;
   function schedules() {
@@ -283,6 +285,7 @@ window.StudioDesk = function (ui) {
       name.append(portrait(a),node('strong','',a.name || 'New artist'));
       row.append(name, field(a,'hours',a.name + ' · Hours',{placeholder:'Days and times'}),
         field(a,'walkIns',a.name + ' · Walk-ins',{placeholder:'Availability or by appointment'}));
+      row.append(StudioTools.schedule(a,field,choices));
       root.append(row);
     }
   }
@@ -333,6 +336,7 @@ window.StudioDesk = function (ui) {
         note.textContent = guest.ig ? (Studio.instagram(guest.ig) ? 'Linked' : 'Check link') : 'No link';
       }});
       fields.append(field(guest,'caption','Guest name',{onInput:attach}),link,
+        field(guest,'visitDate','Next visit',{type:'date',onInput:attach}),
         field(guest,'info','Visit details',{placeholder:'Dates, city or style',onInput:attach}));
       card.append(photo,fields);
       root.append(card);
@@ -361,7 +365,7 @@ window.StudioDesk = function (ui) {
         const pickPhoto=choices(a,'featuredPhoto','Homepage photo',options,fresh);
         if (!options.some(([value]) => value === a.featuredPhoto)) pickPhoto.querySelector('select').value='';
         col.append(pickPhoto,field(current,'instagram','Instagram post URL',{
-          placeholder:'Defaults to artist profile',onInput(){
+          placeholder:'Opens the piece on your site by default',onInput(){
             const n = gallery.findIndex(p => Studio.photo(p).src === current.src);
             gallery[n] = current;
             D.touch();
@@ -408,6 +412,18 @@ window.StudioDesk = function (ui) {
     picker.value='';
     picker.click();
   }
+  async function makeThumb(data) {
+    const image=new Image();image.src=data;
+    await image.decode();
+    const scale=560/Math.max(image.naturalWidth,image.naturalHeight);
+    if(scale>=1)return '';
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    const url=canvas.toDataURL('image/webp',0.8);
+    return url.startsWith('data:image/webp;') && url.length<data.length ? url : '';
+  }
   async function stageFiles(gallery, files, dest, artist, done) {
     if (busy || !canStage()) return;
     const doc = D.get('gallery:' + gallery);
@@ -424,15 +440,19 @@ window.StudioDesk = function (ui) {
         if (!format) throw new Error('Choose a JPEG, PNG or WebP image.');
         const path = '/images/' + D.folder(gallery) + '/studio_' + crypto.randomUUID() + '.' + format;
         const ph={src:path};
+        if(team().some(a=>a.gallery===gallery))ph.added=Discovery.now().slice(0,10);
         if(gallery==='events' && dest) ph.eventId=dest;
         else if(gallery==='store' && dest) ph.productId=dest;
         else if(gallery==='zoie-piercing') {
           if (Object.hasOwn(Studio.piercingGroups,dest)) ph.collection=dest;
         } else if(dest) ph.kind=dest;
-        prepared.push({ph,url});
+        const thumb=await makeThumb(url);
+        if(thumb)ph.thumb='/images/'+D.folder(gallery)+'/studio_'+crypto.randomUUID()+'.webp';
+        prepared.push({ph,url,thumb});
       }
-      for(const {ph,url} of prepared){
+      for(const {ph,url,thumb} of prepared){
         D.stage(ph.src,url);
+        if(ph.thumb)D.stage(ph.thumb,thumb);
         arr.unshift(ph);
         if (artist) Studio.changePortrait(artist,ph.src);
       }
@@ -697,12 +717,18 @@ window.StudioDesk = function (ui) {
       target=({guests:'/guests/',store:'/store/',events:'/events/',shop:'/about/', 'zoie-piercing':'/piercing/'})[id] ||
         '/team/#'+(team().find(a=>a.gallery===id)?.slug||'');
     }
+    if(panel==='photos' && team().some(a=>a.gallery===ui.gallery()) && photos(ui.gallery()).some(p=>p.kind==='flash'))target='/flash/';
     const sel=$('preview-route');
     sel.replaceChildren();
     const names={'/':'Home','/#work':'Fresh Ink','/#hours':'Hours','/#reviews':'Reviews','/team/':'Team',
       '/piercing/':'Body piercing','/piercing/#aftercare':'Piercing aftercare','/about/':'The shop','/guests/':'Guest artists','/events/':'Events','/store/':'Store','/aftercare/':'Aftercare',
       '/booking/':'Tattoo consult','/piercingbooking/':'Piercing consult'};
-    team().forEach(a=>{if(a.slug)names['/team/#'+a.slug]=a.name;});
+    names['/portfolio/']='Find your artist';
+    names['/flash/']='Studio flash';
+    team().forEach(a=>{if(a.slug){
+      names['/team/#'+a.slug]=a.name;
+      names['/artist/?id='+a.slug]=a.name+' · Individual page';
+    }});
     for(const [url,title] of Object.entries(names)) sel.add(new Option(title,url));
     sel.value=names[target]?target:'/';
     $('preview-dialog').showModal();

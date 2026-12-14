@@ -1,6 +1,7 @@
 /* A single public revision for an owner's reviewed edits and images.
    An artist continues to use the separately scoped /save and /upload routes. */
 import '../../js/catalog.js';
+import '../../js/discovery.js';
 import '../../js/connections.js';
 import { commitFiles, readFile, head } from './github.js';
 
@@ -46,7 +47,14 @@ export async function publish(env,user,body) {
         const src=typeof value === 'string' ? value : value?.src;
         if (!src?.startsWith('/images/') || src.includes('..')) return bad('Invalid gallery path.');
         referenced.add(src);
+        if(value?.thumb){
+          if(typeof value.thumb!=='string'||!mediaKey.test(value.thumb)||value.thumb.includes('..')||
+             value.thumb.slice(0,value.thumb.lastIndexOf('/'))!==src.slice(0,src.lastIndexOf('/')))return bad('Invalid thumbnail.');
+          referenced.add(value.thumb);
+        }
       }
+      const issue=globalThis.Discovery.problem(doc.photos.map(v=>typeof v==='string'?{src:v}:v));
+      if(issue)return bad(issue);
     } else if (expected[p] === null) return bad('Only new galleries may be created.');
     batch[p]={content:text,encoding:'utf-8'};
   }

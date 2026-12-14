@@ -429,6 +429,7 @@
     } else if (!['guests', 'shop'].includes(currentGallery)) {
       target.add(new Option('Current work', ''));
       target.add(new Option('Available flash & art', 'flash'));
+      target.add(new Option('Healed comparison', 'healed'));
       target.add(new Option('Hold for portrait selection', 'unlisted'));
     }
     if (target.dataset.gallery === currentGallery && [...target.options].some(o => o.value === old)) target.value = old;
@@ -558,6 +559,7 @@
     if (gallery === 'guests') {
       textField('caption', 'Guest name');
       textField('ig', 'Instagram', { placeholder: '@handle or profile URL' });
+      textField('visitDate','Next visit',{type:'date'});
       textField('info', 'Visit details', { textarea: true, rows: 2 });
     } else if (gallery === 'events' || gallery === 'store') {
       const options = (D.get(gallery) || []).map(item =>
@@ -573,9 +575,12 @@
       textField('caption','Caption');
     } else if (gallery !== 'shop') {
       const artist = (D.get('artists') || []).find(a => a.gallery === gallery);
-      const types = [['', 'Current work'], ['flash', 'Available flash & art'], ['unlisted', 'Off portfolio']];
+      const types = [['', 'Current work'], ['flash', 'Available flash & art'], ['healed','Healed comparison'], ['unlisted', 'Off portfolio']];
       if (artist && (A.isOwner() || artist.slug === A.artistSlug())) types.push(['portrait', 'Profile portrait']);
+      let update;
       cell.append(choices(ph, 'kind', 'Show in', types, () => {
+        if(ph.kind!=='healed')delete ph.freshSrc;
+        update();
         if (artist && ph.kind === 'portrait') {
           Studio.changePortrait(artist,ph.src);
           renderArtists();
@@ -585,6 +590,7 @@
         }
         attach();
       }));
+      update=StudioTools.photo(cell,ph,arr,i,attach,field,choices);
       textField('instagram', 'Instagram post', { placeholder: 'Optional post URL' });
     }
   }
@@ -618,6 +624,7 @@
       }
       const body = el('div', 'adm-item-body');
       build(body, item, label);
+      if(key==='aftercare')body.append(careCard(i,item.title));
       row.append(head, body);
       list.append(row);
     });
@@ -700,6 +707,8 @@
     }
     for (const key of dirty) {
       if (!key.startsWith('gallery:')) continue;
+      const issue=Discovery.problem(D.get(key).photos.map(Studio.photo));
+      if(issue)return key.slice(8)+' · '+issue;
       if (D.get(key).photos.some(p => (p.ig && !Studio.instagram(p.ig)) ||
         (p.instagram && !Studio.link(p.instagram, 'instagram.com')))) return 'Check Instagram handles and links in ' + key.slice(8) + '.';
     }

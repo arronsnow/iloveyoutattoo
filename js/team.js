@@ -9,9 +9,10 @@
   let active, selection, artists, tiles;
 
   function profile(info,a) {
-    info.append(el('div', 'acc-role overline', a.role || 'Artist'), el('h2', 'profile-name', a.name));
+    info.append(el('div', 'acc-role overline', a.role || 'Artist'), el(get('share-profile')?'h1':'h2', 'profile-name', a.name));
     if (a.style) info.append(el('div', 'acc-style', a.style));
     availability(info,a);
+    StudioVisit.hours(a,info);
     const bio = el('div', 'acc-bio');
     const more = el('details', '');
     more.append(el('summary', '', 'Full bio'));
@@ -21,6 +22,9 @@
     actions.append(link('Consult with ' + a.name + ' →','/booking/#artist-' + a.slug,'btn-gold'));
     if (Studio.instagram(a.ig)) actions.append(instagram(a.ig));
     actions.append(viewWork());
+    if (get('share-profile')) {
+      actions.append(link('Save favorites →','/portfolio/#artist-'+a.slug));
+    } else actions.append(link('Artist page →', StudioVisit.profile(a.slug)));
     if (bio.childElementCount) info.append(bio);
     info.append(actions);
   }
@@ -42,7 +46,17 @@
     const start = page * pageSize;
     grid.replaceChildren();
     for (let i = start; i < Math.min(photos.length, start + pageSize); i++) {
-      grid.append(window.studioThumbnail(photos, i, label, 'gallery-cell'));
+      const item=window.studioThumbnail(photos,i,label,'gallery-cell');
+      if(photos[i].kind==='flash') {
+        const state=Discovery.availability(photos[i]);
+        item.append(el('span','design-state',state));
+        const design=link('', '/flash/#piece-'+encodeURIComponent(photos[i].src),'gallery-cell');
+        design.setAttribute('aria-label',state+' flash · '+(photos[i].title||'View design'));
+        design.append(...item.childNodes);
+        grid.append(design);
+        continue;
+      }
+      grid.append(item);
     }
     get('g-pagination').style.display = pages > 1 ? 'flex' : 'none';
     function go(to) {
@@ -71,6 +85,7 @@
     if (updateHash) history.replaceState(null, '', '#' + hash);
     if (changed) {
       tiles.activate(a);
+      window.StudioVisit?.track('artist',a.slug);
       get('g-tabs').replaceChildren();
       for (const [key, title] of Object.entries(tabs)) {
         const tab = el('button', 'btn-outline', title);
@@ -120,8 +135,25 @@
   }
   async function start() {
     artists = await window.studioArtists;
+    const share=document.querySelector?.('#share-profile');
+    if (share) {
+      artists=artists.filter(a=>a.slug===StudioVisit.query.get('id'));
+      if(artists.length) {
+        const a=artists[0];
+        const url='https://iloveyou.tattoo'+StudioVisit.profile(a.slug);
+        document.querySelector('link[rel=canonical]').href=url;
+        document.querySelector('meta[property="og:url"]').content=url;
+        document.title=a.name+' · Tattoo Artist | I Love You Tattoo';
+        document.querySelector('meta[property="og:title"]').content=document.title;
+        const description=[a.style,...(a.bio||[]).slice(0,1)].filter(Boolean).join(' · ');
+        if(description) document.querySelector('meta[name=description]').content=description;
+        StudioVisit.jsonLD({'@context':'https://schema.org','@type':'Person',name:a.name,url,jobTitle:a.role,
+          worksFor:{'@type':'Organization',name:'I Love You Tattoo'},sameAs:Studio.instagram(a.ig)||undefined});
+        share.onclick=()=>StudioVisit.copy(url,share);
+      } else share.hidden=true;
+    }
     if (!artists.length) {
-      status.textContent = 'No artists listed yet.';
+      status.textContent = share ? 'Artist unavailable. Browse all artists above.' : 'No artists listed yet.';
       filter.disabled = true;
       return;
     }

@@ -28,6 +28,7 @@
    ───────────────────────────────────────── */
 
 import { hashPassword, verifyPassword, issueToken, readToken } from './auth.js';
+import { record, report } from './activity.js';
 import { history } from './history.js';
 import { publish } from './publish.js';
 import { commitFiles, readFile } from './github.js';
@@ -134,7 +135,15 @@ export default {
         });
       }
 
+      if(path==='/activity' && request.method==='POST'){
+        const result=await record(request,env);
+        return json(env,result,result.status||200);
+      }
       const user = await currentUser(request, env);
+      if(path==='/activity' && request.method==='GET'){
+        const result=await report(env,user);
+        return json(env,result,result.status||200);
+      }
 
       if (path === '/me' && request.method === 'GET') {
         if (!user) return json(env, { error: 'Not signed in' }, 401);
@@ -237,9 +246,10 @@ export default {
           }
           if (gallery === 'events') meta.eventId = destination;
           else if (gallery === 'store') meta.productId = destination;
-          else if (destination === 'flash' || destination === 'unlisted') meta.kind = destination;
+          else if (destination === 'flash' || destination === 'healed' || destination === 'unlisted') meta.kind = destination;
           else return json(env, { error: 'Unknown portfolio section' }, 400);
         }
+        if(!['guests','store','events','shop','zoie-piercing'].includes(gallery))meta.added=globalThis.Discovery.now().slice(0,10);
         const src = '/' + target;
         if (gallery === 'guests' || destination || typeof doc.photos[0] === 'object' || caption) {
           doc.photos.push({ src, caption: typeof caption === 'string' ? caption : '', ...meta });

@@ -143,6 +143,7 @@ window.ILYAuth = (function () {
   /* ── the things the panels call ── */
 
   var backend = {
+    stats: function () { return call('/activity'); },
     history: function (id) {
       return call('/history' + (id ? '/' + encodeURIComponent(id) : ''));
     },

@@ -17,8 +17,7 @@
   function image(src, alt) {
     const img = new Image();
     img.alt = alt;
-    img.loading = 'lazy';
-    img.src = src;
+    window.StudioThumb(img,src);
     return img;
   }
   function email(site, subject) {
@@ -65,7 +64,7 @@
     const btn = element('button', css);
     btn.type = 'button';
     btn.setAttribute('aria-label', label + ' · View photo ' + (i + 1) + ' of ' + photos.length);
-    btn.append(image(photos[i].src, photos[i].caption || label));
+    btn.append(image(photos[i], photos[i].title || photos[i].caption || label));
     btn.onclick = () => view(photos, i, label);
     return btn;
   }
@@ -118,8 +117,9 @@
       const tile = element(ig ? 'a' : 'div', 'guest-item');
       if (ig) external(tile, ig);
       const name = p.caption || p.ig || 'Guest artist';
-      tile.append(image(p.src, ''), element('span', 'guest-cap', name + (ig ? ' · Instagram' : '')));
+      tile.append(image(p, ''), element('span', 'guest-cap', name + (ig ? ' · Instagram' : '')));
       card.append(tile);
+      if (p.visitDate && p.visitDate>=Discovery.now().slice(0,10))card.append(element('p','guest-info','Visiting '+new Date(p.visitDate+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'})));
       if (p.info) card.append(element('p', 'guest-info', p.info));
       byId('guest-grid').append(card);
     }
@@ -133,7 +133,8 @@
     root.replaceChildren();
     visible.forEach((g, i) => {
       const panel = element('details', 'care-guide');
-      panel.open = i === 0;
+      panel.id='guide-'+(guides.indexOf(g)+1);
+      panel.open = location.hash.startsWith('#guide-') ? location.hash==='#'+panel.id : i===0;
       const heading = element('summary');
       heading.append(element('span', '', g.title), element('small', '', g.subtitle));
       const steps = element('ol');
@@ -143,6 +144,14 @@
       if (url) panel.append(external(element('a', 'section-link', piercing ? 'Association of Professional Piercers →' : 'Product instructions →'), url));
       root.append(panel);
     });
+    function followGuide(){
+      const match=[...root.children].find(el=>'#'+el.id===location.hash);
+      if(!match)return;
+      match.open=true;
+      match.scrollIntoView({block:'start'});
+    }
+    followGuide();
+    window.addEventListener('hashchange',followGuide);
   }
   if (byId('shop-grid')) shop().catch(() => byId('shop-count').textContent = 'Photos unavailable. Please try again later.');
   if (byId('guest-grid')) guests().catch(() => byId('guest-status').textContent = 'Guest photos unavailable. Try again later.');

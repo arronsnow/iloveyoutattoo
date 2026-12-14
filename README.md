@@ -19,6 +19,42 @@ npx serve .
 
 ---
 
+## V11 review and setup
+
+The artist directory still lists people only. The separate Body piercing page keeps its own artwork, consultation and aftercare routes. The portfolio and flash pages use the same gallery manifests as the artist profiles.
+
+### A private rehearsal
+
+Use a current Node.js version. From the repository root run `node worker/scripts/stage.mjs`, then open the local URL printed in the terminal. Use the temporary credentials shown there. Each run starts with a clean copy of the checked-out content. The server binds only to this computer and routes the actual Worker through in-memory substitutes for GitHub and staff storage. Leaving it running keeps changes available in a second browser tab. Stopping the process drops the edits. External forms, analytics and payments stay off. The script cannot publish to the repository.
+
+1. Open **Photo galleries**, choose an artist and add a sample image to **Available flash & art**. Expand the photo’s details. Set the title, size, price and status. Review the flash page with **Preview site**.
+2. In **Artist schedules**, set a notice for today or a future opening. Review and publish. Check the homepage, the artist page and the flash list in another tab. Select an available design and prepare a note.
+3. In **Update history**, restore the edit as a draft, review it and publish it locally. Reload the second tab and confirm the previous state.
+
+### Owner workflow
+
+| Goal | Where to make the change |
+| --- | --- |
+| Help people find the right piece | Open **Photo galleries**, choose the person and expand **Title & filters**. Select visible attributes and supply a short descriptive title. A lower position puts that piece earlier in the portfolio. The initial tags and titles are editorial suggestions for the shop to check. |
+| Pair a healed result | Add the second image as **Healed comparison**. Select the corresponding current work in **Pair with fresh work**. Use matching angles and approved client photos. The slider appears only after the pair exists. To remove a source photo, unpair the result first. |
+| Offer a flash design | Use **Available flash & art**. For price enter a number in dollars or leave it blank. Use consistent size labels. Set the status to **Reserved** or **Claimed** when appropriate. Neither status accepts new picks. A request does not place a hold. |
+| Fill a cancellation | Under **Artist schedules**, set an opening using Maryville time. It disappears at the listed time. Walk-in notices expire at local midnight. Regular hours remain in place. |
+| Announce a guest | In **Guest artists**, set the visit date, Instagram handle and details. The owner overview lists dated visits and upcoming events. |
+| Review older portfolios | The dashboard flags missing dates separately from dated work over 90 days old. Check legacy galleries manually. |
+| Share a profile | Open **Artists → Artist page → Copy profile link**. New artists get a URL automatically. Update `sitemap.xml` after roster changes for search discovery. |
+| Print care codes | In **Aftercare**, edit a guide and expand **Aftercare QR code**. Get the studio’s approval of each guide first. Scan the printed sample on the deployed site before handing it out. Each code uses a fixed guide slot. |
+| Check interest | Enable analytics in **Connections** and add the optional activity database below to use aggregate reports. The standalone demo only counts interactions in its own tab. |
+
+Visitors can save three pieces across the portfolio and flash pages. Their picks and note stay in their tab. A consultation note must be copied and pasted into the existing Jotform before submission. This preserves the existing form without guessing field IDs. The preview blocks submissions. Gift amounts and hosted checkout links come from **Store** and **Payments**. A gift message can be copied or included in an inquiry. The merchant still handles payment confirmation, issuing and delivery. Venmo remains a manual handoff.
+
+### Release checklist
+
+- Keep this version on the review branch until the shop approves the portfolio associations, roster, dates, care instructions, links, prices, flash rights and availability. Supply actual guest handles and the guest request form when ready. The shared studio form stays in place in the meantime.
+- For a shared rehearsal use a separate access-controlled host, Worker, staff storage, secret, repository copy or isolated branch and origin. Check the API URL in `js/admin-config.js`. The production Worker config currently selects `main`. Never point a staging editor at that Worker.
+- Run the Worker tests, then rehearse a sign-in, upload, preview, publish and restore. Test the real form and checkout destinations with the owner before accepting customer requests. No paid provider is connected by the demo.
+- `thumbs/` contains WebP previews for 183 original shop and 35 guest images grouped in small immutable batches. Keep the original file names stable. New owner uploads automatically get a smaller preview when it saves space. The full image opens in the photo viewer.
+- Optional activity reports require a separate D1 database bound as `ACTIVITY` with the schema in `worker/activity.sql`. No database is provisioned here. Enable the counter in the overview only after setup. The production client sends aggregate event types and short artwork or artist references after consent. The report covers 30 days and old rows are removed on the next write. These public counters are directional, can include repeat interactions, and cannot verify sales or form submissions. Use the provider dashboards for those outcomes.
+
 ## Studio manager
 
 Open **/admin/** from the gear at the foot of the site. Owners can edit the public website without changing code. The overview links to missing information and common tasks.
@@ -39,7 +75,7 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 | Set hours | Use **Artist schedules** for the entire roster. Use **Shop hours** for each day’s walk-in times. Change the general appointment note in **Studio details**. |
 | Edit the homepage | In **Homepage**, choose a shop photo, edit both headline lines, the tagline or the shop story, and reorder or hide sections. **Use team photo** restores the original cover. |
 | Show a review | In **Reviews**, enter the name and quote. Only enter a star rating if the client gave one. Without testimonials the page shows the review invitation when its link is enabled. |
-| Feature work | In **Fresh Ink**, pick an image or leave the first current work photo selected. Use the arrows for a custom homepage order. Add an optional Instagram post URL. This is a manual link, with the artist’s profile as the default. |
+| Feature work | In **Fresh Ink**, pick an image or leave the first current work photo selected. Use the arrows for a custom homepage order. Add an optional Instagram post URL. The default opens the piece on the studio website. An explicit Instagram post overrides that destination. |
 | Connections | **Connections** brings booking forms, studio social links, Google reviews, payments and analytics together. It is available to owners. |
 | Guest spots | **Guest artists** lets you replace the temporary studio Jotform, add guest photos, search by name, and edit names, handles and visit details. Blank handles keep the photo unlinked. Select **Skip link** to clear the reminder. |
 | Shop and artist photos | In **Photo galleries**, tap **First** to bring a photo to the front or use the arrows to move it one place. Assign work to Current work or Available flash & art. The shop wall shows the latest uploads first in groups of 30. Off portfolio hides a file from the grid only. |
@@ -103,7 +139,7 @@ Publishing a restore creates a new update. Uploaded photos and newly created por
 - For local development serve the root directory over localhost and open `/admin/`. Use `/admin/?as=gia` to check an artist view. Live accounts require the configured Worker.
 - Before rollout, confirm the care guides, walk-in hours and starter merchandise. Compare newer staff edits to the content files before merging.
 - Deploy the [updated admin Worker](worker/README.md) to the existing installation first. It must accept owner-only `POST /publish`, `GET /history` and `GET /history/:sha` requests and preserve existing sign-ins and artist routes. Publishing the static site alone cannot upgrade the Worker.
-- Release the reviewed static pages and verify a real owner login, a small approved update, the resulting public pages and Jotform links. Account and billing changes are unnecessary for this release.
+- Release the reviewed static pages and verify a real owner login, a small approved update, the resulting public pages and Jotform links.
 
 ### Analytics checks
 

@@ -39,6 +39,8 @@
         'Shoppers would open an email to the studio with their selection.'),
         element('p','preview-only','Preview only. No payment, order or email was sent.'));
     }
+    const gift=selection.note;
+    if(gift)dialog.append(element('p','', 'Your message · '+gift));
     dialog.append(close);
     dialog.onclose = ()=>dialog.remove();
     document.body.append(dialog);
@@ -66,6 +68,19 @@
     result.setAttribute('aria-live','polite');
     const choices = C.options(item);
     const unavailable = C.soldOut(item);
+    let message;
+    if (C.gift(item) && !unavailable) {
+      const wrap=element('details','gift-message');
+      const title=element('summary','','Add a personal message');
+      message=element('textarea');
+      message.setAttribute('aria-label','Gift message');message.maxLength=320;
+      message.placeholder='A little something for your next piece…';
+      const button=element('button','text-link','Copy gift message');
+      button.type='button';button.onclick=()=>StudioVisit.copy(message.value,button);
+      message.oninput=()=>button.textContent='Copy gift message';
+      wrap.append(title,message,button,element('p','','Paste this into checkout if the seller accepts messages, or share it directly. Email inquiries include the message.'));
+      card.append(wrap);
+    }
     let selected;
     if (choices.length) {
       const fieldset = element('fieldset','goods-choices');
@@ -113,7 +128,7 @@
         if (method.shared && !venmo) result.append(element('span','goods-note','Select '+method.option+' again at checkout.'));
         if (window.ILYTPreview || venmo) {
           action.setAttribute('aria-haspopup','dialog');
-          action.onclick = ()=>showDetails(item,method);
+          action.onclick = ()=>showDetails(item,{...method,note:message?.value});
         } else if (method.url) {
           action.href = method.url;
           action.target = '_blank';
@@ -122,6 +137,14 @@
           const subject = ['Shop inquiry',item.name,method.option].filter(Boolean).join(' — ').replace(/[\r\n]/g,' ');
           action.href = (site.emailHref || 'mailto:iloveyoutattoo143@gmail.com')+'?subject='+encodeURIComponent(subject);
         }
+        action.addEventListener('click',()=>{
+          StudioVisit.track(method.url?'checkout':'inquiry');
+          if(!window.ILYTPreview && !method.url && message){
+            const url=new URL(action.href);
+            url.searchParams.set('body',message.value);
+            action.href=url.href.replaceAll('+','%20');
+          }
+        });
         result.append(action);
       }
     }

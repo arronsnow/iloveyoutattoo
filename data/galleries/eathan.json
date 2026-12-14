@@ -2,16 +2,55 @@
   "id": "eathan",
   "title": "Eathan's work",
   "photos": [
-    "/images/tattoo galleries/eathan/eathan_002.jpg",
-    "/images/tattoo galleries/eathan/eathan_003.jpg",
-    "/images/tattoo galleries/eathan/eathan_004.jpg",
-    "/images/tattoo galleries/eathan/eathan_005.jpg",
-    "/images/tattoo galleries/eathan/eathan_006.jpg",
-    "/images/tattoo galleries/eathan/eathan_007.jpg",
-    "/images/tattoo galleries/eathan/eathan_008.jpg",
-    "/images/tattoo galleries/eathan/eathan_009.jpg",
-    "/images/tattoo galleries/eathan/eathan_010.jpg",
-    "/images/tattoo galleries/eathan/eathan_011.jpg",
-    "/images/tattoo galleries/eathan/eathan_012.jpg"
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_002.jpg",
+      "title": "Winged helmet",
+      "tags": "Color, Illustrations",
+      "spotlight": 8
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_003.jpg",
+      "tags": "Color, Illustrations"
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_004.jpg",
+      "tags": "Color, Illustrations"
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_005.jpg",
+      "title": "Cupid’s arrow",
+      "tags": "Color, Animals, Illustrations",
+      "spotlight": 16
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_006.jpg",
+      "title": "Cartoon rabbit",
+      "tags": "Color, Animals, Illustrations",
+      "spotlight": 21
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_007.jpg",
+      "tags": "Color, Illustrations"
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_008.jpg",
+      "tags": "Color, Florals, Illustrations"
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_009.jpg",
+      "tags": "Color, Illustrations"
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_010.jpg",
+      "tags": "Black & gray, Illustrations"
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_011.jpg",
+      "tags": "Color, Illustrations"
+    },
+    {
+      "src": "/images/tattoo galleries/eathan/eathan_012.jpg",
+      "tags": "Color, Illustrations"
+    }
   ]
 }

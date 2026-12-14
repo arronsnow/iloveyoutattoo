@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS activity (
+ day TEXT NOT NULL, event TEXT NOT NULL, slug TEXT NOT NULL, item TEXT NOT NULL,
+ n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day,event,slug,item)
+);

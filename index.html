@@ -3,12 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="I Love You Tattoo - Custom tattoos and piercings in Maryville, TN. Est. 2021.">
+
+  <meta name="description" content="Custom tattoos and piercing in Maryville, TN. Meet the team, explore original work and request a consultation at I Love You Tattoo.">
+  <link rel="canonical" href="https://iloveyou.tattoo/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="I Love You Tattoo">
+  <meta property="og:title" content="I Love You Tattoo | Maryville, TN">
+  <meta property="og:description" content="Custom tattoos and piercing in Maryville, TN. Meet the team, explore original work and request a consultation at I Love You Tattoo.">
+  <meta property="og:url" content="https://iloveyou.tattoo/">
+  <meta property="og:image" content="https://iloveyou.tattoo/images/hero-team.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <title>I Love You Tattoo | Maryville, TN</title>
   <link rel="stylesheet" href="/css/main.css">
   <script src="/js/theme.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/public.css">
+  <link rel="stylesheet" href="/css/visit.css">
 </head>
 <body class="public-site page-home">
   <a class="jump-content" href="#content">Skip to content</a>
@@ -17,6 +27,7 @@
     <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu" aria-controls="nav-links" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="nav-links" id="nav-links">
       <a class="home-link" href="/" aria-current="page">Home</a>
+      <a href="/portfolio/">Portfolio</a>
       <div class="artist-menu">
         <a href="/team/">Artists</a>
         <button class="menu-caret" aria-label="Choose an artist" aria-expanded="false" aria-controls="artist-pop"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -61,7 +72,7 @@
       <div class="shelf-heading">
         <div><div class="overline">Fresh ink</div><h2>From the <em>studio</em></h2></div>
         <div class="work-paths">
-          <a class="text-link" href="/team/">Browse by artist <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+          <a class="text-link" href="/portfolio/">Find your artist <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
           <a class="text-link" href="/piercing/">Body piercing <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
         </div>
         <div class="rail-arrows">
@@ -70,6 +81,7 @@
         </div>
       </div>
       <div id="showcase-grid" class="picture-rail" tabindex="0" role="region" aria-label="Recent tattoos by artist"></div>
+      <div class="more-work"><a class="text-link" href="/flash/">Explore studio flash →</a><a class="text-link" href="/booking/#first-visit">Your first tattoo →</a></div>
       <p id="work-status" role="status">Loading the latest work…</p>
     </section>
 
@@ -77,6 +89,7 @@
       <div><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg><div><h2>Find the studio</h2><a href="https://www.google.com/maps/search/?api=1&amp;query=143+Cherokee+Heights+Drive+Maryville+TN+37801" data-site-href="mapHref" target="_blank" rel="noopener"><span data-site="address.street">143 Cherokee Heights Drive</span><br><span data-site="address.cityState">Maryville, TN 37801</span></a></div></div>
       <div><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9.6"/></svg><div><h2>Walk-in hours</h2><span data-site="walkIns">Tuesday – Saturday, 12pm – 7pm</span><p data-site="appointmentNote">Appointments can be arranged outside walk-in hours. Walk-ins depend on artist availability.</p></div></div>
       <div><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m7 3 3 5-2 3q2 4 5 5l3-2 5 3v2q0 3-4 2C10 20 4 14 3 7Q2 3 5 3Z"/></svg><div><h2>Call the shop</h2><a data-site-href="phoneHref" href="tel:8657241322"><span data-site="phone">(865) 724-1322</span></a></div></div>
+      <div class="availability-board" hidden></div>
     </section>
 
     <section data-section="values" class="studio-story">
@@ -146,7 +159,7 @@
     </div>
     <div class="colophon">
       <span>© <span data-site="name">I Love You Tattoo</span> · Est. <span data-site="established">2021</span></span>
-      <a href="/team/">Artists</a><a href="/piercing/">Body piercing</a><a href="/booking/">Tattoo consult</a><a href="/piercingbooking/">Piercing consult</a><a href="/aftercare/">Aftercare</a>
+      <a href="/portfolio/">Portfolio</a><a href="/flash/">Flash</a><a href="/team/">Artists</a><a href="/piercing/">Body piercing</a><a href="/booking/">Tattoo consult</a><a href="/piercingbooking/">Piercing consult</a><a href="/aftercare/">Aftercare</a>
       <a class="staff-cog" href="/admin/" aria-label="Staff sign in" title="Staff sign in">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
     </a>
@@ -156,8 +169,12 @@
   <script src="/js/sections.js"></script>
   <script src="/js/connections.js"></script>
   <script src="/js/site.js"></script>
+  <script src="/js/admin-config.js"></script>
   <script src="/js/analytics.js"></script>
   <script src="/js/content.js"></script>
+  <script src="/js/discovery.js"></script>
+  <script src="/js/thumbs.js"></script>
+  <script src="/js/visit.js"></script>
   <script src="/js/main.js"></script>
 </body>
 </html>

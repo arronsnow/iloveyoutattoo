@@ -11,7 +11,17 @@
     const id = site.analytics?.measurementId;
     if (site.analytics?.enabled !== true || !StudioLinks.measurement(id)) return;
     const key = 'ily-analytics-choice-' + id;
-    let loaded = false;
+    let loaded = false, consent = false;
+    if(!preview)window.studioActivity=(event,slug='',item='')=>{
+      if(!consent)return;
+      const data={event,slug,item};
+      function send(){window.dataLayer?.push(arguments);}
+      send('event','studio_'+event,{artist:slug,work:item});
+      if(site.activityReports===true && window.ILY_ADMIN_API){
+        fetch(window.ILY_ADMIN_API+'/activity',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+          keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(()=>{});
+      }
+    };
     const block = 'ga-disable-' + id;
     function getChoice() {
       if (preview) return null;
@@ -19,6 +29,7 @@
     }
     function apply(allowed) {
       if (preview) return;
+      consent=allowed;
       window[block] = !allowed;
       if (!allowed || loaded) return;
       loaded = true;
@@ -42,7 +53,7 @@
     box.setAttribute('aria-label','Optional analytics');
     const copy = document.createElement('p');
     copy.textContent = (preview ? 'Preview only · ' : '') +
-      'May we use Google Analytics cookies to see which pages people visit? You can change your choice in the footer.';
+      'May we use Google Analytics cookies to count visits, portfolio choices and consultation or checkout clicks? You can change your choice in the footer.';
     function button(text,fn) {
       const b = document.createElement('button');
       b.type='button';
