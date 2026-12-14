@@ -62,12 +62,10 @@
 .nav-hamburger[aria-expanded=true] span:last-child { transform:translateY(-7px) rotate(-45deg); }
 
 /* Cover */
-.front-cover { position:relative; isolation:isolate; display:flex; align-items:center; min-height:min(39.6vw,750px); padding:clamp(52px,5vw,94px) var(--gutter); border-bottom:1px solid var(--rule); }
-.team-picture { position:absolute; z-index:-1; inset:0 0 0 36%; }
+.front-cover { position:relative; isolation:isolate; border-bottom:1px solid var(--rule); }
+.team-picture { position:absolute; z-index:-1; }
 .team-picture img { width:100%; height:100%; object-fit:cover; object-position:center 34%; }
-.team-picture::after { position:absolute; content:""; inset:0; background:
-  linear-gradient(90deg,var(--ink) 0%,color-mix(in srgb,var(--ink) 45%,transparent) 5%,transparent 18%),
-  linear-gradient(0deg,#0d0908ad 0%,transparent 26%); }
+.team-picture::after { position:absolute; content:""; inset:0; }
 .crew-link { position:absolute; right:var(--gutter); bottom:5.5%; color:#fff6e6; text-shadow:0 2px 5px #120f0c; }
 .crew-link svg { border:1px solid #fff8; border-radius:50%; padding:8px; width:39px; height:39px; }
 .crew-link:hover svg { background:var(--ink); }
@@ -77,8 +75,7 @@
 }
 .overline::before,.public-site :is(.section-eyebrow,.page-hero-eyebrow)::before { content:''; width:32px; height:1px; background:currentColor; flex:none; }
 .spark { font-size:13px; letter-spacing:0; }
-.front-cover .overline { margin-bottom:23px; font-size:clamp(10px,.81vw,14px); gap:12px; }
-.front-cover h1 { font:400 min(6.22vw,115px)/1.025 var(--font-display); letter-spacing:-.055em; }
+.front-cover h1 { font:400 1em/1.025 var(--font-display); }
 .public-site :is(h1,h2) em { color:var(--honey); font-weight:400; }
 .heart-etching { color:var(--honey); }
 .front-cover .heart-etching { height:.7em; width:.88em; margin-left:.08em; transform:rotate(10deg) translateY(.02em); }
@@ -222,8 +219,6 @@
 @media (max-width:1200px) {
   .public-site { --gutter:4vw; }
   #main-nav .nav-links { gap:16px; font-size:13px; }
-  .front-cover { padding-block:44px; }
-  .front-cover .hero-quote { margin:20px 0 26px; max-width:37vw; }
   .public-site .consult-pair > a { padding:12px 16px; gap:9px; }
   .footer-row { grid-template-columns:1fr 1fr; gap:32px; }
   .visit-strip { grid-template-columns:1fr 1.35fr .9fr; gap:18px; }
@@ -250,11 +245,6 @@
   .menu-caret { width:48px; height:46px; }
   .menu-caret svg { width:22px; }
   .consult-menu { margin-left:auto; }
-  .team-picture { left:39%; }
-  .team-picture::after { background:linear-gradient(90deg,var(--ink),transparent 12%),linear-gradient(0deg,#0d0908ad,transparent 28%); }
-  .front-cover { min-height:40vw; padding-block:35px; }
-  .front-cover .overline { font-size:10px; gap:7px; margin-bottom:16px; letter-spacing:.135em; }
-  .front-cover .hero-quote { max-width:41vw; }
   .public-site .consult-pair > a { font-size:13px; padding-inline:12px; gap:8px; }
   .consult-pair { gap:9px; }
   .visit-strip { font-size:14px; }
@@ -267,14 +257,8 @@
   .consult-steps { max-width:none; }
   .consult-copy { max-width:680px; }
 }
-@media (min-width:741px) and (max-width:815px) {
-  .front-cover { padding-block:23px; }
-  .front-cover .overline { letter-spacing:.09em; }
-}
 @media (max-width:850px) {
-  .front-cover .overline::before { width:20px; }
-  .front-cover .hero-quote { margin:16px 0 22px; }
-  .front-cover .hero-quote span+span::before { width:18px; margin-inline:9px; }
+
   .front-cover .consult-pair svg { width:15px; }
   .picture-rail { --per:3; }
   .visit-strip { grid-template-columns:1fr 1fr; gap:24px; }
@@ -304,7 +288,8 @@
   .crew-link { top:calc(59.5vw - 69px); bottom:auto; font-size:13px; gap:7px; }
   .crew-link svg { width:31px; height:31px; padding:5px; }
   .cover-copy { margin:-4px var(--gutter) 0; position:relative; }
-  .front-cover h1 { font-size:clamp(49px,13.65vw,78px); }
+  .front-cover h1 { font-size:clamp(49px,13.65vw,78px); letter-spacing:-.055em; }
+  .front-cover .overline::before { width:20px; }
   .front-cover .overline { font-size:10px; margin-bottom:14px; letter-spacing:.15em; gap:9px; }
   .front-cover .hero-quote { max-width:none; margin:16px 0 24px; font-size:21px; }
   .front-cover .hero-quote span+span::before { width:26px; margin-inline:12px; }
@@ -385,11 +370,9 @@
 
 /* Allow room for custom titles, variable story length and embedded forms. */
 .studio-story [data-site=shopStory] { white-space:pre-line; }
-.front-cover h1 { max-width:min(40vw,755px); }
 .front-cover .hero-quote { overflow-wrap:anywhere; }
 .visitor-reviews .reviews-slider { margin-top:24px; }
 .public-site .consult-form { width:min(100%,435px); }
-@media (min-width:1081px) { .public-site .consult-layout { grid-template-columns:minmax(0,1fr) minmax(320px,435px); } }
 .public-site .consult-form-frame iframe { width:100%; }
 .public-site #consult-artist { margin-bottom:16px; }
 .public-site .care-guide { padding-inline:clamp(14px,2.5vw,35px); }
@@ -398,7 +381,6 @@
   .public-site .consult-form { order:-1; justify-self:start; width:100%; }
 }
 @media (max-width:740px) {
-  .front-cover h1 { max-width:none; }
   #artist-index { scroll-snap-type:x proximity; }
   .acc-name { flex-basis:calc((100% - 16px) / 3); min-width:74px; max-width:110px; }
 }
@@ -407,4 +389,254 @@
   #main-nav .wordmark { font-size:14px; gap:5px; }
   #main-nav .wordmark img { width:26px; }
   .public-site .nav-book { font-size:11.5px; }
+}
+
+/* Desktop and landscape tablets share a centered content area. */
+@media (min-width:741px) {
+  .public-site {
+    --measure:clamp(1440px, min(70vw,130vh), 1920px);
+    --gutter:max(5%,(100% - var(--measure))/2);
+    --space:clamp(48px,5vw,78px);
+    --bar:76px;
+    font-size:16px;
+  }
+  .public-site :is(h1,h2,h3,p,a,button) { overflow-wrap:break-word; }
+  .public-site :is(h1,h2,h3) { text-wrap:balance; }
+  .public-site :is(p,.acc-style,.consult-steps li,.consult-fact dd) { text-wrap:pretty; }
+  .public-site :is(.wordmark,.section-title,.directory h2,.directory-heading h1,.page-hero-title,.ev-intro h1,.shelf-heading h2,.booking-end h2,.studio-story h2) {
+    letter-spacing:normal; line-height:1.2;
+  }
+  .public-site .wordmark { font-size:clamp(19px,1.6vw,24px); gap:14px; }
+  .public-site :is(.btn-gold,.btn-outline,.nav-book,.text-link,.crew-link) { font-size:15px; }
+  .public-site .nav-book { min-height:46px; }
+  .public-site :is(.section-title,.shelf-heading h2,.gallery-header h2) { font-size:clamp(36px,3.2vw,52px); }
+  .public-site :is(.studio-story h2,.booking-end h2,.directory .profile-name) { font-size:clamp(40px,4vw,64px); }
+  .public-site :is(.directory-heading h1,.page-hero-title,.ev-intro h1) { font-size:clamp(48px,4.4vw,72px); }
+  .public-site :is(.overline,.page-hero-eyebrow,.section-eyebrow,.footer-row h2,.visit-strip h2) {
+    font-size:12px; letter-spacing:.16em; line-height:1.65;
+  }
+
+  /* Limit both dimensions of the portrait. The last face in the team photo
+     ends at 29% of the photo width. Place the copy below that point. */
+  .front-cover {
+    --portrait:min(100vw,clamp(900px,128vh,max(1540px,min(72vw,2048px))));
+    display:grid; grid-template-columns:minmax(0,1fr); justify-items:center;
+    min-height:0; padding:calc(.318 * var(--portrait)) 4% 36px;
+    text-align:center;
+  }
+  .front-cover .team-picture {
+    inset:0 0 auto; margin-inline:auto;
+    width:var(--portrait); max-width:100%; aspect-ratio:1.7; max-height:100%;
+    mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent);
+  }
+  .front-cover .team-picture img { object-position:center 35%; }
+  .front-cover .team-picture::after {
+    background:linear-gradient(transparent 26%,color-mix(in srgb,var(--ink) 26%,transparent) 45%,
+      color-mix(in srgb,var(--ink) 87%,transparent) 63%,var(--ink) 93%);
+  }
+  .cover-copy { max-width:100%; display:flex; flex-direction:column; align-items:center; }
+  .front-cover .overline {
+    color:var(--paper); margin-bottom:12px; justify-content:center; gap:16px;
+    text-shadow:0 1px 5px #000; letter-spacing:.2em;
+  }
+  .front-cover .spark { color:var(--honey); }
+  .front-cover h1 {
+    max-width:min(100%,1250px); font-size:clamp(46px,5.1vw,84px);
+    letter-spacing:normal; line-height:1.18; text-shadow:0 2px 16px #0005;
+  }
+  .front-cover h1 br,.front-cover .heart-etching { display:none; }
+  .front-cover .hero-quote { font-size:24px; margin:16px 0 24px; max-width:60ch; }
+  .front-cover .hero-quote span:first-child { font-size:13px; letter-spacing:.15em; }
+  .public-site .consult-pair { justify-content:center; gap:16px; }
+  .public-site .consult-pair > a { min-width:202px; min-height:52px; justify-content:space-between; padding-inline:22px; }
+  .crew-link { position:static; margin-top:12px; min-height:40px; }
+  .crew-link svg { width:20px; height:20px; padding:0; border:none; }
+
+  /* Gallery headers, crops and partly filled rows */
+  .ink-shelf { padding:42px var(--gutter) 52px; }
+  .public-site :is(.picture-rail,#artist-index) { justify-content:safe center; }
+  .picture-rail { --per:4; --gap:clamp(16px,1.5vw,26px); }
+  .picture-rail .showcase-item { aspect-ratio:4/5; }
+  .picture-rail .showcase-label { font-size:17px; }
+  .public-site :is(#g-grid,.guest-grid,.piercing-grid,.shop-gallery-grid) {
+    --spacing:clamp(14px,1.4vw,22px);
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start;
+    gap:var(--spacing);
+  }
+  .public-site :is(#g-grid,.guest-grid,.piercing-grid,.shop-gallery-grid) > * {
+    width:calc((100% + var(--spacing)) / var(--columns,4) - var(--spacing) - .05px);
+    min-width:0;
+  }
+  .public-site :is(.guest-grid,.shop-gallery-grid) { --columns:5; }
+  .public-site :is(.gallery-cell,.shop-gallery-item,.guest-item,.piercing-photo) img {
+    object-fit:cover; object-position:center;
+  }
+  .public-site :is(.guest-info,.guest-cap) { line-height:1.55; overflow-wrap:anywhere; }
+  .public-site :is(.gallery-count,.gallery-status,.guest-status,.studio-more) { font-size:16px; }
+
+  /* Keep contact information readable on both laptops and ultrawide screens. */
+  .visit-strip { grid-template-columns:1fr 1.36fr 1fr; padding-block:46px; }
+  .visit-strip > div { justify-content:center; padding-inline:clamp(16px,2vw,38px); }
+  .visit-strip > div+div { padding-left:clamp(16px,2vw,38px); }
+  .visit-strip > div:first-child { justify-content:flex-start; padding-left:0; }
+  .visit-strip p,.footer-row p { font-size:15px; line-height:1.65; }
+  .studio-story {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(38px,5vw,86px);
+    padding-inline:max(var(--gutter),(100% - 1240px)/2);
+  }
+  .studio-story p { font-size:18px; line-height:1.75; max-width:58ch; }
+  .story-photos img { aspect-ratio:4/3; }
+  /* Give the larger second line a measure of its own. The small caps on the
+     first line otherwise determine the flex item's intrinsic width. */
+  .bird-band { gap:clamp(40px,4vw,64px); }
+  .bird-band p { width:8.25em; max-width:58%; line-height:1.25; }
+  .bird-band p::first-line { font-size:14px; }
+  .footer-row { gap:clamp(20px,2.5vw,48px); }
+  .footer-row > div { overflow-wrap:anywhere; }
+  .studio-footer a { overflow-wrap:anywhere; }
+  .colophon { font-size:14px; gap:clamp(16px,1.7vw,30px); }
+
+  /* Keep a profile's photo independent of the length of its biography. */
+  .directory { padding-inline:max(var(--gutter),(100% - 1320px)/2); }
+  .directory-heading { align-items:center; }
+  .artist-search input { font-size:16px; }
+  .directory-strip { gap:18px; }
+  #artist-index { gap:8px; }
+  .acc-name { font-size:15px; padding-bottom:16px; }
+  .acc-name img,.profile-initial { width:clamp(68px,5.2vw,84px); }
+  .acc { padding-top:40px; }
+  .acc-panel.open {
+    max-width:1170px; margin-inline:auto; grid-template-columns:minmax(0,38%) minmax(0,1fr);
+    gap:clamp(38px,5vw,80px);
+  }
+  .acc-photo { align-self:center; min-height:0; max-height:none; aspect-ratio:4/5; width:100%; }
+  .acc-style { font-size:clamp(23px,1.85vw,30px); line-height:1.4; }
+  .acc-bio { font-size:clamp(17px,1.2vw,19px); line-height:1.75; }
+  .acc-bio summary,.btn-ig { font-size:16px; }
+  .acc-actions { gap:14px 20px; }
+  .acc-actions .btn-gold { order:-2; }
+  .acc-info { padding:0; }
+  .gallery-section { margin-top:56px; }
+
+  /* Inner pages share the same center line. Keep longer reading copy left aligned. */
+  .public-site :is(.page-hero:not(.piercing-hero),.shop-video-content,.ev-intro) {
+    display:flex; align-items:center; flex-direction:column; justify-content:center; text-align:center; gap:0;
+  }
+  .public-site :is(.page-hero:not(.piercing-hero),.ev-intro) { padding-block:clamp(46px,4vw,70px); }
+  .public-site :is(.page-hero-sub,.ev-intro-sub,.studio-intro,.ev-empty p,.ev-follow p,.alt-desc,.consult-steps li) {
+    font:400 clamp(17px,1.15vw,19px)/1.7 var(--font-body);
+  }
+  .public-site :is(.page-hero-sub,.ev-intro-sub) { max-width:min(100%,65ch); margin-top:18px; text-wrap:balance; }
+  .public-site :is(.page-hero:not(.piercing-hero),.shop-video-content,.ev-intro,.shop-gallery-header,.page-piercing .page-content) :is(.page-hero-eyebrow,.section-eyebrow),
+  .public-site .front-cover .overline { justify-content:center; }
+  .public-site :is(.page-hero:not(.piercing-hero),.shop-video-content,.ev-intro,.shop-gallery-header,.page-piercing .page-content) :is(.page-hero-eyebrow,.section-eyebrow)::after,
+  .front-cover .overline::after { content:''; height:1px; width:32px; background:currentColor; }
+  .front-cover .overline::before,.front-cover .overline::after { background:var(--honey); width:48px; }
+  .page-guests .page-content,.shop-gallery-header { text-align:center; }
+  .page-guests .page-hero :is(.guest-form,.form-preview) { width:min(100%,900px); margin:30px auto 0; }
+  .page-guests .studio-intro { margin:16px 0 34px; }
+
+  /* The shop */
+  .shop-video-hero { height:clamp(340px,29vw,530px); }
+  .shop-video-overlay { background:linear-gradient(#100c096e,#100c09bf); justify-content:center; }
+  .public-site .shop-video-content { max-width:100%; padding:28px; }
+  .public-site .shop-video-content .page-hero-title { margin:0; }
+  .public-site .shop-video-content .page-hero-sub { color:var(--paper); }
+  .public-site .about-layout {
+    padding:max(50px,var(--space)) max(var(--gutter),(100% - 1120px)/2);
+    grid-template-columns:1fr; text-align:center;
+  }
+  .about-featured { background:none; min-height:0; padding:0; order:-1; margin-bottom:24px; }
+  .about-logo { width:80px; }
+  .about-text { padding:0; border:0; }
+  .about-text h2 { font:400 clamp(34px,3vw,48px)/1.22 var(--font-display); margin-bottom:32px; }
+  .about-text p { text-align:left; max-width:66ch; margin:0 auto 20px; font:400 18px/1.75 var(--font-body); }
+  .about-text p strong { font-weight:500; }
+  .about-cta { justify-content:center; margin-top:32px; }
+  .shop-gallery-header { padding-block:44px 36px; }
+
+  /* Piercing */
+  .public-site .piercing-hero {
+    grid-template-columns:minmax(0,39%) minmax(0,1fr);
+    padding:clamp(40px,4vw,64px) max(var(--gutter),(100% - 1110px)/2);
+    gap:clamp(42px,6vw,96px);
+  }
+  .piercing-hero > div { padding:0; }
+  .piercing-hero img {
+    grid-column:1; grid-row:1; width:100%; height:auto; aspect-ratio:1/1.06; object-position:55% 24%; border-radius:4px;
+  }
+  .page-piercing .section-title { text-align:center; }
+  .piercing-grid { margin-top:38px; }
+  .public-site .care-section { padding-inline:min(5%,64px); max-width:1120px; }
+  .care-guide { font-size:17px; line-height:1.75; }
+  .care-guide ol { max-width:none; }
+  .care-note,.aftercare-warning { font-size:17px; line-height:1.75; }
+  .page-aftercare .cta-banner {
+    display:flex; justify-content:center; align-items:center; gap:clamp(32px,6vw,88px);
+    background:var(--ink-soft); padding:48px var(--gutter);
+  }
+  .page-aftercare .cta-title { font-size:clamp(38px,3.7vw,60px); }
+
+  /* Events, booking and goods */
+  .public-site .ev-section,.public-site .ev-follow { padding-inline:max(var(--gutter),(100% - 1200px)/2); }
+  .ev-head,.ev-list { padding-inline:0; }
+  .ev-empty { margin-inline:0; }
+  .ev-intro h1 { margin-top:0; }
+  .ev-body .ev-name { line-height:1.3; }
+  .public-site .consult-layout,.page-booking .page-content { padding-inline:max(var(--gutter),(100% - 1150px)/2); }
+  .public-site .consult-layout { gap:clamp(32px,4.5vw,70px); }
+  .consult-copy h2 { font-size:40px; }
+  .consult-steps { max-width:62ch; }
+  .public-site .consult-fact { font-size:16px; }
+  .public-site .consult-fact dt { font-size:12px; }
+  .consult-form-fallback { font-size:15px; }
+  .public-site .consult-form { width:100%; }
+  .public-site .consult-form-frame { padding:22px; }
+  .public-site .info-note p { font-size:16px; }
+  .public-site.page-piercingbooking .page-content { padding-inline:max(var(--gutter),(100% - 960px)/2); }
+  .page-piercingbooking .studio-links { text-align:center; margin-block:20px 32px; }
+  .public-site .storefront { padding-inline:var(--gutter); max-width:none; }
+  .goods-copy { line-height:1.7; }
+  .goods-head h2 { line-height:1.3; }
+  .goods-options button,.goods-buy,.goods-note { font-size:15px; }
+}
+@media (min-width:1081px) {
+  .public-site .consult-layout { grid-template-columns:minmax(0,1fr) minmax(0,46%); }
+}
+@media (min-width:1151px) {
+  #main-nav .nav-links { gap:clamp(17px,1.65vw,30px); font-size:15px; }
+}
+@media (min-width:741px) and (max-width:1150px) {
+  .public-site { --gutter:4%; }
+  .public-site :is(.guest-grid,.shop-gallery-grid) { --columns:4; }
+  .public-site .wordmark { font-size:18px; gap:10px; }
+  .public-site .nav-book { padding-inline:14px; font-size:14px; }
+  .public-site .piercing-hero { grid-template-columns:minmax(0,36%) minmax(0,1fr); gap:36px; }
+  .public-site .piercing-hero img { aspect-ratio:4/5; }
+  .public-site .consult-layout { justify-items:center; }
+  .public-site :is(.consult-copy,.consult-form) { width:min(100%,760px); max-width:none; }
+  .acc-actions { gap:12px; }
+  .acc-actions .btn-gold,.acc-actions .see-portfolio { padding-inline:12px; }
+}
+@media (min-width:741px) and (max-width:920px) {
+  .public-site :is(.guest-grid,.shop-gallery-grid,.piercing-grid,#g-grid) { --columns:3; }
+  .picture-rail { --per:3; }
+  .visit-strip { grid-template-columns:1fr 1fr; }
+  .visit-strip > div { justify-content:flex-start; padding:0; }
+  .visit-strip > div+div { padding:0; border:0; }
+  .visit-strip > div:nth-child(2) { grid-area:1/2/3/3; }
+  .acc-panel.open { gap:28px; }
+  .acc-info .acc-style { margin-top:8px; }
+  .acc-actions { margin-top:16px; }
+  .acc-info .btn-gold,.acc-info .see-portfolio { font-size:14px; }
+}
+
+@media (min-width:2200px) {
+  .front-cover h1 { font-size:clamp(84px,3.6vw,108px); }
+  .public-site .front-cover .overline { font-size:15px; }
+  .front-cover .hero-quote { font-size:30px; }
+  .front-cover .hero-quote span:first-child { font-size:16px; }
+  .public-site .consult-pair > a { min-height:58px; min-width:234px; font-size:18px; }
+  .public-site :is(.crew-link,.text-link,.nav-book),#main-nav .nav-links { font-size:17px; }
+  .picture-rail { --per:5; }
 }
