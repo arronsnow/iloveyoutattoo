@@ -11,6 +11,8 @@ window.StudioPayments = (() => {
       'https://docs.stripe.com/payment-links/create','https://buy.stripe.com/…'],
     paypal:['P','Create a PayPal pay link for the product. Copy the shareable URL.',
       'https://www.paypal.com/us/cshelp/article/how-do-i-create-a-pay-link-and-button-help262','https://www.paypal.com/ncp/payment/…'],
+    venmo:['V','Share the shop’s Venmo business profile or QR link. Confirm each payment in Venmo before filling an order.',
+      'https://help.venmo.com/cs/articles/business-profiles-faq-vhel143','https://venmo.com/u/…'],
     shopify:['S','Paste a Shopify product or cart permalink, or build one using a store domain and variant ID.',
       'https://help.shopify.com/en/manual/checkout-settings/cart-permalink','https://your-shop.myshopify.com/…'],
     email:['@','Items without checkout links already use email. Choose email only to keep links saved while taking inquiries for an item.','',''],
@@ -92,12 +94,13 @@ window.StudioPayments = (() => {
     $('payment-help').textContent=C.hasOptions(copy) ?
       'Use a shared product page where buyers choose again, or add a dedicated link for each option. Blank options use the shared link.' :
       'Paste the public link for this item. Clear it to remove this checkout method.';
+    if (key==='venmo') $('payment-help').textContent='Use the public link from the studio’s business profile. Confirm the recipient before publishing. One link can cover all options.';
     if (copy.emailOnly) $('payment-help').textContent+=' This item is set to email only. Select Use links in Email to enable checkout.';
     const enabled=$('payment-enabled');
     enabled.checked=!C.paused(copy,key);
     main.replaceChildren();
     const fields=[copy,...C.options(copy)].map((row,i)=>{
-      const title=i===0 ? (C.hasOptions(copy)?'Shared product page':'Product link') :
+      const title=i===0 ? (key==='venmo'?'Venmo business link':C.hasOptions(copy)?'Shared product page':'Product link') :
         C.unit(copy)+' · '+(row.label ? C.choiceName(copy,row) : String(i));
       const {label,input}=textField(title,presets[key][3],'url');
       const box=node('div','pay-link');
@@ -214,7 +217,7 @@ window.StudioPayments = (() => {
     const summary=$('payment-guide');
     summary.replaceChildren();
     const block=node('div');
-    block.append(node('h3','',active==='email'?'Email inquiries':name(active)+' checkout'),node('p','',presets[active][1]));
+    block.append(node('h3','',active==='email'?'Email inquiries':active==='venmo'?'Venmo business payments':name(active)+' checkout'),node('p','',presets[active][1]));
     if (active==='email') {
       block.append(node('p','',D.get('site')?.email || 'Studio contact address'),
         button('Edit studio email →','desk-link',()=>document.querySelector('[data-panel="shop"]').click()));

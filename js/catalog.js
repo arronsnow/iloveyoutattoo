@@ -26,7 +26,7 @@ globalThis.StudioCatalog = (() => {
     } catch { return ''; }
   }
   const providers = Object.freeze({
-    square:'Square', stripe:'Stripe', paypal:'PayPal', shopify:'Shopify', other:'Other'
+    square:'Square', stripe:'Stripe', paypal:'PayPal', venmo:'Venmo', shopify:'Shopify', other:'Other'
   });
   const keys = Object.keys(providers);
   // The original catalog URL is the custom slot, so existing checkouts
@@ -37,9 +37,16 @@ globalThis.StudioCatalog = (() => {
   function paymentLink(key, value) {
     const href = checkout(value);
     if (!href) return '';
-    const {hostname, pathname, port} = new URL(href);
+    const {hostname, pathname, port, searchParams} = new URL(href);
     if (key === 'other') return href;
     if (port || pathname === '/') return '';
+    if (key === 'venmo') {
+      if (!['venmo.com','www.venmo.com','account.venmo.com'].includes(hostname)) return '';
+      const profile = /^\/(?:u|biz)\/[A-Za-z0-9_-]+\/?$/.test(pathname);
+      const code = /^\/code\/?$/.test(pathname) && ['user_id','business_id'].some(param =>
+        searchParams.getAll(param).length === 1 && /^[0-9]+$/.test(searchParams.get(param)));
+      return profile || code ? href : '';
+    }
     const hosts = {
       square: hostname === 'square.link' || hostname.endsWith('.square.site'),
       stripe: hostname === 'buy.stripe.com',
@@ -113,6 +120,7 @@ globalThis.StudioCatalog = (() => {
         const value = paymentURL(row,key);
         if (!value) continue;
         const url = paymentLink(key,value);
+        if (!url && key === 'venmo') return 'Paste an HTTPS Venmo business profile or QR link for ' + item.name + '.';
         if (!url) return 'Check the '+ providers[key] +' checkout link for '+item.name+'. Use Other for a custom HTTPS domain.';
         if (key === 'shopify' && row === item && hasOptions(item) && url && new URL(url).pathname.startsWith('/cart/')) {
           return 'Assign Shopify cart links to individual options. Use a product page for the shared link.';

@@ -39,6 +39,8 @@
 .checkout-preview::backdrop { background:#080400bf; }
 .checkout-preview>* { display:block; margin-block:10px; }
 .checkout-preview .preview-only { color:var(--gold-lt); font-size:14px; }
+.checkout-preview a.btn-gold { text-align:center; margin-top:18px; }
+.checkout-preview a.btn-gold + button.btn-gold { background:transparent; color:var(--cream); border:1px solid var(--border2); margin-top:8px; }
 .checkout-preview button { margin-top:24px; width:100%; }
 @media(max-width:1120px) { #store-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:620px) {

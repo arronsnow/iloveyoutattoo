@@ -165,7 +165,7 @@ window.StudioStoreEditor = function (ui) {
     const linked = Object.keys(C.providers).filter(key=>C.linked(item,key));
     providers.append(node('span','adm-hint',linked.length ?
       linked.map(key=>C.providers[key]+(C.paused(item,key)?' (paused)':'')).join(' · ') :
-      'Set up Square, Stripe, PayPal, Shopify or another provider.'),
+      'Set up Square, Stripe, PayPal, Venmo, Shopify or another provider.'),
       button('Manage payments →',()=>document.querySelector('[data-panel="payments"]').click(),'desk-link'));
     body.append(visible,field(item,'name','Item name'),info,
       field(item,'description','Description',{textarea:true,rows:2}),

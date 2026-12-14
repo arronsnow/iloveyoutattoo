@@ -59,9 +59,12 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 | [Square](https://squareup.com/help/us/en/article/6692-get-started-with-square-checkout-links) | Copy the public Square link for the item. |
 | [Stripe](https://docs.stripe.com/payment-links/create) | Use a reusable Payment Link for the matching product and price. |
 | [PayPal](https://www.paypal.com/us/cshelp/article/how-do-i-create-a-pay-link-and-button-help262) | Copy the public pay link. Leave the embed code in PayPal. |
+| [Venmo](https://help.venmo.com/cs/articles/business-profiles-faq-vhel143) | Share the studio’s Venmo business profile. Paste its public HTTPS profile or [QR link](https://help.venmo.com/cs/articles/qr-codes-for-business-profiles-vhel305) and verify the recipient. Customers review their selection before opening Venmo. Confirm payment manually before fulfillment. |
 | [Shopify](https://help.shopify.com/en/manual/checkout-settings/cart-permalink) | Use a product page, paste a cart permalink or enter the myshopify.com store domain and variant ID in the builder. It creates a link for one unit of that variant. |
 | Other | Paste a public HTTPS link from a different provider or a branded checkout domain. Existing links from **Store** appear here. |
 | Email | Shoppers can contact the shop when no checkout is available. **Email only** keeps an item’s links saved while hiding them from the storefront. **Use links** re-enables its unpaused choices. |
+
+Venmo opens a separate payment screen. A profile link does not submit an order, guarantee the amount, issue gift cards or report payment status to the site. The shop should confirm the final price, delivery and availability with the customer. The editor checks the link format and host. It cannot verify the merchant’s identity or account type.
 
 A buyer can choose among all active providers for an available item. A size-specific link overrides only its own provider’s shared link. Pause a provider for the whole catalog or uncheck **Offer this provider for this item** for one listing. Clear links to remove them from the current draft. These changes require review and publication. Pausing or removing a link here leaves the original checkout page at the provider intact.
 

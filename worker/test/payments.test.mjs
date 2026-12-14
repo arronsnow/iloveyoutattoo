@@ -6,13 +6,13 @@ import '../../js/catalog.js';
 
 const C=globalThis.StudioCatalog;
 const square='https://square.link/u/example',stripe='https://buy.stripe.com/item',
-  paypal='https://www.paypal.com/ncp/payment/example',shopify='https://example.myshopify.com/products/shirt',
+  venmo='https://venmo.com/u/StudioTest',paypal='https://www.paypal.com/ncp/payment/example',shopify='https://example.myshopify.com/products/shirt',
   other='https://merch.example.org/shop';
 const product=()=>({id:'tees',name:'Shop shirts',category:'apparel',paymentLinks:{square,shopify},
   variants:[{id:'s',label:'S',stock:'2',paymentLinks:{stripe}},{id:'l',label:'L',stock:'0'}]});
 
 test('each provider accepts its public format, custom checkout stays compatible',()=>{
-  for(const [key,href] of Object.entries({square,stripe,paypal,shopify,other})) {
+  for(const [key,href] of Object.entries({square,stripe,paypal,venmo,shopify,other})) {
     const item={id:'gift',name:'Gift card'};
     C.setLink(item,key,href);
     assert.equal(C.check([item]),'');
@@ -88,7 +88,7 @@ test('invalid payment metadata fails before a write, and artist accounts cannot 
   t.mock.method(globalThis,'fetch',async()=>{throw Error('Unexpected network request');});
   const store='data/store.json';
   const user={role:'artist',artist:'gia',galleries:{gia:'gia'}};
-  for(const invalid of [{paymentLinks:{square:stripe}},{paymentLinks:{unknown:other}},
+  for(const invalid of [{paymentLinks:{venmo:paypal}},{paymentLinks:{square:stripe}},{paymentLinks:{unknown:other}},
     {paymentLinks:{stripe:42}},{pausedPayments:['unexpected']},{emailOnly:'false'}]) {
     const files={[store]:JSON.stringify([{...product(),...invalid}])};
     const body={files,expected:{[store]:[]}};
@@ -96,4 +96,36 @@ test('invalid payment metadata fails before a write, and artist accounts cannot 
     assert.equal((await publish({},user,body)).status,403);
     assert.equal((await checkWrite({},user,files)).ok,false);
   }
+});
+
+test('Venmo permits profile and business QR destinations on Venmo hosts',()=>{
+  for(const href of [venmo,'https://www.venmo.com/biz/Studio-Test',
+    'https://account.venmo.com/u/Studio_Test','https://venmo.com/code?user_id=12345&created=123']) {
+    assert.equal(C.paymentLink('venmo',href),href);
+  }
+  for(const href of ['http://venmo.com/u/Studio','https://venmo.com.fake.example/u/Studio',
+    'https://fakevenmo.com/u/Studio','https://venmo.com@other.example/u/Studio',
+    'https://venmo.com/login','https://venmo.com/code','https://venmo.com/code?user_id=abc',
+    'https://venmo.com/u/','https://venmo.com/u/test/more','https://venmo.com/u/Studio:pass']) {
+    assert.equal(C.paymentLink('venmo',href),'');
+  }
+});
+test('Venmo option override, shared fallback and pause preserve other methods',()=>{
+  const item=product();
+  const [small,large]=item.variants;
+  C.setLink(item,'venmo',venmo);
+  const resolve = row=>C.destinations(item,row).find(d=>d.provider==='venmo');
+  assert.equal(resolve(small).url,venmo);
+  assert.equal(resolve(large),undefined);
+  const code = 'https://venmo.com/code?business_id=12345';
+  C.setLink(small,'venmo',code);
+  assert.equal(C.check([item]),'');
+  assert.equal(resolve(small).url,code);
+  C.setPaused(item,'venmo',true);
+  assert.equal(resolve(small),undefined);
+  assert.equal(C.destination(item,small).url,square);
+  C.setPaused(item,'venmo',false);
+  assert.equal(resolve(small).url,code);
+  item.emailOnly=true;
+  assert.equal(resolve(small),undefined);
 });

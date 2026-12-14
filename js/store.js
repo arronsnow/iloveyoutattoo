@@ -8,9 +8,10 @@
     if (text) n.textContent = text;
     return n;
   }
-  function simulate(item, selection) {
+  function showDetails(item, selection) {
     const dialog = element('dialog','checkout-preview');
-    const title = selection.url ? (selection.provider==='other'?'':C.providers[selection.provider]+' · ')+'Checkout preview' : 'Email preview';
+    const venmo = selection.provider === 'venmo';
+    const title = venmo ? (window.ILYTPreview ? 'Venmo · Payment preview' : 'Pay with Venmo') : selection.url ? (selection.provider==='other'?'':C.providers[selection.provider]+' · ')+'Checkout preview' : 'Email preview';
     dialog.setAttribute('aria-label',title);
     const close = element('button','btn-gold','Back to store');
     close.onclick = ()=>dialog.close();
@@ -18,10 +19,27 @@
     dialog.append(element('small','goods-type',title),element('h2','',item.name),
       element('strong','',[...new Set(detail)].join(' · ')));
     if (item.fulfillment) dialog.append(element('p','',item.fulfillment));
-    dialog.append(element('p','',selection.url ?
-      'Shoppers would continue to '+new URL(selection.url).hostname+(selection.shared?' and choose this option there.':'.') :
-      'Shoppers would open an email to the studio with their selection.'),
-      element('p','preview-only','Preview only. No payment, order or email was sent.'), close);
+    if (venmo) {
+      const target = new URL(selection.url);
+      const profile = target.pathname.split('/').filter(Boolean);
+      dialog.append(element('p','',profile.length === 2 ? 'Venmo profile · @'+profile[1] : 'Venmo business QR link'),
+        element('p','','Confirm the total and availability with the studio before paying. Check the business name and amount in Venmo. The shop confirms payments manually.'));
+      if (window.ILYTPreview) {
+        dialog.append(element('p','preview-only','Preview only. No payment or order was sent to '+target.hostname+'.'));
+      } else {
+        const proceed = element('a','btn-gold','Open Venmo ↗︎');
+        proceed.href = selection.url;
+        proceed.target = '_blank';
+        proceed.rel = 'noopener noreferrer';
+        dialog.append(proceed);
+      }
+    } else {
+      dialog.append(element('p','',selection.url ?
+        'Shoppers would continue to '+new URL(selection.url).hostname+(selection.shared?' and choose this option there.':'.') :
+        'Shoppers would open an email to the studio with their selection.'),
+        element('p','preview-only','Preview only. No payment, order or email was sent.'));
+    }
+    dialog.append(close);
     dialog.onclose = ()=>dialog.remove();
     document.body.append(dialog);
     dialog.showModal();
@@ -89,11 +107,13 @@
           method.provider === 'other' && methods.length===1 ?
           (method.shared?'Choose at checkout ↗︎':C.gift(item)?'Buy gift card ↗︎':'Checkout ↗︎') :
           'Pay with '+brand+' ↗︎';
-        const action = element(window.ILYTPreview ? 'button' : 'a','goods-buy',label);
+        const venmo = method.provider === 'venmo';
+        const action = element(window.ILYTPreview || venmo ? 'button' : 'a','goods-buy',venmo ? 'Pay with Venmo' : label);
         action.dataset.provider = method.provider;
-        if (method.shared) result.append(element('span','goods-note','Select '+method.option+' again at checkout.'));
-        if (window.ILYTPreview) {
-          action.onclick = ()=>simulate(item,method);
+        if (method.shared && !venmo) result.append(element('span','goods-note','Select '+method.option+' again at checkout.'));
+        if (window.ILYTPreview || venmo) {
+          action.setAttribute('aria-haspopup','dialog');
+          action.onclick = ()=>showDetails(item,method);
         } else if (method.url) {
           action.href = method.url;
           action.target = '_blank';
