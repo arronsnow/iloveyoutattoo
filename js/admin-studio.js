@@ -426,7 +426,9 @@ window.StudioDesk = function (ui) {
         const ph={src:path};
         if(gallery==='events' && dest) ph.eventId=dest;
         else if(gallery==='store' && dest) ph.productId=dest;
-        else if(dest) ph.kind=dest;
+        else if(gallery==='zoie-piercing') {
+          if (Object.hasOwn(Studio.piercingGroups,dest)) ph.collection=dest;
+        } else if(dest) ph.kind=dest;
         prepared.push({ph,url});
       }
       for(const {ph,url} of prepared){
@@ -698,9 +700,10 @@ window.StudioDesk = function (ui) {
     const sel=$('preview-route');
     sel.replaceChildren();
     const names={'/':'Home','/#work':'Fresh Ink','/#hours':'Hours','/#reviews':'Reviews','/team/':'Team',
-      '/piercing/':'Piercing','/about/':'The shop','/guests/':'Guest artists','/events/':'Events','/store/':'Store','/aftercare/':'Aftercare',
+      '/piercing/':'Body piercing','/piercing/#aftercare':'Piercing aftercare','/about/':'The shop','/guests/':'Guest artists','/events/':'Events','/store/':'Store','/aftercare/':'Aftercare',
       '/booking/':'Tattoo consult','/piercingbooking/':'Piercing consult'};
     team().forEach(a=>{if(a.slug)names['/team/#'+a.slug]=a.name;});
+    names['/team/#' + Studio.piercer(team()).slug] = 'Team · Body piercing';
     for(const [url,title] of Object.entries(names)) sel.add(new Option(title,url));
     sel.value=names[target]?target:'/';
     $('preview-dialog').showModal();
@@ -814,5 +817,6 @@ window.StudioDesk = function (ui) {
     };
   }
   return {start,bind,refresh,navigate,dirty,canStage,stageFiles,portrait,portraitPicker,
+    piercingLink:()=>button('Manage piercing photos →',()=>openGallery('zoie-piercing')),
     portfolioLink,visibility,album,nameArtist,setReminder:fn=>{reminder=fn;}};
 };

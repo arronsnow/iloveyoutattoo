@@ -884,10 +884,7 @@ footer { background: var(--bg-deep); border-top: 1px solid var(--border); }
 .studio-more { justify-content: center; padding: 16px 20px 44px; }
 .studio-intro, .studio-links { margin: 12px 0 28px; color: var(--text); }
 .studio-links a { color: var(--gold-lt); }
-.piercing-hero { display: grid; grid-template-columns: 1fr minmax(220px, 32%); gap: 44px; align-items: center; padding-block: 0; }
-.piercing-hero > div { padding-block: 52px; }
-.piercing-hero img { width: 100%; height: clamp(340px, 36vw, 560px); object-fit: cover; object-position: 64% 18%; }
-.piercing-grid { margin-top: 30px; display: grid; gap: 5px; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.piercing-grid { display: grid; gap: 5px; grid-template-columns: repeat(4,minmax(0,1fr)); }
 .piercing-photo, .shop-gallery-item { min-width: 0; padding: 0; border: 0; background: var(--bg3); cursor: pointer; }
 .piercing-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .studio-view { margin: auto; border: none; background: transparent; max-width: 100vw; max-height: 100dvh; color: white; }
@@ -926,9 +923,6 @@ body:has(.studio-view[open]) { overflow: hidden; }
   .piercing-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 650px) {
-  .piercing-hero { grid-template-columns: 1fr; padding-bottom: 0; gap: 0; }
-  .piercing-hero > div { padding-block: 32px; }
-  .piercing-hero img { height: 280px; }
   .studio-actions a { text-align: center; width: 100%; padding-inline: 12px; }
 }
 

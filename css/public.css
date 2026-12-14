@@ -195,7 +195,7 @@
 /* Shop, events, consultations, care and store */
 .public-site :is(.page-hero,.ev-intro,.ev-section,.ev-follow,.page-content,.consult-layout,.about-layout,.shop-gallery-header) { padding-inline:var(--gutter); }
 .public-site :is(.page-hero,.ev-intro) { background:var(--ink-soft); border-color:var(--rule); }
-.public-site .page-hero:not(.piercing-hero),.public-site .ev-intro { padding-block:var(--space); }
+.public-site .page-hero,.public-site .ev-intro { padding-block:var(--space); }
 .public-site .page-hero-sub { font-size:17px; max-width:62ch; }
 .public-site :is(.page-hero-sub,.consult-steps li,.consult-fact dd,.consult-form-fallback,.ev-intro-sub,.ev-empty p,.ev-follow p,.alt-desc,.info-note p,.about-text p,.aftercare-warning p,.guest-info,.guest-status) { color:var(--sand); }
 .public-site :is(.section-link,.studio-links a,.consult-form-label,.alt-badge,.consult-fact dt,.goods-price,.goods-type,.goods-choices legend) { color:var(--honey); }
@@ -516,17 +516,17 @@
   .gallery-section { margin-top:56px; }
 
   /* Inner pages share the same center line. Keep longer reading copy left aligned. */
-  .public-site :is(.page-hero:not(.piercing-hero),.shop-video-content,.ev-intro) {
+  .public-site :is(.page-hero,.shop-video-content,.ev-intro) {
     display:flex; align-items:center; flex-direction:column; justify-content:center; text-align:center; gap:0;
   }
-  .public-site :is(.page-hero:not(.piercing-hero),.ev-intro) { padding-block:clamp(46px,4vw,70px); }
+  .public-site :is(.page-hero,.ev-intro) { padding-block:clamp(46px,4vw,70px); }
   .public-site :is(.page-hero-sub,.ev-intro-sub,.studio-intro,.ev-empty p,.ev-follow p,.alt-desc,.consult-steps li) {
     font:400 clamp(17px,1.15vw,19px)/1.7 var(--font-body);
   }
   .public-site :is(.page-hero-sub,.ev-intro-sub) { max-width:min(100%,65ch); margin-top:18px; text-wrap:balance; }
-  .public-site :is(.page-hero:not(.piercing-hero),.shop-video-content,.ev-intro,.shop-gallery-header,.page-piercing .page-content) :is(.page-hero-eyebrow,.section-eyebrow),
+  .public-site :is(.page-hero,.shop-video-content,.ev-intro,.shop-gallery-header,.page-piercing .page-content) :is(.page-hero-eyebrow,.section-eyebrow),
   .public-site .front-cover .overline { justify-content:center; }
-  .public-site :is(.page-hero:not(.piercing-hero),.shop-video-content,.ev-intro,.shop-gallery-header,.page-piercing .page-content) :is(.page-hero-eyebrow,.section-eyebrow)::after,
+  .public-site :is(.page-hero,.shop-video-content,.ev-intro,.shop-gallery-header,.page-piercing .page-content) :is(.page-hero-eyebrow,.section-eyebrow)::after,
   .front-cover .overline::after { content:''; height:1px; width:32px; background:currentColor; }
   .front-cover .overline::before,.front-cover .overline::after { background:var(--honey); width:48px; }
   .page-guests .page-content,.shop-gallery-header { text-align:center; }
@@ -553,17 +553,7 @@
   .shop-gallery-header { padding-block:44px 36px; }
 
   /* Piercing */
-  .public-site .piercing-hero {
-    grid-template-columns:minmax(0,39%) minmax(0,1fr);
-    padding:clamp(40px,4vw,64px) max(var(--gutter),(100% - 1110px)/2);
-    gap:clamp(42px,6vw,96px);
-  }
-  .piercing-hero > div { padding:0; }
-  .piercing-hero img {
-    grid-column:1; grid-row:1; width:100%; height:auto; aspect-ratio:1/1.06; object-position:55% 24%; border-radius:4px;
-  }
-  .page-piercing .section-title { text-align:center; }
-  .piercing-grid { margin-top:38px; }
+  .page-piercing .care-section .section-title { text-align:center; }
   .public-site .care-section { padding-inline:min(5%,64px); max-width:1120px; }
   .care-guide { font-size:17px; line-height:1.75; }
   .care-guide ol { max-width:none; }
@@ -608,8 +598,6 @@
   .public-site :is(.guest-grid,.shop-gallery-grid) { --columns:4; }
   .public-site .wordmark { font-size:18px; gap:10px; }
   .public-site .nav-book { padding-inline:14px; font-size:14px; }
-  .public-site .piercing-hero { grid-template-columns:minmax(0,36%) minmax(0,1fr); gap:36px; }
-  .public-site .piercing-hero img { aspect-ratio:4/5; }
   .public-site .consult-layout { justify-items:center; }
   .public-site :is(.consult-copy,.consult-form) { width:min(100%,760px); max-width:none; }
   .acc-actions { gap:12px; }
@@ -741,4 +729,38 @@
   .tiles .acc-actions .btn-gold,.tiles .see-portfolio { min-height:43px; padding:10px 13px; font-size:14px; }
   .tiles .btn-ig:not(.see-portfolio) { min-height:36px; }
   .tiles .acc-actions .btn-gold { order:-2; }
+}
+
+/* Use the artist controls for the studio's piercing work at every width. */
+.work-paths { display:flex; align-items:center; gap:clamp(18px,2.3vw,42px); }
+#artist-index .tile-name:has(+ .tile-short),.tiles .tile-short { display:none; }
+.acc-photo .service-cover { transition:opacity .28s; }
+.open .acc-photo .service-cover { opacity:0; }
+.collection-tile .acc-photo img,.acc-photo img.service-cover { object-position:center; }
+.piercing-directory #artist-index { justify-content:center; }
+.piercing-directory .acc-name { flex:1 1 0; min-width:0; }
+.collection-samples { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:24px; }
+.collection-samples button { border-radius:4px; overflow:hidden; }
+.collection-samples img { display:block; transition:transform .3s; }
+.collection-samples button:hover img { transform:scale(1.05); }
+.directory .collection-tile .profile-name { font-size:clamp(34px,3.25vw,54px); }
+@media (min-width:1000px) {
+  .page-team .acc.tiles { --tile:clamp(36px,5.35vw - 18px,78px); }
+  .piercing-directory .acc.tiles { --tile:clamp(96px,10.6vw,166px); max-width:1440px; margin-inline:auto; }
+  .piercing-directory .tiles .acc-panel { --expanded:calc(100cqw - var(--others) * (var(--tile) + var(--seam)) - .1px); }
+}
+@media (min-width:741px) and (max-width:820px) {
+  .ink-shelf .shelf-heading { gap:16px; }
+  .ink-shelf .work-paths .text-link { font-size:14px; gap:6px; }
+}
+@media (max-width:740px) {
+  .work-paths { grid-area:3/1/4/3; justify-content:space-between; gap:8px; }
+  .ink-shelf .work-paths .text-link { font-size:clamp(12px,3.5vw,15px); gap:5px; }
+  .piercing-directory .directory-heading { gap:6px; }
+  .piercing-directory .directory-heading .text-link { align-self:flex-start; }
+  .piercing-directory #artist-index { gap:4px; }
+  .piercing-directory .acc-name { padding-inline:2px; }
+  .piercing-directory .acc-name img { width:min(15.5vw,62px); }
+  .piercing-directory #g-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .piercing-directory #g-tabs .btn-outline { padding-inline:4px; }
 }

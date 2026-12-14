@@ -1,163 +1,42 @@
 (() => {
   'use strict';
   const get = id => document.getElementById(id);
-  const acc = get('acc');
-  const panels = new Map();
   const grid = get('g-grid');
   const status = get('g-status');
   const pageSize = 12;
-  let active, selection, artists;
-  function el(tag, cls, text) {
-    const node = document.createElement(tag);
-    node.className = cls;
-    if (text) node.textContent = text;
-    return node;
-  }
-  const directory = get('artist-index');
+  const {el, link, instagram, viewWork, availability, piercingDetails} = StudioTiles;
   const filter = get('artist-filter');
-  let matches = [];
-  function panel(a) {
-    const row = el('article', 'acc-panel');
-    row.id = 'panel-' + a.slug;
-    const photo = el('div', 'acc-photo');
-    const img = new Image();
-    img.alt = '';
-    img.src = Studio.portraitPath(a) || '/images/logo-transparent.png';
-    if (!a.photo) photo.classList.add('no-photo');
-    Studio.framePortrait(img,a);
-    img.onerror = () => { img.onerror = null; photo.classList.add('no-photo'); img.src = '/images/logo-transparent.png'; };
-    photo.append(img);
-    const name = el('button', 'acc-name');
-    name.setAttribute('aria-label', a.name);
-    name.setAttribute('aria-controls', 'info-' + a.slug);
-    if (a.photo) {
-      const thumb = new Image();
-      thumb.alt = '';
-      thumb.onerror = () => thumb.replaceWith(initial(a));
-      thumb.src = img.src;
-      Studio.framePortrait(thumb,a);
-      name.append(thumb);
-    } else name.append(initial(a));
-    name.append(el('span', 'tile-name', a.name));
-    name.onclick = () => {
-      if (active !== a) select(a, 'work', true);
-    };
-    directory.append(name);
-    name.onkeydown = e => {
-      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!step) return;
-      e.preventDefault();
-      const next = matches[(matches.indexOf(a) + step + matches.length) % matches.length];
-      panels.get(next.slug).name.focus({preventScroll:true});
-      select(next, 'work', true);
-    };
-    const info = el('div', 'acc-info');
-    info.id = 'info-' + a.slug;
+  let active, selection, artists, tiles;
+
+  function profile(info,a) {
+    if (a.service) return piercingDetails(info,a,false);
     info.append(el('div', 'acc-role overline', a.role || 'Artist'), el('h2', 'profile-name', a.name));
     if (a.style) info.append(el('div', 'acc-style', a.style));
-    const availability = el('div', 'acc-availability');
-    if (a.hours) availability.append(el('p', '', 'Hours · ' + a.hours));
-    if (a.walkIns) availability.append(el('p', '', 'Walk-ins · ' + a.walkIns));
-    if (availability.children.length) info.append(availability);
+    availability(info,a);
     const bio = el('div', 'acc-bio');
     const more = el('details', '');
     more.append(el('summary', '', 'Full bio'));
     (a.bio || []).forEach((text, i) => (i < 2 ? bio : more).append(el('p', '', text)));
     if (more.children.length > 1) bio.append(more);
     const actions = el('div', 'acc-actions');
-    const book = el('a', 'btn-gold', 'Consult with ' + a.name + ' →');
-    book.href = '/booking/#artist-' + a.slug;
-    actions.append(book);
-    const url = Studio.instagram(a.ig);
-    if (url) {
-      const ig = el('a', 'btn-ig', '@' + a.ig.replace(/^@/, ''));
-      ig.href = url;
-      ig.target = '_blank';
-      ig.rel = 'noopener noreferrer';
-      actions.append(ig);
-    }
-    if (a.slug === 'zoie') {
-      const piercing = el('a', 'btn-ig', 'Piercing consult →');
-      piercing.href = '/piercingbooking/';
-      actions.append(piercing);
-    }
-    const portfolio = el('button', 'btn-ig see-portfolio', 'View work & flash ↓');
-    portfolio.onclick = () => {
-      get('g-tabs').firstElementChild.focus({ preventScroll: true });
-      get('g-title').scrollIntoView({ block: 'start' });
-    };
-    actions.append(portfolio);
+    actions.append(link('Consult with ' + a.name + ' →','/booking/#artist-' + a.slug,'btn-gold'));
+    if (Studio.instagram(a.ig)) actions.append(instagram(a.ig));
+    if (a.slug === 'zoie') actions.append(link('Body piercing →','/piercing/'));
+    actions.append(viewWork());
     if (bio.childElementCount) info.append(bio);
     info.append(actions);
-    row.append(photo, info);
-    row.addEventListener('transitionend', e => {
-      if (tiles && active === a && e.target === row && e.propertyName === 'width') showName(a);
-    });
-    acc.append(row);
-    panels.set(a.slug, { row, info, name, more, second:bio.querySelector('p:nth-of-type(2)') });
   }
-  function initial(a) {
-    const letter = el('span', 'profile-initial', a.name[0]);
-    letter.setAttribute('aria-hidden','true');
-    return letter;
-  }
-  // Reuse the same buttons, links and bio in both layouts. This keeps the
-  // selected artist and open portfolio intact when rotating a device.
-  let tiles, compact;
-  function layout() {
-    const wide = getComputedStyle(acc).getPropertyValue('--artist-tiles').trim() === '1';
-    const shortBio = wide && innerWidth < 1360;
-    if (tiles === wide && compact === shortBio) return;
-    const focused = document.activeElement;
-    panels.forEach(({row,name,second,more}) => {
-      if (tiles !== wide) {
-        if (wide) row.prepend(name);
-        else directory.append(name);
-      }
-      // Reserve space for both consultation and portfolio actions on laptops.
-      if (second && more.parentNode) {
-        if (shortBio) more.firstElementChild.after(second);
-        else more.before(second);
-      }
-    });
-    tiles = wide;
-    compact = shortBio;
-    acc.classList.toggle('tiles', tiles);
-    if (focused?.classList.contains('acc-name')) focused.focus({preventScroll:true});
-    if (active) showName(active);
-  }
-  function filterPanels() {
-    for (const a of artists) {
-      const panel = panels.get(a.slug);
-      panel.name.hidden = panel.row.hidden = !matches.includes(a);
-    }
-    acc.style.setProperty('--others', Math.max(0,matches.length-1));
-  }
+
   function search() {
     const query = filter.value.trim();
-    matches = Studio.searchArtists(artists, query);
-    filterPanels();
-    acc.hidden = get('portfolio').hidden = !matches.length;
+    const matches = Studio.searchArtists(artists, query);
+    tiles.filter(matches);
+    get('portfolio').hidden = !matches.length;
     const result = get('artist-result');
     result.hidden = !query;
     result.textContent = !matches.length ? 'No match. Try another name or style.' :
-      matches.length === 1 ? '1 artist' : matches.length + ' artists';
+      matches.length === 1 ? '1 match' : matches.length + ' matches';
     if (matches.length && !matches.includes(active)) select(matches[0], 'work', true);
-    else if (matches.length) showName(active);
-  }
-  function showName(a) {
-    const {row, name:button} = panels.get(a.slug);
-    if (tiles) {
-      if (acc.scrollWidth > acc.clientWidth + 1) {
-        const strip = acc.getBoundingClientRect(), rect = row.getBoundingClientRect();
-        const delta = rect.left < strip.left ? rect.left - strip.left :
-          rect.right > strip.right ? rect.right - strip.right : 0;
-        if (delta) acc.scrollBy({left:delta,behavior:'instant'});
-      }
-      return;
-    }
-    const left = button.offsetLeft - (directory.clientWidth - button.offsetWidth) / 2;
-    directory.scrollTo({left, behavior:'instant'});
   }
 
   function paginate(photos, page, label) {
@@ -187,21 +66,16 @@
   async function select(a, kind, updateHash) {
     const changed = active !== a;
     active = a;
-    const tabs = { work: 'Current work', flash: 'Available flash & art' };
+    const tabs = a.service ? { piercing:'Piercings' } : {work:'Current work',flash:'Available flash & art'};
     if (a.slug === 'zoie') tabs.piercing = 'Piercings';
-    if (!Object.hasOwn(tabs, kind)) kind = 'work';
-    const hash = a.slug + (kind === 'work' ? '' : '/' + kind);
+    if (a.service) kind = 'piercing';
+    else if (!Object.hasOwn(tabs, kind)) kind = 'work';
+    const hash = a.slug + (kind === 'work' || a.service ? '' : '/' + kind);
     selection = hash;
     if (updateHash) history.replaceState(null, '', '#' + hash);
     if (changed) {
-      panels.forEach(({ row, name, info }, slug) => {
-        const on = slug === a.slug;
-        row.classList.toggle('open', on);
-        name.setAttribute('aria-pressed', String(on));
-        info.inert = !on;
-        if (on) info.scrollTop = 0;
-      });
-      showName(a);
+      tiles.activate(a);
+      get('g-tabs').hidden = !!a.service;
       get('g-tabs').replaceChildren();
       for (const [key, title] of Object.entries(tabs)) {
         const tab = el('button', 'btn-outline', title);
@@ -238,26 +112,28 @@
   function followHash() {
     const [slug, kind] = location.hash.slice(1).toLowerCase().split('/');
     filter.value = '';
-    matches = artists;
-    filterPanels();
-    acc.hidden = get('portfolio').hidden = false;
+    tiles.filter(artists);
+    get('portfolio').hidden = false;
     get('artist-result').hidden = true;
-    const a = artists.find(a => a.slug === slug) || artists[0];
-    select(a, kind, false);
-    showName(a);
+    select(artists.find(a => a.slug === slug) || artists[0], kind, false);
   }
-  window.studioArtists.then(list => {
-    artists = list;
-    if (!list.length) { status.textContent = 'No artists listed yet.'; filter.disabled = true; return; }
-    filter.addEventListener('input', search);
-    list.forEach(panel);
-    layout();
+  async function start() {
+    const [list, photos] = await Promise.all([window.studioArtists, Studio.gallery('zoie-piercing').catch(() => [])]);
+    const service = Studio.piercer(list);
+    // The service is a directory entry only. Keep the booking roster, staff
+    // records, gallery permissions and Fresh Ink ordering unchanged.
+    service.label = 'Body piercing';
+    service.shortLabel = 'Piercing';
+    service.cover = photos[0]?.src;
+    artists = list.slice();
+    artists.splice(1,0,service);
+    tiles = StudioTiles.create(artists,profile,a => select(a,'work',true));
+    filter.addEventListener('input',search);
     followHash();
-    window.addEventListener('resize', layout);
-    requestAnimationFrame(() => requestAnimationFrame(() => acc.classList.add('ready')));
     window.addEventListener('hashchange', () => {
       followHash();
       get('content').scrollIntoView({block:'start'});
     });
-  }).catch(() => { status.textContent = 'Could not load the artist list.'; });
+  }
+  start().catch(() => { status.textContent = 'Could not load the artist list.'; });
 })();

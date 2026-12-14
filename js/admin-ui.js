@@ -243,7 +243,13 @@
         textarea: true, rows: 6, join: true, hint: 'One paragraph per line.'
       }));
 
+      if (a.slug === 'zoie') {
+        body.append(field(a, 'piercingIntro', 'Piercing introduction', {
+          textarea:true, rows:3, hint:'Appears on Body piercing and the piercing tile under Artists.'
+        }));
+      }
       if (owner) body.append(desk.portfolioLink(a));
+      if (owner && a.slug === 'zoie') body.append(desk.piercingLink());
 
       row.appendChild(body);
       list.appendChild(row);
@@ -415,7 +421,12 @@
       (D.get(currentGallery) || []).forEach(item => {
         if (item.name) target.add(new Option(item.name + (item.start ? ' · ' + item.start : ''), item.id));
       });
-    } else if (!['guests', 'shop', 'zoie-piercing'].includes(currentGallery)) {
+    } else if (currentGallery === 'zoie-piercing') {
+      if (desk.canStage()) {
+        target.add(new Option('All work only', ''));
+        for (const [key,name] of Object.entries(Studio.piercingGroups)) target.add(new Option(name, key));
+      }
+    } else if (!['guests', 'shop'].includes(currentGallery)) {
       target.add(new Option('Current work', ''));
       target.add(new Option('Available flash & art', 'flash'));
       target.add(new Option('Hold for portrait selection', 'unlisted'));
@@ -430,7 +441,7 @@
       if (tools) tools.hidden = true;
       return;
     }
-    grid.classList.toggle('with-details', !['shop', 'zoie-piercing'].includes(currentGallery));
+    grid.classList.toggle('with-details', currentGallery !== 'shop');
 
     var arr = doc.photos || (doc.photos = []);
 
@@ -511,6 +522,7 @@
     $('photo-note').textContent = arr.length + ' photo' + (arr.length === 1 ? '' : 's') +
       '. Use the arrows to reorder, or drag them about on a computer. ' +
       'The X takes a photo off the site.' +
+      (currentGallery === 'zoie-piercing' ? ' All photos appear in All work. The first photo in each group is its cover.' : '') +
       (A.isOffline() && !desk.canStage() ? ' Adding photos needs the live site.' : '');
 
     sortable(grid, '.adm-photo', arr, renderPhotos);   // drag still works with a mouse
@@ -553,7 +565,13 @@
       cell.append(choices(ph, gallery === 'events' ? 'eventId' : 'productId',
         gallery === 'events' ? 'Event' : 'Product', [['', 'Unassigned'], ...options], attach));
       textField('caption', 'Caption');
-    } else if (gallery !== 'shop' && gallery !== 'zoie-piercing') {
+    } else if (gallery === 'zoie-piercing') {
+      const choice = choices(ph,'collection','Piercing group',
+        [['','All work only'], ...Object.entries(Studio.piercingGroups)],attach);
+      choice.querySelector('select').setAttribute('aria-label','Piercing group for photo ' + (i + 1));
+      cell.append(choice);
+      textField('caption','Caption');
+    } else if (gallery !== 'shop') {
       const artist = (D.get('artists') || []).find(a => a.gallery === gallery);
       const types = [['', 'Current work'], ['flash', 'Available flash & art'], ['unlisted', 'Off portfolio']];
       if (artist && (A.isOwner() || artist.slug === A.artistSlug())) types.push(['portrait', 'Profile portrait']);

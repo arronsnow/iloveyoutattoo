@@ -147,9 +147,4 @@
   if (byId('shop-grid')) shop().catch(() => byId('shop-count').textContent = 'Photos unavailable. Please try again later.');
   if (byId('guest-grid')) guests().catch(() => byId('guest-status').textContent = 'Guest photos unavailable. Try again later.');
   if (byId('care-guides')) care().catch(() => {});
-  const piercingGrid = byId('piercing-grid');
-  if (piercingGrid) Studio.gallery('zoie-piercing').then(photos => {
-    if (!photos.length) piercingGrid.textContent = 'More work coming soon.';
-    photos.forEach((p, i) => piercingGrid.append(thumbnail(photos, i, 'Piercing by Zoie', 'piercing-photo')));
-  }).catch(() => piercingGrid.textContent = 'Photos unavailable. Please try again later.');
 })();

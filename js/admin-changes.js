@@ -4,7 +4,7 @@ window.StudioChanges = (() => {
   'use strict';
   const D = window.ILYData;
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const labels = {ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
+  const labels = {piercingIntro:'Piercing introduction', collection:'Piercing group', ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
     guestForm:'Guest request form', tattooForm:'Tattoo form', piercingForm:'Piercing form', social:'Social links', analytics:'Google Analytics', featuredPhoto:'Featured photo', hidden:'Visibility',
     appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', portraitFocus:'Portrait position', url:'Link', stock:'Quantity', variants:'Options', category:'Product type', paymentLinks:'Payment links', pausedPayments:'Paused providers', emailOnly:'Email only'};
   function changedFields(before, after) {
@@ -68,19 +68,20 @@ window.StudioChanges = (() => {
       for (const item of before) if (!newIds.has(item.id)) compare('Removed item',describe(item),'Unlisted');
     }
     const fields = {
-      artists: {portraitFocus:'Portrait position', hours:'Hours', walkIns:'Walk-ins', ig:'Instagram', style:'Style'},
+      'gallery:zoie-piercing': {collection:'Piercing group', caption:'Caption'},
+      artists: {piercingIntro:'Piercing introduction', portraitFocus:'Portrait position', hours:'Hours', walkIns:'Walk-ins', ig:'Instagram', style:'Style'},
       store: {price:'Price', url:'Checkout', stock:'Quantity', options:'Details'},
       events: {start:'First day', end:'Last day', city:'Location'},
       'gallery:guests': {ig:'Instagram', info:'Visit details'}
     }[key];
     if (fields) {
-      const records = doc => key === 'gallery:guests' ? doc.photos.map(Studio.photo) : doc;
+      const records = doc => key.startsWith('gallery:') ? doc.photos.map(Studio.photo) : doc;
       const id = row => row.slug || row.id || row.src;
       const previous = new Map(records(before).map(row => [id(row),row]));
       for (const row of records(after)) {
         const old = previous.get(id(row));
         if (!old) continue;
-        const name = row.name || row.caption || 'Guest';
+        const name = row.name || row.caption || (key === 'gallery:zoie-piercing' ? row.src.split('/').pop() : 'Guest');
         if (key === 'store') {
           compare(name + ' · Visibility',old.hidden ? 'Hidden' : 'Visible',row.hidden ? 'Hidden' : 'Visible');
           compare(name + ' · Email only',old.emailOnly?'On':'Off',row.emailOnly?'On':'Off');
@@ -107,7 +108,10 @@ window.StudioChanges = (() => {
           for (const v of previousOptions.values()) compare(name + ' · Option', variant(v), 'Removed');
         }
         for (const [field,label] of Object.entries(fields)) {
-          compare(name + ' · ' + label, old[field], row[field]);
+          if (field === 'collection') {
+            const group = key => Studio.piercingGroups[key] || 'All work only';
+            compare(name + ' · ' + label, group(old[field]), group(row[field]));
+          } else compare(name + ' · ' + label, old[field], row[field]);
         }
       }
     }

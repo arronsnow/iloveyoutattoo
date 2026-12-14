@@ -78,3 +78,42 @@ test('review area has no hardcoded testimonials or rating on a failed fetch',()=
   assert.ok(!home.includes('Google Rating'));
   assert.ok(home.includes('data-site-href="social.googleReview"'));
 });
+
+test('body piercing is reachable from every visitor page and uses the artist tile controls', () => {
+  for (const page of pages) {
+    const html = read(page + 'index.html');
+    assert.match(html.match(/<nav id="main-nav".*?<\/nav>/s)[0], /href="\/piercing\/"[^>]*>Body piercing<\/a>/);
+    assert.match(html, /<footer.*href="\/piercing\/">Body piercing<\/a>/s);
+  }
+  for (const page of ['team','piercing']) {
+    assert.match(read(page + '/index.html'), /src="\/js\/tiles.js".*src="\/js\/(team|piercing).js"/s);
+  }
+});
+
+test('the piercing profile uses the same hours and portrait without changing the artist roster', () => {
+  const person = {slug:'zoie',name:'Zoie',hours:'Tuesday',portraitFocus:'42% 24%',photo:'new.jpg'};
+  const roster = [person,{slug:'body-piercing',name:'Another artist'}];
+  const entry = Studio.piercer(roster);
+  assert.equal(entry.name, person.name);
+  assert.equal(entry.portraitFocus, person.portraitFocus);
+  assert.equal(entry.hours, person.hours);
+  assert.equal(Studio.portraitPath(entry), Studio.portraitPath(person));
+  assert.ok(!roster.some(a=>a.slug===entry.slug));
+  assert.equal(roster.length,2);
+  assert.equal(person.service,undefined);
+  assert.equal(Studio.piercer([]).hasProfile,false);
+  assert.equal(Studio.searchArtists([...roster,{...entry,label:'Body piercing'}],'body piercing').length,1);
+});
+
+test('piercing groups preserve gallery order and accept ungrouped uploads without empty tiles', () => {
+  const photos = [
+    {src:'new.jpg',collection:'ears'},'legacy.jpg',{src:'unassigned.jpg'},
+    {src:'face.jpg',collection:'face'},{src:'older.jpg',collection:'ears'}
+  ];
+  const groups = Studio.piercingCollections(photos);
+  assert.deepEqual(Array.from(groups, entry=>entry.slug),['ears','face']);
+  assert.equal(groups[0].photo,'new.jpg');
+  assert.deepEqual(Array.from(groups[0].photos, photo=>photo.src), ['new.jpg','older.jpg']);
+  assert.equal(photos.length,5);
+  assert.equal(Studio.piercingCollections([]).length,0);
+});

@@ -53,7 +53,7 @@ window.Studio = (() => {
   }
   function searchArtists(artists, query) {
     const term = query.trim().toLowerCase();
-    return artists.filter(a => [a.name, a.style, a.role, a.ig].join(' ').toLowerCase().includes(term));
+    return artists.filter(a => [a.name, a.style, a.role, a.ig, a.label].join(' ').toLowerCase().includes(term));
   }
   function portraitPath(artist) {
     const src = artist.photo;
@@ -106,6 +106,22 @@ window.Studio = (() => {
     delete artist.portraitFocus;
     delete artist.pos;
   }
-  return { read, gallery, id, photo, order, link, instagram, featured, homeOrder, coverPhoto, searchArtists,
+  const piercingGroups = {ears:'Ear piercings', face:'Facial piercings', jewelry:'Jewelry'};
+  function piercingCollections(photos) {
+    const groups = [];
+    for (const [slug, name] of Object.entries(piercingGroups)) {
+      const items = photos.map(photo).filter(p => p?.src && p.collection === slug);
+      if (items.length) groups.push({slug, name, collection:slug, photos:items, photo:items[0].src});
+    }
+    return groups;
+  }
+  function piercer(roster) {
+    const person = roster.find(a => a.slug === 'zoie');
+    let slug = 'body-piercing';
+    while (roster.some(a => a.slug === slug)) slug += '-service';
+    return {...person, name:person?.name || 'The studio', slug, service:true, hasProfile:!!person,
+      role:'Resident piercer', style:'Piercing · Jewelry'};
+  }
+  return { piercingGroups, piercingCollections, piercer, read, gallery, id, photo, order, link, instagram, featured, homeOrder, coverPhoto, searchArtists,
     portraitPath, portraitPoint, portraitPosition, framePortrait, changePortrait };
 })();

@@ -157,3 +157,16 @@ test('review displays schedule, price and shop hours in the direction of the edi
   assert.equal(hours.was,'12pm – 7pm');
   assert.equal(hours.now,'By appointment');
 });
+
+test('piercing review identifies the photo, its group and the separate introduction', async () => {
+  const {undo} = await editor();
+  const src = '/images/ear.jpg';
+  const [group] = undo.comparisons('gallery:zoie-piercing',{photos:[src]},{photos:[{src,collection:'ears'}]});
+  assert.equal(group.label,'ear.jpg · Piercing group');
+  assert.equal(group.was,'All work only');
+  assert.equal(group.now,'Ear piercings');
+  const artist = {slug:'zoie',name:'Zoie'};
+  const [intro] = undo.comparisons('artists',[artist],[{...artist,piercingIntro:'Welcome'}]);
+  assert.equal(intro.label,'Zoie · Piercing introduction');
+  assert.equal(intro.now,'Welcome');
+});
