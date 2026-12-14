@@ -45,5 +45,15 @@ window.Studio = (() => {
     const rank = a => order.includes(a.slug) ? order.indexOf(a.slug) : order.length;
     return artists.slice().sort((a, b) => rank(a) - rank(b));
   }
-  return { read, gallery, id, photo, order, link, instagram, featured, homeOrder };
+  // Never treat arbitrary text in site settings as an image URL. Removing a
+  // selected gallery photo restores the team picture automatically.
+  function coverPhoto(site, photos) {
+    return photos.map(photo).find(p => typeof p?.src === 'string' && p.src === site.coverPhoto && p.src.startsWith('/images/')) ||
+      {src:'/images/hero-team.jpg', caption:'The I Love You Tattoo crew outside the shop'};
+  }
+  function searchArtists(artists, query) {
+    const term = query.trim().toLowerCase();
+    return artists.filter(a => [a.name, a.style, a.role, a.ig].join(' ').toLowerCase().includes(term));
+  }
+  return { read, gallery, id, photo, order, link, instagram, featured, homeOrder, coverPhoto, searchArtists };
 })();

@@ -13,7 +13,10 @@
     if (text) node.textContent = text;
     return node;
   }
-  function panel(a, index) {
+  const directory = get('artist-index');
+  const filter = get('artist-filter');
+  let matches = [];
+  function panel(a) {
     const row = el('article', 'acc-panel');
     row.id = 'panel-' + a.slug;
     const photo = el('div', 'acc-photo');
@@ -21,22 +24,35 @@
     img.alt = '';
     img.src = !a.photo ? '/images/logo-transparent.png' :
       a.photo.startsWith('/images/') ? a.photo : '/images/artists/' + encodeURIComponent(a.photo);
+    if (!a.photo) photo.classList.add('no-photo');
     if (a.pos) img.style.objectPosition = a.pos;
-    img.onerror = () => { img.onerror = null; img.src = '/images/logo-transparent.png'; };
+    img.onerror = () => { img.onerror = null; photo.classList.add('no-photo'); img.src = '/images/logo-transparent.png'; };
     photo.append(img);
-    const name = el('button', 'acc-name', a.name);
-    name.setAttribute('aria-controls', 'info-' + a.slug);
+    const name = el('button', 'acc-name');
+    name.setAttribute('aria-controls', row.id);
+    if (a.photo) {
+      const thumb = new Image();
+      thumb.alt = '';
+      thumb.onerror = () => thumb.replaceWith(initial(a));
+      thumb.src = img.src;
+      if (a.pos) thumb.style.objectPosition = a.pos;
+      name.append(thumb);
+    } else name.append(initial(a));
+    name.append(el('span', '', a.name));
+    name.onclick = () => select(a, 'work', true);
+    directory.append(name);
     name.onkeydown = e => {
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
       if (!step) return;
       e.preventDefault();
-      const next = artists[(index + step + artists.length) % artists.length];
+      const next = matches[(matches.indexOf(a) + step + matches.length) % matches.length];
       panels.get(next.slug).name.focus();
       select(next, 'work', true);
     };
     const info = el('div', 'acc-info');
     info.id = 'info-' + a.slug;
-    info.append(el('div', 'acc-role', a.role), el('div', 'acc-style', a.style));
+    info.append(el('div', 'acc-role overline', a.role || 'Artist'), el('h2', 'profile-name', a.name));
+    if (a.style) info.append(el('div', 'acc-style', a.style));
     const availability = el('div', 'acc-availability');
     if (a.hours) availability.append(el('p', '', 'Hours · ' + a.hours));
     if (a.walkIns) availability.append(el('p', '', 'Walk-ins · ' + a.walkIns));
@@ -48,7 +64,7 @@
     if (more.children.length > 1) bio.append(more);
     const actions = el('div', 'acc-actions');
     const book = el('a', 'btn-gold', 'Consult with ' + a.name + ' →');
-    book.href = '/booking/';
+    book.href = '/booking/#artist-' + a.slug;
     actions.append(book);
     const url = Studio.instagram(a.ig);
     if (url) {
@@ -69,15 +85,33 @@
       get('g-title').scrollIntoView({ block: 'start' });
     };
     actions.append(portfolio);
-    info.append(bio, actions);
-    const ghost = el('div', 'acc-ghost', a.name);
-    ghost.setAttribute('aria-hidden', 'true');
-    row.append(photo, el('div', 'acc-veil'), el('div', 'acc-fade'), ghost, name, el('div', 'acc-hint', '›'), info);
-    row.onclick = e => {
-      if (!e.target.closest('.acc-info') && active !== a) select(a, 'work', true);
-    };
+    if (bio.childElementCount) info.append(bio);
+    info.append(actions);
+    row.append(photo, info);
     acc.append(row);
-    panels.set(a.slug, { row, info, name, img });
+    panels.set(a.slug, { row, info, name });
+  }
+  function initial(a) {
+    const letter = el('span', 'profile-initial', a.name[0]);
+    letter.setAttribute('aria-hidden','true');
+    return letter;
+  }
+  function search() {
+    const query = filter.value.trim();
+    matches = Studio.searchArtists(artists, query);
+    for (const a of artists) panels.get(a.slug).name.hidden = !matches.includes(a);
+    acc.hidden = get('portfolio').hidden = !matches.length;
+    const result = get('artist-result');
+    result.hidden = !query;
+    result.textContent = !matches.length ? 'No match. Try another name or style.' :
+      matches.length === 1 ? '1 artist' : matches.length + ' artists';
+    if (matches.length && !matches.includes(active)) select(matches[0], 'work', true);
+    else if (matches.length) showName(active);
+  }
+  function showName(a) {
+    const button = panels.get(a.slug).name;
+    const left = button.offsetLeft - (directory.clientWidth - button.offsetWidth) / 2;
+    directory.scrollTo({left, behavior:'instant'});
   }
 
   function paginate(photos, page, label) {
@@ -117,13 +151,11 @@
       panels.forEach(({ row, name, info }, slug) => {
         const on = slug === a.slug;
         row.classList.toggle('open', on);
-        name.setAttribute('aria-expanded', String(on));
+        name.setAttribute('aria-pressed', String(on));
         info.inert = !on;
         if (on) info.scrollTop = 0;
       });
-      if (matchMedia('(max-width: 1100px)').matches && (location.hash || updateHash)) {
-        panels.get(a.slug).row.scrollIntoView({ block: 'start', behavior: 'instant' });
-      }
+      showName(a);
       get('g-tabs').replaceChildren();
       for (const [key, title] of Object.entries(tabs)) {
         const tab = el('button', 'btn-outline', title);
@@ -159,14 +191,24 @@
   }
   function followHash() {
     const [slug, kind] = location.hash.slice(1).toLowerCase().split('/');
-    select(artists.find(a => a.slug === slug) || artists[0], kind, false);
+    filter.value = '';
+    matches = artists;
+    panels.forEach(({name}) => name.hidden = false);
+    acc.hidden = get('portfolio').hidden = false;
+    get('artist-result').hidden = true;
+    const a = artists.find(a => a.slug === slug) || artists[0];
+    select(a, kind, false);
+    showName(a);
   }
   window.studioArtists.then(list => {
     artists = list;
-    if (!list.length) { status.textContent = 'No artists listed yet.'; return; }
-    acc.style.setProperty('--others', Math.max(1, list.length - 1));
+    if (!list.length) { status.textContent = 'No artists listed yet.'; filter.disabled = true; return; }
+    filter.addEventListener('input', search);
     list.forEach(panel);
     followHash();
-    window.addEventListener('hashchange', followHash);
+    window.addEventListener('hashchange', () => {
+      followHash();
+      get('content').scrollIntoView({block:'start'});
+    });
   }).catch(() => { status.textContent = 'Could not load the artist list.'; });
 })();

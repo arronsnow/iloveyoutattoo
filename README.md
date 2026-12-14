@@ -35,6 +35,8 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 | Undo an update | Open **Update history → View changes → Restore as draft**. Preview the earlier content and review it before publishing. You can discard the draft at any point. |
 | Update the roster | In **The team**, add or edit the name, bio, style, role and Instagram username. Use **Change portrait** to upload directly. New page addresses and gallery IDs are generated automatically. Reordering changes the menu and team page. |
 | Set hours | Use **Artist schedules** for the entire roster. Use **Shop hours** for each day’s walk-in times. Change the general appointment note in **Studio details**. |
+| Edit the homepage | In **Homepage**, choose a shop photo, edit both headline lines, the tagline or the shop story, and reorder or hide sections. **Use team photo** restores the original cover. |
+| Show a review | In **Reviews**, enter the name and quote. Only enter a star rating if the client gave one. Without testimonials the page shows the review invitation when its link is enabled. |
 | Feature work | In **Fresh Ink**, pick an image or leave the first current work photo selected. Use the arrows for a custom homepage order. Add an optional Instagram post URL. This is a manual link, with the artist’s profile as the default. |
 | Connections | **Connections** brings booking forms, studio social links, Google reviews, payments and analytics together. It is available to owners. |
 | Guest spots | **Guest artists** lets you replace the temporary studio Jotform, add guest photos, search by name, and edit names, handles and visit details. Blank handles keep the photo unlinked. Select **Skip link** to clear the reminder. |
@@ -107,6 +109,13 @@ The analytics loader runs only on the HTTPS production domains `iloveyou.tattoo`
 
 If enabled, use a fresh browser profile and check refusal, acceptance, and withdrawal before relying on reports. Check requests and the intended Google property after opt-in. Tests simulate the tag and cannot confirm the shop's account setup.
 
+### Visitor checks
+
+- In **Homepage**, choose a landscape image from the shop, preview the draft at desktop and phone widths, then restore the team photo. A removed gallery photo falls back to the original cover. The shop story uses the first available gallery photo different from the cover.
+- Search the team by name or style. Visit `/team/#zoie/piercing`, check the gallery tabs, open an image and close it with Escape. Profiles without a portrait use an initial in the chooser.
+- Choose a tattoo consult from an artist profile. The request page reminds the visitor which name to include. The form receives no automatic artist selection. Confirm that the piercing link opens the separate piercing form.
+- Confirm that the walk-in hours, phone number and map destination match **Studio details** and **Shop hours**. Analytics and checkout behavior follow **Connections** and **Payments**.
+
 ## Content files
 
 The site uses directory URLs such as `/team/` and `/about/`. Shared page code is in `js/`, with the editor in `admin/` and its sign-in service in `worker/`. The older files under `pages/` are legacy pages.
@@ -115,9 +124,7 @@ The roster is in `data/artists.json`. Shop details, hours, Jotform URLs, public 
 
 ## Google reviews
 
-The homepage slider reads **`data/reviews.json`**. Add entries there and they
-cycle automatically - no markup to touch. Past 8 reviews the dots are replaced
-by an `n / 68` counter.
+The homepage slider reads **`data/reviews.json`**. Add approved quotes in **Reviews**. Past eight reviews the dots become a counter. The site hides the slider if the file contains no quotes.
 
 ```json
 {

@@ -7,23 +7,23 @@
       "visible": true
     },
     {
-      "id": "trust",
-      "label": "Trust bar",
-      "visible": true
-    },
-    {
-      "id": "values",
-      "label": "Our values",
-      "visible": true
-    },
-    {
       "id": "work",
       "label": "Fresh ink",
       "visible": true
     },
     {
+      "id": "trust",
+      "label": "Visit and walk-in hours",
+      "visible": true
+    },
+    {
+      "id": "values",
+      "label": "Shop story",
+      "visible": true
+    },
+    {
       "id": "quote",
-      "label": "Quote band",
+      "label": "Studio motto",
       "visible": true
     },
     {
@@ -33,7 +33,7 @@
     },
     {
       "id": "cta",
-      "label": "Booking call-out",
+      "label": "Consultation links",
       "visible": true
     }
   ]

@@ -101,7 +101,7 @@
       emailLink.href = email(site, 'Guest spot request');
       apply.after(emailLink);
       external(apply, url);
-      apply.textContent = studioForm ? 'Studio appointment form ↗' : 'Open guest form in new tab ↗';
+      apply.textContent = studioForm ? 'Studio appointment form →' : 'Open guest form in new tab →';
       const frame = element('iframe', 'guest-form');
       frame.title = studioForm ? 'Tattoo appointment request' : 'Guest artist spot request';
       byId('guest-request').after(frame);
@@ -118,7 +118,7 @@
       const tile = element(ig ? 'a' : 'div', 'guest-item');
       if (ig) external(tile, ig);
       const name = p.caption || p.ig || 'Guest artist';
-      tile.append(image(p.src, ''), element('span', 'guest-cap', name + (ig ? ' · Instagram ↗' : '')));
+      tile.append(image(p.src, ''), element('span', 'guest-cap', name + (ig ? ' · Instagram' : '')));
       card.append(tile);
       if (p.info) card.append(element('p', 'guest-info', p.info));
       byId('guest-grid').append(card);
@@ -140,7 +140,7 @@
       g.steps.forEach(step => steps.append(element('li', '', step)));
       const url = Studio.link(g.source);
       panel.append(heading, steps);
-      if (url) panel.append(external(element('a', 'section-link', piercing ? 'Association of Professional Piercers ↗' : 'Product instructions ↗'), url));
+      if (url) panel.append(external(element('a', 'section-link', piercing ? 'Association of Professional Piercers →' : 'Product instructions →'), url));
       root.append(panel);
     });
   }

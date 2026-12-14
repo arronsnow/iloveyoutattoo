@@ -2,6 +2,9 @@
   "_comment": "Single source of truth for shop details. Edited in the admin; rendered by js/site.js into any element carrying a data-site attribute.",
   "name": "I Love You Tattoo",
   "established": "2021",
+  "headline": "Tattoos made",
+  "secondLine": "with love.",
+  "shopStory": "Jenni opened I Love You Tattoo in 2021 with a place in mind where artists could learn from one another. That’s why we host visiting artists and invite our neighbors in to paint and draw on art nights.\n\nCome by with a sketch, a reference photo, or just an idea. We’ll sit down with you and find the right artist for it.",
   "tagline": "CRAFT + CARE\nmade for forever",
   "address": {
     "street": "143 Cherokee Heights Drive",

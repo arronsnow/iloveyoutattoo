@@ -744,6 +744,9 @@
         onInput: function () { nameEl.textContent = r[nameKey] || 'Review'; }
       }));
       body.appendChild(field(r, textKey, 'Review', { textarea: true, rows: 4 }));
+      body.appendChild(choices(r, 'rating', 'Star rating', [
+        ['', 'No rating shown'], ...[5,4,3,2,1].map(n => [String(n), String(n) + ' / 5'])
+      ]));
       row.appendChild(body);
       list.appendChild(row);
     });
@@ -820,6 +823,80 @@
   }
 
   /* ── Sections ── */
+  function renderHome() {
+    const box = $('home-editor');
+    const site = D.get('site');
+    box.replaceChildren();
+    if (!site || !A.isOwner()) return;
+    const photos = D.get('gallery:shop')?.photos || [];
+    const cover = Studio.coverPhoto(site, photos);
+    const summary = el('div','cover-summary');
+    const image = new Image();
+    image.alt = 'Homepage cover';
+    const selection = el('div');
+    const status = el('p','adm-sub');
+    status.setAttribute('role','status');
+    const reset = el('button','adm-mini-btn','Use team photo');
+    function update(photo) {
+      image.src = D.media(photo.src);
+      status.textContent = !site.coverPhoto ? 'Team photo' : site.coverPhoto !== photo.src ?
+        'Selected photo unavailable. Showing the team photo.' : photo.caption || 'Selected shop photo';
+      reset.hidden = !site.coverPhoto;
+      box.querySelectorAll('[data-cover]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.cover === photo.src)));
+    }
+    reset.onclick = () => {
+      delete site.coverPhoto;
+      update(Studio.coverPhoto(site, photos));
+      D.touch();
+    };
+    selection.append(el('h3','','Cover photo'), status, reset);
+    summary.append(image, selection);
+    const chooser = el('details','cover-chooser');
+    const title = el('summary','','Choose a shop photo');
+    chooser.append(title, el('p','adm-sub','Wide photos work best. Add new ones in Photo galleries under From the shop.'));
+    const grid = el('div','cover-options');
+    const more = el('button','adm-mini-btn','Show more photos');
+    let cursor = 0;
+    function addBatch() {
+      const end = Math.min(cursor + 18, photos.length);
+      while (cursor < end) {
+        const photo = Studio.photo(photos[cursor++]);
+        const b = el('button');
+        b.type = 'button';
+        b.dataset.cover = photo.src;
+        b.setAttribute('aria-label', 'Use shop photo ' + cursor + (photo.caption ? ' · ' + photo.caption : ''));
+        b.setAttribute('aria-pressed', String(photo.src === site.coverPhoto));
+        const img = new Image();
+        img.loading = 'lazy';
+        img.alt = '';
+        img.src = D.media(photo.src);
+        b.append(img);
+        b.onclick = () => {
+          site.coverPhoto = photo.src;
+          update(photo);
+          chooser.open = false;
+          title.focus();
+          D.touch();
+        };
+        grid.append(b);
+      }
+      more.hidden = cursor === photos.length;
+    }
+    more.onclick = () => {
+      const first = cursor;
+      addBatch();
+      grid.children[first]?.focus();
+    };
+    chooser.ontoggle = () => { if (chooser.open && !cursor) addBatch(); };
+    chooser.append(grid,more);
+    const lines = el('div','adm-f2');
+    lines.append(field(site,'headline','First line',{placeholder:'Tattoos made'}),
+      field(site,'secondLine','Second line',{placeholder:'with love.',hint:'The last word appears in italics.'}));
+    box.append(summary,chooser,lines,field(site,'tagline','Tagline',{textarea:true,rows:2}),
+      field(site,'shopStory','Shop story',{textarea:true,rows:5,hint:'Keep the headline short. Preview on desktop and phone before publishing.'}));
+    update(cover);
+  }
+
   function renderSections() {
     var list = $('section-list');
     var doc = D.get('sections');
@@ -895,6 +972,7 @@
     renderCollections();
     renderReviews();
     renderShop();
+    renderHome();
     renderHours();
     renderSections();
     renderTheme();
@@ -960,6 +1038,7 @@
         if (panel === 'photos' && !$('photo-file').disabled) { renderGalleryPicker(); renderPhotos(); }
         if (panel === 'events') renderCollections();
         if (panel === 'shop') renderShop();
+        if (panel === 'sections') renderHome();
         // these two read from the service, so fetch when opened
         if (panel === 'users' && window.ILYPeople) window.ILYPeople.renderUsers();
         if (panel === 'account' && window.ILYPeople) window.ILYPeople.renderAccount();
@@ -1016,7 +1095,7 @@
     $('review-add').addEventListener('click', function () {
       var arr = reviewsArray();
       if (!arr) return;
-      arr.push({ name: '', text: '' });
+      arr.push({ author: '', text: '' });
       D.touch();
       renderReviews();
     });

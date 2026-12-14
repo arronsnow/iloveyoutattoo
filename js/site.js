@@ -26,7 +26,8 @@
 
   function addressLine(site, which) {
     var a = site.address || {};
-    if (which === 'street') return a.street;
+    if (which === 'street' || which === 'city') return a[which];
+    if (which === 'locality') return a.city + ', ' + a.state;
     if (which === 'cityState') return a.city + ', ' + a.state + ' ' + a.zip;
     return [a.street, a.city + ', ' + a.state + ' ' + a.zip].join(', ');
   }
@@ -54,6 +55,9 @@
      ever one field to edit. Storing tel:/mailto: separately meant they
      could silently drift out of sync with the number shown. */
   function derive(site) {
+    if (site.address && site.address.street) {
+      site.mapHref = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addressLine(site));
+    }
     if (site.phone) site.phoneHref = 'tel:' + String(site.phone).replace(/[^0-9+]/g, '');
     if (site.email) site.emailHref = 'mailto:' + site.email;
     return site;
@@ -89,8 +93,22 @@
       if (key.indexOf('address.') === 0) value = addressLine(site, key.slice(8));
       else value = dig(site, key);
 
+      if (value === '' && ['shopStory','tagline'].includes(key)) { el.hidden = true; return; }
       if (value === undefined || value === null || value === '') return;
-      el.textContent = value;
+      if (key === 'secondLine') {
+        const words = String(value).trim().split(/\s+/);
+        const accent = document.createElement('em');
+        accent.textContent = words.pop();
+        el.replaceChildren(words.length ? words.join(' ') + ' ' : '', accent);
+      } else if (key === 'tagline' && el.classList.contains('hero-quote') && value.includes('\n')) {
+        // Preserve the editable line break for assistive technology and narrow layouts.
+        const [top,...rest] = value.split('\n');
+        const first = document.createElement('span');
+        const second = document.createElement('span');
+        first.textContent = top;
+        second.textContent = rest.join('\n');
+        el.replaceChildren(first, '\n', second);
+      } else el.textContent = value;
     });
 
     document.querySelectorAll('[data-site-href]').forEach(function (el) {

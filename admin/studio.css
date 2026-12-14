@@ -307,3 +307,22 @@ dialog::backdrop { background:#0c0805cc; }
   .stock-option button { grid-area:3/2; height:44px; }
   .stock-bottom .danger { margin-left:0; }
 }
+
+/* Homepage cover and welcome text */
+#home-editor { margin:18px 0 30px; padding:clamp(14px,2vw,28px); border:1px solid var(--edge); background:var(--paper); border-radius:14px; }
+#home-editor h3 { margin-bottom:8px; }
+.cover-summary { display:flex; align-items:center; gap:22px; }
+.cover-summary img { width:min(48%,315px); aspect-ratio:1.72; object-fit:cover; border-radius:6px; }
+.cover-summary p { margin:0 0 12px; overflow-wrap:anywhere; }
+.cover-chooser { margin:12px 0 20px; }
+.cover-chooser summary { color:var(--brass); cursor:pointer; padding:10px 0; }
+.cover-options { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px; margin:10px 0 16px; }
+.cover-options button { background:var(--bg); border:1px solid var(--edge); border-radius:6px; padding:0; cursor:pointer; }
+.cover-options button[aria-pressed=true] { outline:2px solid var(--brass); outline-offset:2px; }
+.cover-options img { width:100%; aspect-ratio:1.3; object-fit:cover; border-radius:5px; }
+@media (max-width:620px) {
+  #home-editor .adm-f2 { grid-template-columns:1fr; gap:0; }
+  .cover-summary { align-items:stretch; flex-direction:column; gap:12px; }
+  .cover-summary img { width:100%; }
+  .cover-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

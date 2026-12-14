@@ -46,7 +46,8 @@ window.StudioChanges = (() => {
       }
     }
     if (key === 'site') {
-      for (const [field, label] of Object.entries({phone:'Phone', email:'Email', tagline:'Tagline', guestForm:'Guest form', tattooForm:'Tattoo form', piercingForm:'Piercing form'})) {
+      for (const [field, label] of Object.entries({phone:'Phone', email:'Email', tagline:'Tagline', headline:'First line',
+        secondLine:'Second line', coverPhoto:'Cover photo', shopStory:'Shop story', guestForm:'Guest form', tattooForm:'Tattoo form', piercingForm:'Piercing form'})) {
         compare(label, before[field], after[field]);
       }
       for (const [field,label] of Object.entries({instagram:'Instagram',facebook:'Facebook',googleReview:'Google reviews'})) {
