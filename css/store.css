@@ -45,3 +45,7 @@
   #store-list { grid-template-columns:minmax(0,1fr); gap:42px; padding-top:20px; }
   .shop-intro { gap:10px; margin-bottom:20px; }
 }
+
+.goods-result .goods-buy ~ .goods-buy { background:transparent; color:var(--gold-lt); }
+.goods-result .goods-buy ~ .goods-buy:hover { border-color:var(--gold-lt); }
+.goods-result .goods-buy { overflow-wrap:anywhere; }

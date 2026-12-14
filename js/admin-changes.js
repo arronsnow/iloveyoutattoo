@@ -6,7 +6,7 @@ window.StudioChanges = (() => {
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const labels = {ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
     guestForm:'Guest request form', featuredPhoto:'Featured photo', hidden:'Visibility',
-    appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', url:'Link', stock:'Quantity', variants:'Options', category:'Product type'};
+    appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', url:'Link', stock:'Quantity', variants:'Options', category:'Product type', paymentLinks:'Payment links', pausedPayments:'Paused providers', emailOnly:'Email only'};
   function changedFields(before, after) {
     return [...new Set([...Object.keys(before), ...Object.keys(after)])]
       .filter(key => !equal(before[key], after[key]))
@@ -77,10 +77,24 @@ window.StudioChanges = (() => {
         const name = row.name || row.caption || 'Guest';
         if (key === 'store') {
           compare(name + ' · Visibility',old.hidden ? 'Hidden' : 'Visible',row.hidden ? 'Hidden' : 'Visible');
+          compare(name + ' · Email only',old.emailOnly?'On':'Off',row.emailOnly?'On':'Off');
+          const changes = (source, target, option) => {
+            const methods = new Set([...Object.keys(source?.paymentLinks || {}),...Object.keys(target?.paymentLinks || {})]);
+            for (const method of methods) {
+              const provider = window.StudioCatalog?.providers[method] || method;
+              compare([name,option,provider].filter(Boolean).join(' · '),source?.paymentLinks?.[method],target?.paymentLinks?.[method]);
+            }
+          };
+          changes(old,row);
+          for (const key of new Set([...(old.pausedPayments || []),...(row.pausedPayments || [])])) {
+            const state = p => p.pausedPayments?.includes(key) ? 'Paused' : 'Enabled';
+            compare(name + ' · ' + (window.StudioCatalog?.providers[key] || key),state(old),state(row));
+          }
           const variant = v => [v.label, v.stock === '' || v.stock == null ? 'Untracked' : v.stock + ' in stock', v.url].filter(Boolean).join(' · ');
           const previousOptions = new Map((old.variants || []).map(v => [v.id,v]));
           for (const current of row.variants || []) {
             const earlier = previousOptions.get(current.id);
+            changes(earlier,current,current.label);
             compare(name + ' · Option', earlier ? variant(earlier) : 'Added', variant(current));
             previousOptions.delete(current.id);
           }

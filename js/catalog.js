@@ -25,16 +25,103 @@ globalThis.StudioCatalog = (() => {
       return target.protocol === 'https:' && !target.username && !target.password ? target.href : '';
     } catch { return ''; }
   }
-  // A shared product link never implies the payment site received the
-  // selection. Only dedicated option links can be used as direct checkout.
-  function destination(item, selected) {
-    if (item.hidden || (hasOptions(item) && !options(item).includes(selected))) return null;
+  const providers = Object.freeze({
+    square:'Square', stripe:'Stripe', paypal:'PayPal', shopify:'Shopify', other:'Other'
+  });
+  const keys = Object.keys(providers);
+  // The original catalog URL is the custom slot, so existing checkouts
+  // keep working without a data migration or a second source of truth.
+  const paymentURL = (row, key) => (key === 'other' ? row.url : row.paymentLinks?.[key]) || '';
+  const linked = (item,key) => [item,...options(item)].some(row => !!paymentURL(row,key));
+  const paused = (item,key) => item.pausedPayments?.includes(key) || false;
+  function paymentLink(key, value) {
+    const href = checkout(value);
+    if (!href) return '';
+    const {hostname, pathname, port} = new URL(href);
+    if (key === 'other') return href;
+    if (port || pathname === '/') return '';
+    const hosts = {
+      square: hostname === 'square.link' || hostname.endsWith('.square.site'),
+      stripe: hostname === 'buy.stripe.com',
+      paypal: hostname === 'www.paypal.com' || hostname === 'paypal.com' || hostname === 'paypal.me',
+      shopify: /^[a-z0-9-]+\.myshopify\.com$/.test(hostname)
+    };
+    return Object.hasOwn(hosts,key) && hosts[key] ? href : '';
+  }
+  function shopifyCart(domain, variant) {
+    const host = domain.trim().toLowerCase().replace(/^https:\/\//,'').replace(/\/$/,'');
+    if (!/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/.test(host) || !/^[1-9]\d*$/.test(variant.trim())) return '';
+    return 'https://' + host + '/cart/' + variant.trim() + ':1';
+  }
+  function setLink(row,key,url) {
+    if (!Object.hasOwn(providers,key)) throw new Error('Unknown provider.');
+    if (key === 'other') row.url = url;
+    else if (url) {
+      row.paymentLinks ||= {};
+      row.paymentLinks[key] = url;
+    } else if (row.paymentLinks) {
+      delete row.paymentLinks[key];
+      if (!Object.keys(row.paymentLinks).length) delete row.paymentLinks;
+    }
+  }
+  function setPaused(item,key,disabled) {
+    const next = new Set(item.pausedPayments || []);
+    if (disabled && linked(item,key)) next.add(key);
+    else next.delete(key);
+    if (next.size) item.pausedPayments = [...next];
+    else delete item.pausedPayments;
+  }
+
+  // Each provider resolves independently. A size-specific Stripe link, for
+  // example, does not replace the shared Square link for the entire shirt.
+  function destinations(item, selected) {
+    if (item.hidden || (hasOptions(item) && !options(item).includes(selected))) return [];
     const row = hasOptions(item) ? selected : item;
-    if (!available(row)) return null;
-    const url = checkout(row.url || item.url);
-    return {url, shared: !!url && row !== item && !row.url,
-      option: row === item ? '' : choiceName(item,row),
-      price: row !== item && gift(item) ? choiceName(item,row) : row.price || item.price || ''};
+    if (!available(row)) return [];
+    const detail = {option:row === item ? '' : choiceName(item,row),
+      price:row !== item && gift(item) ? choiceName(item,row) : row.price || item.price || ''};
+    const list = [];
+    for (const provider of keys) {
+      if (item.emailOnly || paused(item,provider)) continue;
+      const direct = paymentURL(row,provider);
+      const url = paymentLink(provider,direct || paymentURL(item,provider));
+      if (url && !list.some(d=>d.url === url)) {
+        list.push({...detail,provider,url,shared:row !== item && !direct});
+      }
+    }
+    return list.length ? list : [{...detail,provider:'email',url:'',shared:false}];
+  }
+  function destination(item,selected) {
+    const choice = destinations(item,selected)[0];
+    if (!choice) return null;
+    const {url,shared,option,price} = choice;
+    return {url,shared,option,price};
+  }
+  function checkLinks(item) {
+    if (item.emailOnly !== undefined && typeof item.emailOnly !== 'boolean') return 'Check email settings for '+item.name+'.';
+    if (item.pausedPayments !== undefined && (!Array.isArray(item.pausedPayments) ||
+      item.pausedPayments.some(key=>!Object.hasOwn(providers,key)))) return 'Check paused payment providers.';
+    const assigned = new Set();
+    for (const row of [item,...options(item)]) {
+      if (!row || typeof row !== 'object') return 'Check the product options.';
+      const extra = row.paymentLinks;
+      if (extra !== undefined && (!extra || typeof extra !== 'object' || Array.isArray(extra) ||
+          Object.keys(extra).some(k=>k==='other'||!Object.hasOwn(providers,k)||typeof extra[k]!=='string'))) {
+        return 'Check the payment providers for ' + item.name + '.';
+      }
+      for (const key of keys) {
+        const value = paymentURL(row,key);
+        if (!value) continue;
+        const url = paymentLink(key,value);
+        if (!url) return 'Check the '+ providers[key] +' checkout link for '+item.name+'. Use Other for a custom HTTPS domain.';
+        if (key === 'shopify' && row === item && hasOptions(item) && url && new URL(url).pathname.startsWith('/cart/')) {
+          return 'Assign Shopify cart links to individual options. Use a product page for the shared link.';
+        }
+        if (assigned.has(url)) return 'Use a shared link once at the product level for '+item.name+'.';
+        assigned.add(url);
+      }
+    }
+    return '';
   }
   function channels(item) {
     const links = rows(item).filter(available).map(row => destination(item,row)?.url);
@@ -51,10 +138,10 @@ globalThis.StudioCatalog = (() => {
       const name = item.name.trim();
       if (item.category && !Object.hasOwn(types,item.category)) return 'Choose a product type for ' + name + '.';
       if (item.variants != null && !Array.isArray(item.variants)) return 'Check the options for ' + name + '.';
-      if (item.url && !checkout(item.url)) return 'Use a full HTTPS checkout link for ' + name + '.';
+      const issue = checkLinks(item);
+      if (issue) return issue;
       if (hasOptions(item) && stock(item.stock) !== null) return 'Set quantities on the individual options for ' + name + '.';
       const names = new Set();
-      const links = new Set();
       for (const row of rows(item)) {
         if (!row || typeof row !== 'object' || (row.stock != null && !['string','number'].includes(typeof row.stock)) ||
           Number.isNaN(stock(row.stock))) return 'Enter a whole stock count from 0 to 9999999 for ' + name + ', or leave it blank.';
@@ -64,15 +151,10 @@ globalThis.StudioCatalog = (() => {
         const key = choiceName(item, row).toLowerCase();
         if (names.has(key)) return 'Remove the duplicate ' + unit(item).toLowerCase() + ' on ' + name + '.';
         names.add(key);
-        if (row.url) {
-          const url = checkout(row.url);
-          if (!url) return 'Check the HTTPS link for ' + name + ' · ' + choiceName(item,row) + '.';
-          if (links.has(url) || url === checkout(item.url)) return 'Put shared links in the main checkout field for ' + name + '.';
-          links.add(url);
-        }
       }
     }
     return '';
   }
-  return {types,type,options,hasOptions,gift,unit,stock,money,choiceName,available,rows,soldOut,low,checkout,destination,channels,check};
+  return {providers,paymentURL,paymentLink,linked,paused,setPaused,setLink,shopifyCart,destinations,checkLinks,
+    types,type,options,hasOptions,gift,unit,stock,money,choiceName,available,rows,soldOut,low,checkout,destination,channels,check};
 })();

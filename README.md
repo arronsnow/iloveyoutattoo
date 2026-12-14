@@ -39,7 +39,8 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 | Guest spots | **Guest artists** lets you replace the temporary studio Jotform, add guest photos, search by name, and edit names, handles and visit details. Blank handles keep the photo unlinked. Select **Skip link** to clear the reminder. |
 | Shop and artist photos | In **Photo galleries**, tap **First** to bring a photo to the front or use the arrows to move it one place. Assign work to Current work or Available flash & art. The shop wall shows the latest uploads first in groups of 30. Off portfolio hides a file from the grid only. |
 | Events | Enter dates, location, links and attending artists in **Events**. Enter the same date twice for a one-day event. Add photos directly to the event and choose the cover. Visitors can open the whole album. Dates move to the archive on Maryville time. |
-| Products | Use **Store** to edit product details, photos, visibility, sizes, gift amounts, stock and checkout links. See the store guide below. |
+| Products | Use **Store** to edit product details, photos, visibility, sizes, gift amounts and stock. |
+| Checkout | In **Payments**, add hosted links for one or more providers. Choose **Email** for inquiries without checkout. |
 | Care guides | Review each draft with the studio, edit one step per line and choose whether it appears. The fourth guide is on **Piercing**. |
 | Reminders | Import the calendar file from **Overview** once. The review repeats on the first of each month. |
 
@@ -47,9 +48,24 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 
 1. In **Store**, choose **Edit** or **Add item**. Choose a product type, enter a description and add pickup, delivery or redemption details. Use **Add photos** to replace the category illustration. The first photo is the cover. Visitors can open the cover to see the rest.
 2. For an individual item, enter a quantity or leave it blank. For apparel, **Add S through 2XL** creates five editable sizes. For gift cards, enter each dollar amount without the dollar sign. Set the quantities for each option separately. Zero marks an option sold out, 1 to 3 appears under **Low stock**, and blank means untracked.
-3. Paste a public HTTPS checkout link from your payment provider. Each option can have its own link. If several options share a product page, put that link in **Main checkout link**. The visitor will have to choose the option again there. Leave both links empty to open an email inquiry with the selected option.
+3. Open **Payments**, select a provider, choose **Add link** next to an item and paste a public HTTPS checkout page. Use a separate link for a specific size or amount. A shared product link must allow buyers to choose the option again. Select **Add to draft**.
 4. Check that every amount, item, price and size agrees with the payment page. A display price is text for the website. Changing it does not change the payment page. Gift card amounts use USD.
 5. Use **Preview site** and try the choices. Checkout and inquiry buttons in this preview show a simulation. After review and publishing, test the public destinations before advertising the store.
+
+#### Choosing how customers pay
+
+| Option | Setup |
+| --- | --- |
+| [Square](https://squareup.com/help/us/en/article/6692-get-started-with-square-checkout-links) | Copy the public Square link for the item. |
+| [Stripe](https://docs.stripe.com/payment-links/create) | Use a reusable Payment Link for the matching product and price. |
+| [PayPal](https://www.paypal.com/us/cshelp/article/how-do-i-create-a-pay-link-and-button-help262) | Copy the public pay link. Leave the embed code in PayPal. |
+| [Shopify](https://help.shopify.com/en/manual/checkout-settings/cart-permalink) | Use a product page, paste a cart permalink or enter the myshopify.com store domain and variant ID in the builder. It creates a link for one unit of that variant. |
+| Other | Paste a public HTTPS link from a different provider or a branded checkout domain. Existing links from **Store** appear here. |
+| Email | Shoppers can contact the shop when no checkout is available. **Email only** keeps an item’s links saved while hiding them from the storefront. **Use links** re-enables its unpaused choices. |
+
+A buyer can choose among all active providers for an available item. A size-specific link overrides only its own provider’s shared link. Pause a provider for the whole catalog or uncheck **Offer this provider for this item** for one listing. Clear links to remove them from the current draft. These changes require review and publication. Pausing or removing a link here leaves the original checkout page at the provider intact.
+
+The coverage count includes available choices on visible items. A linked status means that a URL was configured. Check the payee, product and price on the provider page yourself. The editor does not sign in to the merchant account, check balances or verify who owns a link. Use only reusable public URLs. Paused links are still part of the public JSON.
 
 **After a sale or restock**, update counts in the editor and publish. There is no automatic inventory sync, reservation, shared cart, payment processing or gift card issuance in this site. Use the payment provider to enforce availability and handle fulfillment and gift card balances. Keep private keys, customer details and redeemable codes out of this public repository. Exact stock and hidden listings can be read from the underlying JSON. Hiding an item removes it from the storefront.
 

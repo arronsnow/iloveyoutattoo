@@ -138,7 +138,7 @@ window.StudioStoreEditor = function (ui) {
       actions.replaceChildren(button('+ Add '+unit.toLowerCase(),()=>add([''])));
       if (!list.length && unit==='Size') actions.append(button('+ Add S through 2XL',()=>add(['S','M','L','XL','2XL'])));
       hint.textContent = 'Zero marks an option sold out. Leave quantity blank to skip tracking. Counts are public and updated by hand. ' +
-        (list.length ? 'A separate link overrides the main link. With a shared link, shoppers choose again at checkout. ' : '') +
+        (list.length ? 'Separate links here apply to Other. With a shared link, shoppers choose again at checkout. ' : '') +
         (gift?'Your gift card provider issues the cards and tracks their balances.':'');
     }
     draw();
@@ -160,12 +160,18 @@ window.StudioStoreEditor = function (ui) {
     info.append(category, price);
     const visible = desk.visibility(item,'Show this item in the store');
     const checkout = field(item,'url','Main checkout link (HTTPS)',{
-      placeholder:'https://', hint:'Paste a public product or payment link. Options without any link open an email inquiry.'});
+      placeholder:'https://', hint:'This is the Other provider in Payments. A separate link below overrides it. Items without an active link use email.'});
+    const providers = node('div','pay-shortcut');
+    const linked = Object.keys(C.providers).filter(key=>C.linked(item,key));
+    providers.append(node('span','adm-hint',linked.length ?
+      linked.map(key=>C.providers[key]+(C.paused(item,key)?' (paused)':'')).join(' · ') :
+      'Set up Square, Stripe, PayPal, Shopify or another provider.'),
+      button('Manage payments →',()=>document.querySelector('[data-panel="payments"]').click(),'desk-link'));
     body.append(visible,field(item,'name','Item name'),info,
       field(item,'description','Description',{textarea:true,rows:2}),
       field(item,'options','Additional details',{placeholder:'Colors, materials or sizing notes'}),
       field(item,'fulfillment','Pickup, shipping or redemption details'),
-      checkout,stock.block,desk.album('store',item),node('p','desk-warning item-problem'));
+      providers,checkout,stock.block,desk.album('store',item),node('p','desk-warning item-problem'));
     return body;
   }
   function render(open) {

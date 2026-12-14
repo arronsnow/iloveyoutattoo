@@ -10,7 +10,7 @@
   }
   function simulate(item, selection) {
     const dialog = element('dialog','checkout-preview');
-    const title = selection.url ? 'Checkout preview' : 'Email preview';
+    const title = selection.url ? (selection.provider==='other'?'':C.providers[selection.provider]+' · ')+'Checkout preview' : 'Email preview';
     dialog.setAttribute('aria-label',title);
     const close = element('button','btn-gold','Back to store');
     close.onclick = ()=>dialog.close();
@@ -72,7 +72,8 @@
     }
     function update() {
       result.replaceChildren();
-      const selection = C.destination(item,selected);
+      const methods = C.destinations(item,selected);
+      const selection = methods[0];
       price.textContent = selection?.price || (C.gift(item) && choices.length ? '' : item.price || '');
       if (!selection) {
         const note = element('button','goods-buy pending',unavailable ? 'Sold out' : 'Choose '+(C.unit(item)==='Size'?'a size':C.gift(item)?'an amount':'an option'));
@@ -82,20 +83,27 @@
       }
       const qty = C.stock((selected || item).stock);
       if (qty !== null && qty <= 3) result.append(element('span','goods-limited','Only '+qty+' left'));
-      const label = selection.url ? (selection.shared?'Choose at checkout ↗︎':C.gift(item)?'Buy gift card ↗︎':'Checkout ↗︎') : 'Ask the shop →';
-      if (selection.shared) result.append(element('span','goods-note','Select '+selection.option+' again at checkout.'));
-      const action = element(window.ILYTPreview ? 'button' : 'a','goods-buy',label);
-      if (window.ILYTPreview) {
-        action.onclick = ()=>simulate(item,selection);
-      } else if (selection.url) {
-        action.href = selection.url;
-        action.target = '_blank';
-        action.rel = 'noopener noreferrer';
-      } else {
-        const subject = ['Shop inquiry',item.name,selection.option].filter(Boolean).join(' — ').replace(/[\r\n]/g,' ');
-        action.href = (site.emailHref || 'mailto:iloveyoutattoo143@gmail.com')+'?subject='+encodeURIComponent(subject);
+      for (const method of methods) {
+        const brand = method.provider === 'other' ? new URL(method.url).hostname : C.providers[method.provider];
+        const label = !method.url ? 'Ask the shop →' :
+          method.provider === 'other' && methods.length===1 ?
+          (method.shared?'Choose at checkout ↗︎':C.gift(item)?'Buy gift card ↗︎':'Checkout ↗︎') :
+          'Pay with '+brand+' ↗︎';
+        const action = element(window.ILYTPreview ? 'button' : 'a','goods-buy',label);
+        action.dataset.provider = method.provider;
+        if (method.shared) result.append(element('span','goods-note','Select '+method.option+' again at checkout.'));
+        if (window.ILYTPreview) {
+          action.onclick = ()=>simulate(item,method);
+        } else if (method.url) {
+          action.href = method.url;
+          action.target = '_blank';
+          action.rel = 'noopener noreferrer';
+        } else {
+          const subject = ['Shop inquiry',item.name,method.option].filter(Boolean).join(' — ').replace(/[\r\n]/g,' ');
+          action.href = (site.emailHref || 'mailto:iloveyoutattoo143@gmail.com')+'?subject='+encodeURIComponent(subject);
+        }
+        result.append(action);
       }
-      result.append(action);
     }
     update();
     card.append(result);

@@ -906,7 +906,7 @@
      this just keeps the admin from offering it. */
   function applyRole() {
     var owner = A.isOwner();
-    var ownerOnly = ['overview', 'history', 'schedule', 'guests', 'fresh', 'events', 'store', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
+    var ownerOnly = ['overview', 'history', 'schedule', 'guests', 'fresh', 'events', 'store', 'payments', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
 
     document.querySelectorAll('#nav button').forEach(function (b) {
       var panel = b.getAttribute('data-panel');

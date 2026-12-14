@@ -123,7 +123,7 @@ window.StudioDesk = function (ui) {
     const noSchedule = team().filter(a => !a.hours || !a.walkIns).length;
     const noPortrait = team().filter(a => !a.photo).length;
     const products = items('store').filter(p => !p.hidden && !StudioCatalog.soldOut(p) &&
-      StudioCatalog.rows(p).some(row => StudioCatalog.available(row) && !StudioCatalog.checkout(row.url || p.url))).length;
+      StudioCatalog.rows(p).some(row => StudioCatalog.available(row) && !StudioCatalog.destination(p,row)?.url)).length;
     const archived = items('events').filter(e => !e.hidden && !photos('events').some(p => p.eventId === e.id)).length;
     const formMissing = !studio?.guestForm || studio.guestForm.includes('/app/251847711631154');
     const tasks = [
@@ -137,7 +137,7 @@ window.StudioDesk = function (ui) {
     for (const [key, title, count, detail] of tasks) {
       const b = button('', () => {
         if (title==='Guest Instagram links') { $('guest-filter').value='missing'; $('guest-search').value=''; }
-        go(key);
+        go(title==='Checkout links'?'payments':key);
         if (title==='Guest request form') $('guest-request-form').querySelector('input')?.focus();
       }, 'check-row');
       const block=el('span');
@@ -559,7 +559,7 @@ window.StudioDesk = function (ui) {
     }
   }
   const routes={overview:'/',guests:'/guests/',schedule:'/team/',artists:'/team/',fresh:'/#work',events:'/events/',
-    store:'/store/',aftercare:'/aftercare/',hours:'/#hours',reviews:'/#reviews',sections:'/',shop:'/',theme:'/'};
+    store:'/store/',payments:'/store/',aftercare:'/aftercare/',hours:'/#hours',reviews:'/#reviews',sections:'/',shop:'/',theme:'/'};
   function preview(){
     let target=routes[panel] || '/';
     if (panel === 'history') {
@@ -608,6 +608,7 @@ window.StudioDesk = function (ui) {
     $('menu').textContent=document.querySelector('#nav button.on').textContent+'  ▾';
     if(key==='overview')overview();
     if(key==='history')historyList();
+    if(key==='payments')StudioPayments.render();
     if(key==='guests')guests();
     if(key==='schedule')schedules();
     if(key==='artists')ui.renderArtists();
@@ -619,6 +620,7 @@ window.StudioDesk = function (ui) {
     if(A.isOwner()){
       if(panel==='overview')overview();
       if(panel==='history')historyList();
+      if(panel==='payments')StudioPayments.render();
       if(panel==='guests')guests();
       if(panel==='schedule')schedules();
       if(panel==='fresh')fresh();
@@ -633,6 +635,7 @@ window.StudioDesk = function (ui) {
     photos:'M3 4h18v16H3zM3 16l5-5 4 4 4-5 5 6M10 8a1 1 0 11-2 0 1 1 0 012 0',
     schedule:'M12 21a9 9 0 110-18 9 9 0 010 18M12 7v5l4 2',
     events:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2',
+    payments:'M3 5h18v14H3zM3 10h18M7 15h4',
     store:'M4 8h16l1 13H3zM8 10V6a4 4 0 018 0v4',
     aftercare:'M12 21S2 14 2 8a5 5 0 0110-1A5 5 0 0122 8c0 6-10 13-10 13z',
     reviews:'M3 4h18v13H8l-5 4zM7 9h10M7 13h6',

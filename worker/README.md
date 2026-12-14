@@ -32,6 +32,8 @@ The existing `/save` and `/upload` routes remain for older clients and artists. 
 
 Keep the repository's `js/catalog.js` file available when building the Worker from `worker/`. Both the site and Worker use it for stock, gift amounts and hosted link validation. The owner routes validate `data/store.json` before writing. No payment keys are used. Store images and listing changes publish in the same update as other owner changes.
 
+Each product and variant can store a public `url` for Other plus a `paymentLinks` map keyed by provider. The product-level `pausedPayments` list suppresses providers for all its options. The `emailOnly` flag suppresses all checkout buttons for a product. Shared validation checks HTTPS destinations, recognized hosts for the named providers and duplicate URLs. No Worker request to a checkout destination is required. These settings are included in normal store history and restore.
+
 ## Reviewing and undoing a publish
 
 Owners can use `GET /history` to list studio edits from the 30 most recent commits touching `data` on the configured branch. The service filters by the existing studio, site edit and photo upload messages. `GET /history/:sha` verifies the selection against that list and reads the allowed JSON files at the commit and its parent. Both routes are read-only. Existing repository access and account settings are sufficient.
