@@ -149,10 +149,10 @@ window.ILYAuth = (function () {
     }
   };
 
-  function uploadPhoto(gallery, dataUrl, galleryDir, caption) {
+  function uploadPhoto(gallery, dataUrl, galleryDir, caption, destination) {
     return call('/upload', {
       method: 'POST',
-      body: { gallery: gallery, dataUrl: dataUrl, galleryDir: galleryDir, caption: caption || '' }
+      body: { gallery: gallery, dataUrl: dataUrl, galleryDir: galleryDir, caption: caption || '', destination: destination }
     });
   }
 

@@ -14,16 +14,27 @@ window.ILYData = (function () {
 
   var FILES = {
     artists:  'data/artists.json',
+    events:   'data/events.json',
+    store:    'data/store.json',
+    aftercare: 'data/aftercare.json',
     site:     'data/site.json',
     theme:    'data/theme.json',
     sections: 'data/sections.json',
     reviews:  'data/reviews.json'
   };
 
-  var GALLERIES = [
-    'jenni', 'cory', 'skylar', 'millie', 'gia',
-    'remy', 'eathan', 'zoie', 'zoie-piercing', 'guests', 'shop'
-  ];
+  var GALLERIES = ['guests', 'shop', 'events', 'store', 'zoie-piercing'];
+
+  // An empty manifest still needs a folder for the first upload.
+  function folder(slug) {
+    var doc = get('gallery:' + slug);
+    var first = doc && doc.photos && Studio.photo(doc.photos[0]);
+    var match = first && /^\/images\/(.+)\/[^/]+$/.exec(first.src);
+    if (match) return match[1];
+    var special = new Map([['shop', 'the shop'], ['guests', 'guests'], ['events', 'events'],
+      ['store', 'store'], ['zoie', 'tattoo galleries/zoie tattoo'], ['zoie-piercing', 'tattoo galleries/zoie piercing']]);
+    return special.get(slug) || 'tattoo galleries/' + slug;
+  }
 
   var cache = {};      // key -> parsed JSON
   var original = {};   // key -> pristine JSON string, for dirty checks
@@ -45,20 +56,24 @@ window.ILYData = (function () {
   function load(key) {
     if (cache[key]) return Promise.resolve(cache[key]);
     return fetchJSON(path(key)).then(function (doc) {
+      if (key.startsWith('gallery:')) doc.photos = Studio.order(key.slice(8), doc.photos);
       cache[key] = doc;
       original[key] = JSON.stringify(doc);
       return doc;
     });
   }
 
-  function loadAll() {
-    var keys = Object.keys(FILES).concat(GALLERIES.map(function (g) { return 'gallery:' + g; }));
-    return Promise.all(keys.map(function (k) {
-      return load(k).catch(function (e) {
-        if (window.console) console.warn('could not load', k, e.message);
-        return null;
-      });
-    })).then(function () { return cache; });
+  async function loadAll() {
+    async function attempt(key) {
+      try { await load(key); }
+      catch (e) { console.warn('could not load', key, e.message); }
+    }
+    await Promise.all(Object.keys(FILES).map(attempt));
+    var assigned = window.ILYAuth ? window.ILYAuth.ownGalleries() : [];
+    var ids = (get('artists') || []).map(a => a.gallery || a.slug).concat(assigned);
+    ids.forEach(id => { if (Studio.id(id) && !GALLERIES.includes(id)) GALLERIES.push(id); });
+    await Promise.all(GALLERIES.map(g => attempt('gallery:' + g)));
+    return cache;
   }
 
   function get(key) { return cache[key]; }
@@ -97,8 +112,26 @@ window.ILYData = (function () {
     if (!keys.length) return Promise.resolve({ mode: 'noop', count: 0 });
 
     var files = {};
+    var snapshot = {};
+    var created = [];
     keys.forEach(function (k) {
-      files[path(k)] = JSON.stringify(cache[k], null, 2) + '\n';
+      snapshot[k] = JSON.stringify(cache[k]);
+      var doc = JSON.parse(snapshot[k]);
+      if (k.startsWith('gallery:')) doc.photos = Studio.order(k.slice(8), doc.photos);
+      // Create new portfolios with a unique id alongside the roster, in
+      // the same commit. An old gallery is never overwritten on rehire.
+      if (k === 'artists' && window.ILYAuth.isOwner()) {
+        doc.forEach(function (artist, i) {
+          if (artist.gallery) return;
+          var id = artist.slug + '-' + crypto.randomUUID().slice(0, 8);
+          var manifest = { id: id, title: artist.name, photos: [] };
+          artist.gallery = id;
+          created.push({ artist: cache[k][i], doc: manifest });
+          files[path('gallery:' + id)] = JSON.stringify(manifest, null, 2) + '\n';
+        });
+        snapshot[k] = JSON.stringify(doc);
+      }
+      files[path(k)] = JSON.stringify(doc, null, 2) + '\n';
     });
 
     var send = (api.backend && typeof api.backend.commit === 'function')
@@ -106,7 +139,14 @@ window.ILYData = (function () {
       : downloadFallback(files);
 
     return Promise.resolve(send).then(function (res) {
-      keys.forEach(function (k) { original[k] = JSON.stringify(cache[k]); });
+      created.forEach(function (item) {
+        item.artist.gallery = item.doc.id;
+        GALLERIES.push(item.doc.id);
+        var key = 'gallery:' + item.doc.id;
+        cache[key] = item.doc;
+        original[key] = JSON.stringify(item.doc);
+      });
+      keys.forEach(function (k) { original[k] = snapshot[k]; });
       touch();
       return res || { mode: 'saved', count: keys.length };
     });
@@ -140,6 +180,7 @@ window.ILYData = (function () {
     resync: resync,
     revert: revert,
     path: path,
+    folder: folder,
     backend: null      // set by the sign-in service
   };
   return api;

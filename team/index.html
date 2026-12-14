@@ -272,34 +272,6 @@
     .page-num:hover { color: var(--cream); }
     .page-num.active { color: var(--gold-lt); border-color: var(--gold); background: var(--accent-wash); }
 
-    /* ── LIGHTBOX (neutral on purpose) ── */
-    .lightbox {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.95); z-index: 9999;
-      align-items: center; justify-content: center;
-    }
-    .lightbox.active { display: flex; }
-    .lb-img { max-width: 90vw; max-height: 90vh; object-fit: contain; }
-    .lb-close {
-      position: absolute; top: 24px; right: 32px;
-      display: flex; align-items: center; justify-content: center;
-      width: 44px; height: 44px; line-height: 1;
-      font-size: 28px; color: rgba(255,255,255,0.5);
-      cursor: pointer; background: none; border: none; transition: color 0.2s;
-    }
-    .lb-close:hover { color: #fff; }
-    .lb-prev, .lb-next {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      font-size: 40px; color: rgba(255,255,255,0.3);
-      cursor: pointer; background: none; border: none; padding: 20px; transition: color 0.2s;
-    }
-    .lb-prev { left: 8px; } .lb-next { right: 8px; }
-    .lb-prev:hover, .lb-next:hover { color: rgba(255,255,255,0.9); }
-    .lb-counter {
-      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
-      font-size: 12px; letter-spacing: 0.15em; color: rgba(255,255,255,0.4);
-    }
-
     @media (max-width: 1200px) {
       .acc {
         --strip: 74px;
@@ -315,11 +287,7 @@
        Strips stack as full-width rows with horizontal names; opening one
        expands it downward. Same interaction, workable on a phone.
 
-       Threshold maths: 7 collapsed strips at 74px eat 518px, and the open
-       panel needs roughly 600px (190px photo + a readable info column).
-       So the horizontal layout only works above ~1100px. Below that it was
-       squeezing the info column to a couple of hundred pixels - which is
-       exactly what an unfolded foldable (~884px) and any iPad were getting. */
+    */
     @media (max-width: 1100px) {
       .acc {
         /* height of the photo banner on an open panel */
@@ -363,7 +331,7 @@
         inset: auto;
         width: 100%; height: var(--mphoto);
       }
-      .acc-panel.open .acc-photo img { object-position: 50% 20%; }
+      .acc-panel.open .acc-photo img { object-position: 50% 8%; }
 
       .acc-name {
         left: 98px; top: 50%;
@@ -412,6 +380,38 @@
         transition-duration: 0.01ms !important;
       }
     }
+    .see-portfolio { cursor: pointer; }
+    @media (min-width: 1101px) { .see-portfolio { display: none; } }
+    .acc-panel, #g-title, .gallery-grid { scroll-margin-top: 70px; }
+    .acc-name { cursor: pointer; background: none; border: 0; pointer-events: auto; }
+    .acc-panel:focus-within { outline: 2px solid var(--gold); outline-offset: -2px; }
+    .acc-info > * { flex-shrink: 0; overflow-wrap: anywhere; }
+    .acc-bio summary { cursor: pointer; color: var(--gold-lt); margin: 10px 0; font-size: 14px; }
+    .acc-bio p { color: var(--text); line-height: 1.55; }
+    .acc-style { margin-bottom: 14px; padding-bottom: 14px; }
+    .acc-availability { font-size: 14px; margin-bottom: 16px; white-space: pre-line; }
+    .acc-photo img[src$="logo-transparent.png"] { object-fit: contain; padding: 8%; background: var(--bg2); }
+    #g-tabs { display: flex; gap: 10px; padding: 0 80px 24px; flex-wrap: wrap; }
+    #g-tabs button { padding: 12px 18px; }
+    #g-tabs [aria-pressed=true] { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+    .page-num { background: transparent; }
+    .gallery-cell { border: 0; min-width: 0; }
+    @media (min-width: 1101px) {
+      .acc { --strip: min(88px, calc(43vw / var(--others, 9))); --info-pad: clamp(24px, 2.6vw, 52px); }
+      .acc-panel.open .acc-name { top: 22px; line-height: 1.1; font-size: clamp(40px, 4vw, 64px); max-width: calc(100% - var(--photo-w) - 2 * var(--info-pad)); overflow: hidden; text-overflow: ellipsis; }
+      .acc-info { top: 110px; padding-top: 8px; padding-bottom: 24px; }
+      .acc-ghost { top: 0; }
+    }
+    @media (max-width: 1200px) { #g-tabs { padding-inline: 28px; } }
+    @media (max-width: 1100px) {
+      .acc-panel:not(.open) .acc-info { display: none; }
+      .acc-panel.open .acc-name { line-height: 1.1; }
+    }
+    @media (max-width: 600px) {
+      .gallery-header { align-items: start; flex-direction: column; gap: 8px; }
+      .gallery-pagination { flex-wrap: wrap; gap: 10px; }
+      #g-tabs button { padding: 12px; font-size: 11px; }
+    }
   </style>
 </head>
 <body>
@@ -425,17 +425,11 @@
         <a href="/team/" class="nav-dropdown-trigger active">The Team ▾</a>
         <div class="nav-dropdown-menu">
           <div class="nav-dropdown-menu-inner">
-            <a href="/team/#jenni">Jenni</a>
-            <a href="/team/#cory">Cory</a>
-            <a href="/team/#skylar">Skylar</a>
-            <a href="/team/#millie">Millie</a>
-            <a href="/team/#gia">Gia</a>
-            <a href="/team/#remy">Remy</a>
-            <a href="/team/#eathan">Eathan</a>
-            <a href="/team/#zoie">Zoie</a>
+            <a href="/team/">All artists</a>
           </div>
         </div>
       </div>
+      <a href="/piercing/">Piercing</a>
       <a href="/about/">The Shop</a>
       <a href="/guests/">Guest Artists</a>
       <a href="/events/">Events</a>
@@ -463,6 +457,7 @@
       </div>
       <span class="gallery-count" id="g-count"></span>
     </div>
+    <div id="g-tabs" role="group" aria-label="Portfolio sections"></div>
     <div class="gallery-grid" id="g-grid"></div>
     <div class="gallery-status" id="g-status">Loading gallery…</div>
     <div class="gallery-pagination" id="g-pagination" style="display:none;">
@@ -471,14 +466,6 @@
       <button class="page-btn" id="g-next">Next &#8594;</button>
     </div>
   </section>
-
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
-    <button class="lb-close" id="lb-close" aria-label="Close">✕</button>
-    <button class="lb-prev" id="lb-prev" aria-label="Previous">‹</button>
-    <img class="lb-img" id="lb-img" src="" alt="">
-    <button class="lb-next" id="lb-next" aria-label="Next">›</button>
-    <div class="lb-counter" id="lb-counter"></div>
-  </div>
 
   <div class="bottom-bar">
     <span>© 2025 I Love You Tattoo · Est. 2021 · Maryville, TN · 143 Cherokee Heights Drive</span>
@@ -489,255 +476,9 @@
   </div>
 
   <script src="/js/site.js"></script>
+  <script src="/js/content.js"></script>
   <script src="/js/main.js"></script>
-  <script>
-  (function () {
-    'use strict';
-
-    /* Adding an artist = one entry here + a folder of photos.
-       Order here is the order of the strips, left to right. */
-    var ARTISTS = [];   // loaded from data/artists.json
-
-    var PER_PAGE  = 12;
-    var ARROW     = '→';
-    var IG_SVG    = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>';
-
-    var byId = function (id) { return document.getElementById(id); };
-    var acc      = byId('acc');
-    var grid     = byId('g-grid');
-    var statusEl = byId('g-status');
-    var countEl  = byId('g-count');
-    var pagEl    = byId('g-pagination');
-
-    var current = null;
-    var images  = [];
-    var page    = 0;
-    var cache   = {};
-
-    /* ── Build the strips ── */
-    function buildStrips() {
-      ARTISTS.forEach(function (a, i) {
-        var p = document.createElement('button');
-        p.className = 'acc-panel';
-        p.type = 'button';
-        p.id = 'panel-' + a.slug;
-        p.setAttribute('aria-expanded', 'false');
-        p.setAttribute('aria-label', a.name);
-
-        var esc = function (s) {
-          return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        };
-
-        p.innerHTML =
-          '<div class="acc-photo"><img src="/images/artists/' + a.photo + '" alt="" ' +
-            'style="object-position:' + (a.pos || '50% 18%') + '" ' +
-            'onerror="this.style.visibility=\'hidden\'"></div>' +
-          '<div class="acc-veil"></div>' +
-          '<div class="acc-fade"></div>' +
-          '<div class="acc-ghost" aria-hidden="true">' + esc(a.name) + '</div>' +
-          '<h2 class="acc-name">' + esc(a.name) + '</h2>' +
-          '<div class="acc-hint" aria-hidden="true">›</div>' +
-          '<div class="acc-info">' +
-            '<div class="acc-role">' + esc(a.role) + '</div>' +
-            '<div class="acc-style">' + esc(a.style) + '</div>' +
-            '<div class="acc-bio">' + a.bio.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-            '<div class="acc-actions">' +
-              '<a class="btn-gold" href="/booking/">' +
-                esc('Consult with ' + a.name) + ' ' + ARROW + '</a>' +
-              '<a class="btn-ig" href="https://instagram.com/' + a.ig + '" target="_blank" rel="noopener">' +
-                IG_SVG + '@' + esc(a.ig) + '</a>' +
-            '</div>' +
-          '</div>';
-
-        // Clicks inside the open panel (links) must not re-trigger the panel.
-        p.addEventListener('click', function (e) {
-          if (e.target.closest('a')) return;
-          open(a.slug, true);
-        });
-        p.addEventListener('keydown', function (e) {
-          var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-          if (!d) return;
-          e.preventDefault();
-          var nxt = ARTISTS[(i + d + ARTISTS.length) % ARTISTS.length];
-          open(nxt.slug, true);
-          byId('panel-' + nxt.slug).focus();
-        });
-
-        acc.appendChild(p);
-      });
-    }
-
-    /* ── Open a panel ── */
-    function open(slug, pushHash) {
-      var a = null;
-      for (var i = 0; i < ARTISTS.length; i++) {
-        if (ARTISTS[i].slug === slug) { a = ARTISTS[i]; break; }
-      }
-      if (!a || a === current) return;
-      current = a;
-
-      ARTISTS.forEach(function (x) {
-        var el = byId('panel-' + x.slug);
-        var on = x.slug === slug;
-        el.classList.toggle('open', on);
-        el.setAttribute('aria-expanded', on ? 'true' : 'false');
-        // links in closed panels shouldn't be tabbable
-        el.querySelectorAll('a').forEach(function (link) {
-          link.tabIndex = on ? 0 : -1;
-        });
-      });
-
-      if (pushHash && history.replaceState) history.replaceState(null, '', '#' + slug);
-
-      byId('g-title').textContent = a.name + "'s work";
-      loadGallery(a);
-    }
-
-    /* ── Gallery discovery ──
-       Photos are numbered <prefix>_001.jpg up, starting at 002 with no
-       gaps. Probe in batches and stop once a batch comes back empty, so
-       adding a photo still "just works" without firing 80 requests per
-       artist. Only the open artist is ever probed; results are cached. */
-    /* -- Gallery loading --
-       Photo lists live in data/galleries/<id>.json, maintained by the
-       admin. One file per gallery, so two artists uploading at the same
-       time never write to the same file. Results are cached per id. */
-    function loadGallery(a) {
-      images = []; page = 0;
-      grid.innerHTML = '';
-      pagEl.style.display = 'none';
-      countEl.textContent = '';
-
-      var id = a.gallery || a.slug;
-      if (cache[id]) { images = cache[id]; finish(a); return; }
-
-      statusEl.style.display = 'block';
-      statusEl.textContent = 'Loading gallery…';
-
-      fetch('/data/galleries/' + encodeURIComponent(id) + '.json', { cache: 'no-cache' })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (doc) {
-          if (current !== a) return;
-          images = (doc.photos || []).map(function (ph) {
-            return typeof ph === 'string' ? ph : ph.src;
-          });
-          cache[id] = images;
-          finish(a);
-        })
-        .catch(function (err) {
-          if (current !== a) return;
-          statusEl.style.display = 'block';
-          statusEl.textContent = 'Could not load this gallery.';
-          if (window.console) console.error('gallery ' + id + ':', err);
-        });
-    }
-
-    function finish(a) {
-      if (!images.length) {
-        statusEl.style.display = 'block';
-        statusEl.textContent = 'Gallery coming soon - follow @' + a.ig + ' for the latest.';
-        return;
-      }
-      statusEl.style.display = 'none';
-      countEl.textContent = images.length + ' photo' + (images.length === 1 ? '' : 's');
-      renderPage(0);
-      if (images.length > PER_PAGE) { pagEl.style.display = 'flex'; renderNumbers(); }
-    }
-
-    function renderPage(p) {
-      page = p;
-      grid.innerHTML = '';
-      var start = p * PER_PAGE, end = Math.min(start + PER_PAGE, images.length);
-      for (var i = start; i < end; i++) {
-        (function (src, pos) {
-          var cell = document.createElement('div');
-          cell.className = 'gallery-cell';
-          var img = document.createElement('img');
-          img.src = src; img.loading = 'lazy';
-          img.alt = current.name + ' tattoo';
-          var ov = document.createElement('div');
-          ov.className = 'gallery-cell-overlay';
-          cell.appendChild(img); cell.appendChild(ov);
-          cell.addEventListener('click', function () { openLb(pos); });
-          grid.appendChild(cell);
-        })(images[i], i);
-      }
-      byId('g-prev').disabled = page === 0;
-      byId('g-next').disabled = page >= Math.ceil(images.length / PER_PAGE) - 1;
-    }
-
-    function renderNumbers() {
-      var pages = Math.ceil(images.length / PER_PAGE);
-      var box = byId('g-numbers');
-      box.innerHTML = '';
-      for (var p = 0; p < pages; p++) {
-        (function (pg) {
-          var b = document.createElement('div');
-          b.className = 'page-num' + (pg === page ? ' active' : '');
-          b.textContent = pg + 1;
-          b.addEventListener('click', function () { renderPage(pg); renderNumbers(); });
-          box.appendChild(b);
-        })(p);
-      }
-    }
-
-    byId('g-prev').addEventListener('click', function () {
-      if (page > 0) { renderPage(page - 1); renderNumbers(); grid.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    });
-    byId('g-next').addEventListener('click', function () {
-      if (page < Math.ceil(images.length / PER_PAGE) - 1) { renderPage(page + 1); renderNumbers(); grid.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    });
-
-    /* ── Lightbox ── */
-    var lb = byId('lightbox'), lbImg = byId('lb-img'), lbCount = byId('lb-counter');
-    var lbIdx = 0;
-    function openLb(i) { lbIdx = i; show(); lb.classList.add('active'); }
-    function show() {
-      lbImg.src = images[lbIdx];
-      lbCount.textContent = (lbIdx + 1) + ' / ' + images.length;
-    }
-    function closeLb() { lb.classList.remove('active'); }
-    function stepLb(d) { lbIdx = (lbIdx + d + images.length) % images.length; show(); }
-
-    byId('lb-close').addEventListener('click', closeLb);
-    byId('lb-prev').addEventListener('click', function () { stepLb(-1); });
-    byId('lb-next').addEventListener('click', function () { stepLb(1); });
-    lb.addEventListener('click', function (e) { if (e.target === lb) closeLb(); });
-    document.addEventListener('keydown', function (e) {
-      if (!lb.classList.contains('active')) return;
-      if (e.key === 'Escape') closeLb();
-      if (e.key === 'ArrowLeft') stepLb(-1);
-      if (e.key === 'ArrowRight') stepLb(1);
-    });
-
-    /* ── Boot: #slug deep-links a panel, otherwise Jenni ── */
-    function fromHash() { return (location.hash || '').replace('#', '').toLowerCase(); }
-    function boot() {
-      var initial = fromHash();
-      var valid = ARTISTS.some(function (a) { return a.slug === initial; });
-      open(valid ? initial : ARTISTS[0].slug, false);
-    }
-
-    /* Artists live in data/artists.json so they can be added, removed
-       and reordered without touching this file. */
-    fetch('/data/artists.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (list) {
-        ARTISTS = list;
-        buildStrips();
-        boot();
-      })
-      .catch(function (err) {
-        var s = byId('g-status');
-        if (s) s.textContent = 'Could not load the artist list.';
-        if (window.console) console.error('artists.json failed:', err);
-      });
-
-    window.addEventListener('hashchange', function () {
-      var s = fromHash();
-      if (ARTISTS.some(function (a) { return a.slug === s; })) open(s, false);
-    });
-  })();
-  </script>
+  <script src="/js/studio.js"></script>
+  <script src="/js/team.js"></script>
 </body>
 </html>

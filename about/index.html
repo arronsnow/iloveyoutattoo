@@ -91,37 +91,6 @@
       transition: transform 0.4s ease;
     }
     .shop-gallery-item:hover img { transform: scale(1.06); }
-    .lightbox {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.92); z-index: 9999;
-      align-items: center; justify-content: center;
-    }
-    .lightbox.active { display: flex; }
-    .lightbox-img { max-width: 90vw; max-height: 90vh; object-fit: contain; }
-    .lb-close {
-      position: absolute; top: 24px; right: 32px;
-      display: flex; align-items: center; justify-content: center;
-      width: 44px; height: 44px; line-height: 1;
-      font-size: 32px; color: var(--muted);
-      cursor: pointer; background: none; border: none;
-    }
-    .lb-close:hover { color: var(--cream); }
-    .lb-prev, .lb-next {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      font-size: 36px; color: var(--muted);
-      cursor: pointer; background: none; border: none; padding: 20px;
-    }
-    .lb-prev { left: 8px; }
-    .lb-next { right: 8px; }
-    .lb-prev:hover, .lb-next:hover { color: var(--gold-lt); }
-
-    /* ─────────────────────────────────────────
-       RESPONSIVE
-       This page had no breakpoints at all, so on a phone the two-column
-       layout held: 80px of padding each side left ~196px of text, the
-       logo panel collapsed to 29px, and the gallery stayed at 5 columns
-       of 74px thumbnails.
-       ───────────────────────────────────────── */
     @media (max-width: 1100px) {
       .shop-video-content { padding: 0 48px; }
       .shop-video-content .page-hero-title { font-size: 48px; }
@@ -168,8 +137,6 @@
 
       .shop-gallery-header { padding: 30px 20px 16px; }
       .shop-gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 3px; }
-      .lb-prev, .lb-next { padding: 10px; font-size: 28px; }
-      .lb-close { top: 14px; right: 18px; }
     }
   </style>
 </head>
@@ -184,17 +151,11 @@
         <a href="/team/" class="nav-dropdown-trigger">The Team ▾</a>
         <div class="nav-dropdown-menu">
           <div class="nav-dropdown-menu-inner">
-            <a href="/team/#jenni">Jenni</a>
-            <a href="/team/#cory">Cory</a>
-            <a href="/team/#skylar">Skylar</a>
-            <a href="/team/#millie">Millie</a>
-            <a href="/team/#gia">Gia</a>
-            <a href="/team/#remy">Remy</a>
-            <a href="/team/#eathan">Eathan</a>
-            <a href="/team/#zoie">Zoie</a>
+            <a href="/team/">All artists</a>
           </div>
         </div>
       </div>
+      <a href="/piercing/">Piercing</a>
       <a href="/about/" class="active">The Shop</a>
       <a href="/guests/">Guest Artists</a>
       <a href="/events/">Events</a>
@@ -251,11 +212,9 @@
     <div class="shop-gallery-grid" id="shop-grid"></div>
   </div>
 
-  <div class="lightbox" id="lightbox">
-    <button class="lb-close" id="lb-close">✕</button>
-    <button class="lb-prev" id="lb-prev">‹</button>
-    <img class="lightbox-img" id="lb-img" src="" alt="">
-    <button class="lb-next" id="lb-next">›</button>
+  <div class="studio-more">
+    <span id="shop-count" role="status">Loading photos…</span>
+    <button type="button" class="btn-outline" id="shop-more" hidden>Show more photos</button>
   </div>
 
   <div class="bottom-bar">
@@ -267,68 +226,8 @@
   </div>
 
   <script src="/js/site.js"></script>
+  <script src="/js/content.js"></script>
   <script src="/js/main.js"></script>
-  <script>
-    /* Shop photos come from data/galleries/shop.json, maintained by the
-       admin, so adding one is a data change rather than a code change.
-       The set is shuffled and sliced so the wall looks different on each
-       visit rather than always showing the same photos. */
-    var SHOW = 40;
-    var imgs = [];
-    var grid = document.getElementById('shop-grid');
-
-    fetch('/data/galleries/shop.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (doc) {
-        var pool = (doc.photos || []).map(function (ph) {
-          return typeof ph === 'string' ? ph : ph.src;
-        });
-        for (var i = pool.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var swap = pool[i]; pool[i] = pool[j]; pool[j] = swap;
-        }
-        imgs = pool.slice(0, SHOW);
-
-        imgs.forEach(function (src, idx) {
-          var item = document.createElement('div');
-          item.className = 'shop-gallery-item';
-          var img = document.createElement('img');
-          img.src = src;
-          img.loading = 'lazy';
-          img.alt = 'Shop photo';
-          img.onerror = function () { item.style.display = 'none'; };
-          item.appendChild(img);
-          item.addEventListener('click', function () { openLb(idx); });
-          grid.appendChild(item);
-        });
-      })
-      .catch(function (err) {
-        if (window.console) console.error('shop gallery:', err);
-      });
-
-    var current = 0;
-    var lb = document.getElementById('lightbox');
-    var lbImg = document.getElementById('lb-img');
-
-    function openLb(idx) {
-      current = idx;
-      lbImg.src = imgs[current];
-      lb.classList.add('active');
-    }
-    function closeLb() { lb.classList.remove('active'); }
-    function prevLb() { current = (current - 1 + imgs.length) % imgs.length; lbImg.src = imgs[current]; }
-    function nextLb() { current = (current + 1) % imgs.length; lbImg.src = imgs[current]; }
-
-    document.getElementById('lb-close').addEventListener('click', closeLb);
-    document.getElementById('lb-prev').addEventListener('click', prevLb);
-    document.getElementById('lb-next').addEventListener('click', nextLb);
-    lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
-    document.addEventListener('keydown', function(e) {
-      if (!lb.classList.contains('active')) return;
-      if (e.key === 'Escape') closeLb();
-      if (e.key === 'ArrowLeft') prevLb();
-      if (e.key === 'ArrowRight') nextLb();
-    });
-  </script>
+  <script src="/js/studio.js"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@ Nothing here is a framework and there are no dependencies.
 | `src/scope.js`  | who may write what — **the security boundary**      |
 | `src/github.js` | committing, via the Git Data API so a save is one commit |
 
-Run the tests with `npm test` (33 of them, no network needed).
+Run the tests with `npm test` from this directory. They use local fixtures and simulated GitHub responses.
 
 ## Deploying it
 

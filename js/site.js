@@ -10,7 +10,7 @@
 
      <span data-site="phone">(865) 724-1322</span>
      <a data-site-href="phoneHref" href="tel:...">call us</a>
-     <tbody data-site="hours"></tbody>
+     <p data-site="walkIns"></p>
 
    The markup keeps its current value as fallback content, so
    if the fetch fails the page still shows correct details.
@@ -31,18 +31,23 @@
     return [a.street, a.city + ', ' + a.state + ' ' + a.zip].join(', ');
   }
 
-  function todayName() {
-    return ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
-  }
-
-  function renderHours(el, site) {
-    var today = todayName();
-    el.innerHTML = (site.hours || []).map(function (h) {
-      var cls = h.closed ? 'closed' : 'open';
-      if (h.day === today) cls += ' today';
-      var when = h.closed ? 'Closed' : (h.open + ' \u2013 ' + h.close);
-      return '<tr class="' + cls + '"><td>' + h.day + '</td><td>' + when + '</td></tr>';
-    }).join('');
+  function walkIns(hours) {
+    var groups = [];
+    (hours || []).forEach(function (day, i) {
+      if (day.closed || day.appointmentOnly || !day.open || !day.close ||
+          /appointment/i.test(day.open)) return;
+      var time = day.open + ' – ' + day.close;
+      var last = groups[groups.length - 1];
+      if (last && last.index === i - 1 && last.time === time) {
+        last.end = day.day;
+        last.index = i;
+      } else {
+        groups.push({ start: day.day, time: time, index: i });
+      }
+    });
+    return groups.map(function (g) {
+      return g.start + (g.end ? ' – ' + g.end : '') + ', ' + g.time;
+    }).join('\n') || 'By appointment only';
   }
 
   /* Link targets are derived from the display values so there is only
@@ -59,7 +64,7 @@
     document.querySelectorAll('[data-site]').forEach(function (el) {
       var key = el.getAttribute('data-site');
 
-      if (key === 'hours') { renderHours(el, site); return; }
+      if (key === 'walkIns') { el.textContent = walkIns(site.hours); return; }
 
       var value;
       if (key.indexOf('address.') === 0) value = addressLine(site, key.slice(8));
@@ -75,8 +80,8 @@
     });
   }
 
-  fetch('/data/site.json', { cache: 'no-cache' })
+  window.studioSite = fetch('/data/site.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(render)
-    .catch(function () { /* markup already carries correct fallback values */ });
+    .then(function (site) { render(site); return site; })
+    .catch(function () { return {}; });
 })();

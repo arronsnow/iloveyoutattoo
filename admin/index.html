@@ -59,6 +59,9 @@
       <div class="adm-nav-sep">Content</div>
       <button data-panel="artists" class="on">Artists</button>
       <button data-panel="photos">Photos</button>
+      <button data-panel="events">Events</button>
+      <button data-panel="aftercare">Aftercare</button>
+      <button data-panel="store">Store</button>
       <button data-panel="reviews">Reviews</button>
       <div class="adm-nav-sep">Shop</div>
       <button data-panel="shop">Details</button>
@@ -74,20 +77,24 @@
     <div>
       <section class="adm-panel on" id="p-artists">
         <h2>Artists</h2>
-        <p class="adm-sub">Drag to reorder. The order here is the order they appear on the team page.</p>
+        <p class="adm-sub">Reorder artists to set the order of The Team, the menu and Fresh Ink. The first current work photo in each gallery is featured. Save a new artist to create their gallery.</p>
         <div class="adm-list" id="artist-list"></div>
         <p style="margin-top:14px"><button class="adm-btn" id="artist-add">+ Add artist</button></p>
       </section>
 
       <section class="adm-panel" id="p-photos">
         <h2>Photos</h2>
-        <p class="adm-sub">Pick a gallery, then drag to reorder. The first photo is the one shown first.</p>
+        <p class="adm-sub">Shop and portfolio uploads appear first. Drag or use the arrows to reorder. To add guest names, Instagram links and visit details, choose Guest artists. Set the guest request form in Details.</p>
         <div class="adm-f" style="max-width:280px">
           <label for="gallery-pick">Gallery</label>
           <select id="gallery-pick"></select>
         </div>
 
         <div class="adm-upload" id="photo-tools" hidden>
+          <div class="adm-f" id="upload-target" hidden>
+            <label for="upload-to">Add photos to</label>
+            <select id="upload-to"></select>
+          </div>
           <label class="adm-btn" for="photo-file">+ Add photos</label>
           <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
           <span class="adm-hint" id="photo-status"></span>
@@ -101,6 +108,23 @@
         <p class="adm-note" id="photo-note" style="margin-top:14px"></p>
       </section>
 
+      <section class="adm-panel" id="p-events">
+        <h2>Events</h2>
+        <p class="adm-sub">Past dates move to the archive automatically. In Photos, select Events and assign each image to its event. The first matching photo is the cover.</p>
+        <button class="adm-btn" id="event-add">+ Add event</button>
+        <div class="adm-list" id="event-list"></div>
+      </section>
+      <section class="adm-panel" id="p-store">
+        <h2>Store</h2>
+        <p class="adm-sub">Add a hosted checkout link for each item or leave it blank for email inquiries. In Photos, select Store and assign product photos. The first matching photo is shown.</p>
+        <button class="adm-btn" id="product-add">+ Add item</button>
+        <div class="adm-list" id="product-list"></div>
+      </section>
+      <section class="adm-panel" id="p-aftercare">
+        <h2>Aftercare</h2>
+        <p class="adm-sub">Review instructions with the artist or piercer before publishing. Enter one step per line. The fourth guide appears on the Piercing page.</p>
+        <div class="adm-list" id="guide-list"></div>
+      </section>
       <section class="adm-panel" id="p-reviews">
         <h2>Reviews</h2>
         <p class="adm-sub">Shown in the slider on the home page.</p>
@@ -109,6 +133,7 @@
       </section>
 
       <section class="adm-panel" id="p-shop">
+        <button class="adm-mini-btn" id="reminder">Download monthly site review reminder (.ics)</button>
         <h2>Shop details</h2>
         <p class="adm-sub">Used everywhere on the site. Changing it here changes it on every page.</p>
         <div id="shop-form"></div>
@@ -116,7 +141,7 @@
 
       <section class="adm-panel" id="p-hours">
         <h2>Opening hours</h2>
-        <p class="adm-sub">Shown on the home page and in the footer.</p>
+        <p class="adm-sub">Set general walk-in hours. Other times are by appointment. Use Artists for individual schedules.</p>
         <div class="adm-list" id="hours-list"></div>
       </section>
 
@@ -166,6 +191,7 @@
 
 <script src="/js/admin-config.js"></script>
 <script src="/js/admin-auth.js"></script>
+<script src="/js/content.js"></script>
 <script src="/js/admin-data.js"></script>
 <script src="/js/admin-people.js"></script>
 <script src="/js/admin-ui.js"></script>

@@ -55,7 +55,7 @@
       input.rows = opts.rows || 5;
     } else {
       input = el('input');
-      input.type = 'text';
+      input.type = opts.type || 'text';
     }
     input.id = id;
     input.value = (opts.join && Array.isArray(obj[key]))
@@ -109,8 +109,12 @@
 
   /* drag-to-reorder over a container of rows, kept in sync with arr */
   function sortable(container, itemSelector, arr, onDone) {
-    if (container._sortableBound) return;
-    container._sortableBound = true;
+    // Re-rendering or changing galleries must rebind the drag target.
+    if (container._sortableBound) {
+      container._sortableBound.arr = arr;
+      return;
+    }
+    container._sortableBound = { arr: arr };
     var dragging = null;
 
     function clearTargets() {
@@ -156,7 +160,8 @@
       clearTargets();
       if (from < 0 || to < 0) return;
 
-      arr.splice(to, 0, arr.splice(from, 1)[0]);
+      const rowsData = container._sortableBound.arr;
+      rowsData.splice(to, 0, rowsData.splice(from, 1)[0]);
       D.touch();
       onDone();
     });
@@ -227,14 +232,16 @@
       body.appendChild(field(a, 'style', 'Styles', {
         placeholder: 'American Traditional · Fine Line'
       }));
+      body.appendChild(field(a, 'hours', 'Artist hours', { placeholder: 'Specific days and hours, or by appointment' }));
+      body.appendChild(field(a, 'walkIns', 'Walk-ins', { placeholder: 'Availability or appointment policy' }));
       body.appendChild(field(a, 'bio', 'Bio', {
         textarea: true, rows: 6, join: true, hint: 'One paragraph per line.'
       }));
 
       var two3 = el('div', 'adm-f2');
-      two3.appendChild(field(a, 'photo', 'Portrait file', { hint: 'a file in images/artists/' }));
+      two3.appendChild(field(a, 'photo', 'Portrait file', { hint: 'Choose Profile portrait in Photos or type a file in images/artists/' }));
       if (owner) {
-        two3.appendChild(field(a, 'gallery', 'Gallery id', { hint: 'which photo set to show' }));
+        two3.appendChild(el('div', 'adm-hint', a.gallery ? 'Gallery · ' + esc(a.gallery) : 'A gallery will be created on save.'));
       }
       body.appendChild(two3);
 
@@ -271,7 +278,9 @@
     list.forEach(function (g) {
       var doc = D.get('gallery:' + g);
       var count = doc ? (doc.photos || []).length : 0;
-      var o = el('option', null, esc(g + '  (' + count + ')'));
+      var artist = (D.get('artists') || []).find(a => a.gallery === g);
+      var title = artist ? artist.name : (doc && doc.title) || g;
+      var o = el('option', null, esc(title + '  (' + count + ')'));
       o.value = g;
       sel.appendChild(o);
     });
@@ -336,15 +345,21 @@
       return;
     }
 
+    const destination = $('upload-to').value;
     var status = $('photo-status');
     var picker = $('photo-file');
     var total = files.length;
     var done = 0;
+    $('photo-grid').inert = true;
+    $('upload-to').disabled = true;
+    $('save').disabled = $('revert').disabled = true;
+    $('gallery-pick').disabled = true;
     if (picker) picker.disabled = true;
 
     function step(i) {
       if (i >= total) {
-        if (picker) { picker.disabled = false; picker.value = ''; }
+        $('photo-grid').inert = false;
+        if (picker) { picker.disabled = false; picker.value = ''; refreshDirty(); }
         if (status) status.textContent = '';
         toast(done + ' photo' + (done === 1 ? '' : 's') + ' added to ' + gallery);
         renderGalleryPicker();
@@ -356,19 +371,20 @@
 
       shrink(files[i])
         .then(function (dataUrl) {
-          return A.uploadPhoto(gallery, dataUrl, A.galleries()[gallery] || null, '');
+          return A.uploadPhoto(gallery, dataUrl, A.galleries()[gallery] || D.folder(gallery), '', destination);
         })
         .then(function (res) {
           var doc = D.get(key);
           if (doc && res.photos) {
-            doc.photos = res.photos;
+            doc.photos = Studio.order(gallery, res.photos);
             D.resync(key, doc);
           }
           done++;
           step(i + 1);
         })
         .catch(function (e) {
-          if (picker) { picker.disabled = false; picker.value = ''; }
+          $('photo-grid').inert = false;
+          if (picker) { picker.disabled = false; picker.value = ''; refreshDirty(); }
           if (status) status.textContent = '';
           toast(e.message, true);
           renderGalleryPicker();
@@ -390,9 +406,31 @@
       return;
     }
     if (tools) tools.hidden = A.isOffline();
+    const target = $('upload-to');
+    const old = target.value;
+    target.replaceChildren();
+    target.disabled = false;
+    if (['events', 'store'].includes(currentGallery)) {
+      target.add(new Option('Assign after upload', ''));
+      (D.get(currentGallery) || []).forEach(item => {
+        if (item.name) target.add(new Option(item.name + (item.start ? ' · ' + item.start : ''), item.id));
+      });
+    } else if (!['guests', 'shop', 'zoie-piercing'].includes(currentGallery)) {
+      target.add(new Option('Current work', ''));
+      target.add(new Option('Available flash & art', 'flash'));
+      target.add(new Option('Hold for portrait selection', 'unlisted'));
+    }
+    if (target.dataset.gallery === currentGallery && [...target.options].some(o => o.value === old)) target.value = old;
+    target.dataset.gallery = currentGallery;
+    $('upload-target').hidden = !target.options.length;
 
     var doc = D.get('gallery:' + currentGallery);
-    if (!doc) { $('photo-note').textContent = 'Gallery not loaded.'; return; }
+    if (!doc) {
+      $('photo-note').textContent = 'Gallery not loaded. Reload before uploading.';
+      if (tools) tools.hidden = true;
+      return;
+    }
+    grid.classList.toggle('with-details', !['shop', 'zoie-piercing'].includes(currentGallery));
 
     var arr = doc.photos || (doc.photos = []);
 
@@ -426,6 +464,10 @@
       x.addEventListener('click', function (e) {
         e.stopPropagation();
         if (!confirm('Take this photo off the site?')) return;
+        if (ph.kind === 'portrait') {
+          const artist = (D.get('artists') || []).find(a => a.gallery === currentGallery && a.photo === src);
+          if (artist) { artist.photo = ''; renderArtists(); }
+        }
         arr.splice(i, 1);
         D.touch();
         renderPhotos();
@@ -433,16 +475,7 @@
       frame.appendChild(x);
       cell.appendChild(frame);
 
-      if (ph && typeof ph === 'object') {
-        var cap = el('input', 'adm-photo-cap');
-        cap.type = 'text';
-        cap.value = ph.caption || '';
-        cap.placeholder = 'caption';
-        cap.setAttribute('aria-label', 'Caption for photo ' + (i + 1));
-        cap.addEventListener('mousedown', function (e) { e.stopPropagation(); });
-        cap.addEventListener('input', function () { ph.caption = cap.value; D.touch(); });
-        cell.appendChild(cap);
-      }
+      photoFields(cell, arr, i, currentGallery);
 
       /* Reorder buttons. Dragging does not exist on a touchscreen, so
          without these a phone cannot reorder a gallery at all. */
@@ -470,6 +503,195 @@
       (A.isOffline() ? ' Adding photos needs the live site.' : '');
 
     sortable(grid, '.adm-photo', arr, renderPhotos);   // drag still works with a mouse
+  }
+
+  function choices(obj, key, label, values, update) {
+    const wrap = el('div', 'adm-f');
+    const select = el('select');
+    select.setAttribute('aria-label', label);
+    wrap.append(el('label', '', esc(label)), select);
+    values.forEach(([value, title]) => select.add(new Option(title, value)));
+    select.value = obj[key] || '';
+    select.onchange = () => {
+      obj[key] = select.value;
+      if (update) update();
+      D.touch();
+    };
+    return wrap;
+  }
+
+  function photoFields(cell, arr, i, gallery) {
+    const ph = Studio.photo(arr[i]);
+    // Keep old string entries unchanged until a field is actually edited.
+    function attach() {
+      arr[i] = ph;
+      D.touch();
+    }
+    function textField(key, label, opts) {
+      const input = field(ph, key, label, { ...opts, onInput: attach });
+      input.querySelector('input, textarea').setAttribute('aria-label', label + ' for photo ' + (i + 1));
+      cell.append(input);
+    }
+    if (gallery === 'guests') {
+      textField('caption', 'Guest name');
+      textField('ig', 'Instagram', { placeholder: '@handle or profile URL' });
+      textField('info', 'Visit details', { textarea: true, rows: 2 });
+    } else if (gallery === 'events' || gallery === 'store') {
+      const options = (D.get(gallery) || []).map(item =>
+        [item.id, item.name + (item.start ? ' · ' + item.start : '')]);
+      cell.append(choices(ph, gallery === 'events' ? 'eventId' : 'productId',
+        gallery === 'events' ? 'Event' : 'Product', [['', 'Unassigned'], ...options], attach));
+      textField('caption', 'Caption');
+    } else if (gallery !== 'shop' && gallery !== 'zoie-piercing') {
+      const artist = (D.get('artists') || []).find(a => a.gallery === gallery);
+      const types = [['', 'Current work'], ['flash', 'Available flash & art'], ['unlisted', 'Off portfolio']];
+      if (artist && (A.isOwner() || artist.slug === A.artistSlug())) types.push(['portrait', 'Profile portrait']);
+      cell.append(choices(ph, 'kind', 'Show in', types, () => {
+        if (artist && ph.kind === 'portrait') {
+          artist.photo = ph.src;
+          renderArtists();
+        } else if (artist && artist.photo === ph.src) {
+          artist.photo = '';
+          renderArtists();
+        }
+        attach();
+      }));
+      textField('instagram', 'Instagram post', { placeholder: 'Optional post URL' });
+    }
+  }
+
+  function collection(key, listId, build) {
+    const list = $(listId);
+    list.replaceChildren();
+    const arr = D.get(key);
+    if (!arr) {
+      list.textContent = 'Unable to load this section. Reload the page before editing.';
+      return;
+    }
+    arr.forEach((item, i) => {
+      const row = el('div', 'adm-item');
+      const head = el('div', 'adm-item-head');
+      const name = el('span', 'adm-name');
+      const label = () => { name.textContent = item.title || item.name || 'New entry'; };
+      label();
+      const edit = el('button', 'adm-mini-btn', 'Edit');
+      edit.onclick = () => row.classList.toggle('open');
+      head.append(name, edit);
+      if (key !== 'aftercare') {
+        const remove = el('button', 'adm-mini-btn danger', 'Remove');
+        remove.onclick = () => {
+          if (!confirm('Remove this entry? Its photos will stay in Photos.')) return;
+          arr.splice(i, 1);
+          D.touch();
+          renderCollections();
+        };
+        head.append(remove);
+      }
+      const body = el('div', 'adm-item-body');
+      build(body, item, label);
+      row.append(head, body);
+      list.append(row);
+    });
+  }
+
+  function renderCollections() {
+    if (!A.isOwner()) return;
+    collection('events', 'event-list', (body, event, label) => {
+      body.append(field(event, 'name', 'Event name', { onInput: label }),
+        choices(event, 'kind', 'Type', [['convention', 'Convention'], ['guest', 'Guest spot'], ['shop', 'Shop event']]));
+      const dates = el('div', 'adm-f2');
+      dates.append(field(event, 'start', 'First day', { type: 'date' }), field(event, 'end', 'Last day', { type: 'date' }));
+      body.append(dates, field(event, 'city', 'Location'), field(event, 'url', 'Event link (optional)'),
+        field(event, 'note', 'Details', { textarea: true, rows: 2 }));
+      const people = el('div', 'adm-checks');
+      (D.get('artists') || []).forEach(a => {
+        const tag = el('label', 'adm-check');
+        const box = el('input');
+        box.type = 'checkbox';
+        box.checked = event.artists.includes(a.slug);
+        box.onchange = () => {
+          event.artists = event.artists.filter(slug => slug !== a.slug);
+          if (box.checked) event.artists.push(a.slug);
+          D.touch();
+        };
+        tag.append(box, a.name);
+        people.append(tag);
+      });
+      body.append(people);
+    });
+    collection('store', 'product-list', (body, item, label) => {
+      body.append(field(item, 'name', 'Item name', { onInput: label }),
+        field(item, 'description', 'Description', { textarea: true, rows: 3 }),
+        field(item, 'price', 'Display price (optional)'),
+        field(item, 'url', 'Hosted checkout link (HTTPS)', { hint: 'Use a product or payment page provided by your store.' }));
+    });
+    collection('aftercare', 'guide-list', (body, guide, label) => {
+      body.append(field(guide, 'title', 'Guide title', { onInput: label }),
+        field(guide, 'subtitle', 'Short description'),
+        field(guide, 'steps', 'Instructions', { join: true, textarea: true, rows: 10 }),
+        field(guide, 'source', 'Reference link (HTTPS)'));
+    });
+  }
+
+  function addEntry(key, listId, item) {
+    if (!A.isOwner() || !D.get(key)) return;
+    D.get(key).unshift({ id: crypto.randomUUID(), ...item });
+    D.touch();
+    renderCollections();
+    const first = $(listId).firstElementChild;
+    first.classList.add('open');
+    first.querySelector('input').focus();
+  }
+
+  function validationError() {
+    const dirty = new Set(D.dirtyKeys());
+    if (dirty.has('artists')) {
+      const ids = new Set();
+      for (const a of D.get('artists')) {
+        if (!a.name.trim() || !Studio.id(a.slug) || ids.has(a.slug)) return 'Each artist needs a name and a unique lowercase slug. Use letters, numbers and hyphens.';
+        ids.add(a.slug);
+        if (a.gallery && !Studio.id(a.gallery)) return 'Check the gallery ID for ' + a.name;
+      }
+    }
+    for (const key of ['events', 'store']) {
+      if (!dirty.has(key)) continue;
+      for (const item of D.get(key)) {
+        if (!item.name.trim()) return 'Enter a name for each entry in ' + key + '.';
+        if (item.url && !Studio.link(item.url)) return 'Enter an HTTPS link for ' + item.name;
+        if (key === 'events' && (!item.start || !item.end || item.end < item.start)) return 'Check both dates for ' + item.name;
+      }
+    }
+    if (dirty.has('aftercare') && D.get('aftercare').some(g =>
+      !g.title.trim() || !g.steps.length || (g.source && !Studio.link(g.source)))) return 'Check the title, instructions and reference link on each guide.';
+    if (dirty.has('site')) {
+      const s = D.get('site');
+      if (s.guestForm && !Studio.link(s.guestForm, 'jotform.com')) return 'Use an HTTPS Jotform link or leave the guest form blank.';
+      if (s.hours.some(h => !h.closed && !h.appointmentOnly && (!h.open.trim() || !h.close.trim()))) return 'Enter both walk-in times or select By appointment.';
+    }
+    for (const key of dirty) {
+      if (!key.startsWith('gallery:')) continue;
+      if (D.get(key).photos.some(p => (p.ig && !Studio.instagram(p.ig)) ||
+        (p.instagram && !Studio.link(p.instagram, 'instagram.com')))) return 'Check Instagram handles and links in ' + key.slice(8) + '.';
+    }
+    return '';
+  }
+
+  function downloadReminder() {
+    const now = new Date();
+    const next = new Date(Date.UTC(now.getFullYear(), now.getMonth() + 1, 1));
+    const date = d => d.toISOString().replace(/[-:]/g, '').split('.')[0];
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//I Love You Tattoo//Admin//EN',
+      'BEGIN:VEVENT', 'UID:monthly-site-review@iloveyou.tattoo', 'DTSTAMP:' + date(now) + 'Z',
+      'DTSTART;VALUE=DATE:' + date(next).slice(0, 8), 'RRULE:FREQ=MONTHLY;BYMONTHDAY=1',
+      'SUMMARY:Review the I Love You Tattoo website', 'URL:https://iloveyou.tattoo/admin/',
+      'DESCRIPTION:Check team hours and new photos. Review events and the store.',
+      'BEGIN:VALARM', 'TRIGGER:PT9H', 'ACTION:DISPLAY', 'DESCRIPTION:Monthly website review',
+      'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    const a = el('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    a.download = 'monthly-site-review.ics';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   /* ── Reviews ── */
@@ -532,6 +754,9 @@
     if (!s) return;
 
     f.appendChild(field(s, 'name', 'Shop name'));
+    f.appendChild(field(s, 'guestForm', 'Guest artist Jotform URL', {
+      hint: 'This form appears above the guest photos. Leave blank for email only.'
+    }));
 
     var two = el('div', 'adm-f2');
     two.appendChild(field(s, 'phone', 'Phone', { hint: 'the tel: link follows this automatically' }));
@@ -568,15 +793,19 @@
 
       var body = el('div', 'adm-f2');
       body.style.marginTop = '10px';
-      body.style.display = h.closed ? 'none' : '';
-
-      var toggle = el('button', 'adm-mini-btn', h.closed ? 'Closed' : 'Open');
-      toggle.addEventListener('click', function () {
-        h.closed = !h.closed;
-        toggle.textContent = h.closed ? 'Closed' : 'Open';
-        body.style.display = h.closed ? 'none' : '';
+      var toggle = el('select', 'adm-hours-type');
+      toggle.setAttribute('aria-label', h.day + ' availability');
+      toggle.add(new Option('Walk-in hours', 'open'));
+      toggle.add(new Option('By appointment', 'appointment'));
+      toggle.add(new Option('Closed', 'closed'));
+      toggle.value = h.closed ? 'closed' : h.appointmentOnly ? 'appointment' : 'open';
+      body.hidden = toggle.value !== 'open';
+      toggle.onchange = () => {
+        h.closed = toggle.value === 'closed';
+        h.appointmentOnly = toggle.value === 'appointment';
+        body.hidden = toggle.value !== 'open';
         D.touch();
-      });
+      };
       head.appendChild(toggle);
       row.appendChild(head);
 
@@ -660,13 +889,15 @@
       ? keys.length + ' unsaved change' + (keys.length === 1 ? '' : 's')
       : 'No unsaved changes';
     lbl.className = 'adm-dirty' + (has ? '' : ' clean');
-    $('save').disabled = !has;
-    $('revert').disabled = !has;
+    $('save').disabled = !has || $('photo-file').disabled;
+    $('revert').disabled = !has || $('photo-file').disabled;
   }
 
   function renderAll() {
     renderArtists();
+    renderGalleryPicker();
     renderPhotos();
+    renderCollections();
     renderReviews();
     renderShop();
     renderHours();
@@ -679,7 +910,7 @@
      this just keeps the admin from offering it. */
   function applyRole() {
     var owner = A.isOwner();
-    var ownerOnly = ['reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
+    var ownerOnly = ['events', 'store', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
 
     document.querySelectorAll('#nav button').forEach(function (b) {
       var panel = b.getAttribute('data-panel');
@@ -729,6 +960,8 @@
         var panel = b.getAttribute('data-panel');
         $('p-' + panel).classList.add('on');
 
+        if (panel === 'photos' && !$('photo-file').disabled) { renderGalleryPicker(); renderPhotos(); }
+        if (panel === 'events') renderCollections();
         // these two read from the service, so fetch when opened
         if (panel === 'users' && window.ILYPeople) window.ILYPeople.renderUsers();
         if (panel === 'account' && window.ILYPeople) window.ILYPeople.renderAccount();
@@ -759,6 +992,12 @@
       });
     }
 
+    $('event-add').onclick = () => addEntry('events', 'event-list',
+      { name: '', kind: 'shop', city: '', start: '', end: '', artists: [] });
+    $('product-add').onclick = () => addEntry('store', 'product-list',
+      { name: '', description: '', price: '', url: '' });
+    $('reminder').onclick = downloadReminder;
+
     $('artist-add').addEventListener('click', function () {
       var arr = D.get('artists');
       if (!arr) return;
@@ -768,6 +1007,9 @@
       });
       D.touch();
       renderArtists();
+      const row = $('artist-list').lastElementChild;
+      row.classList.add('open');
+      row.querySelector('input').select();
     });
 
     $('review-add').addEventListener('click', function () {
@@ -779,6 +1021,8 @@
     });
 
     $('save').addEventListener('click', function () {
+      const problem = validationError();
+      if (problem) { toast(problem, true); return; }
       $('save').disabled = true;
       D.save().then(function (res) {
         if (res.mode === 'download') {
@@ -789,6 +1033,8 @@
         } else {
           toast('Published. The site updates in a minute or two.');
         }
+        renderGalleryPicker();
+        renderArtists();
         refreshDirty();
       }).catch(function (e) {
         toast('Save failed: ' + e.message, true);
@@ -817,7 +1063,6 @@
       applyRole();
       return D.loadAll();
     }).then(function () {
-      renderGalleryPicker();
       renderAll();
     }).catch(function (e) {
       toast('Could not load site data: ' + e.message, true);

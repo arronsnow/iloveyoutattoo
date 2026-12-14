@@ -31,30 +31,12 @@
       padding: 60px; text-align: center; color: var(--muted);
       font-family: var(--font-accent); font-style: italic; font-size: 17px;
     }
-    .lightbox {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.92); z-index: 9999;
-      align-items: center; justify-content: center; flex-direction: column;
-    }
-    .lightbox.active { display: flex; }
-    .lightbox-img { max-width: 90vw; max-height: 82vh; object-fit: contain; }
-    .lb-cap { margin-top: 14px; font-size: 13px; letter-spacing: 0.08em; color: var(--gold-lt); }
-    .lb-close {
-      position: absolute; top: 24px; right: 32px;
-      display: flex; align-items: center; justify-content: center;
-      width: 44px; height: 44px; line-height: 1;
-      font-size: 32px; color: var(--muted);
-      cursor: pointer; background: none; border: none;
-    }
-    .lb-close:hover { color: var(--cream); }
-    .lb-prev, .lb-next {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      font-size: 36px; color: var(--muted);
-      cursor: pointer; background: none; border: none; padding: 20px;
-    }
-    .lb-prev { left: 8px; }
-    .lb-next { right: 8px; }
-    .lb-prev:hover, .lb-next:hover { color: var(--gold-lt); }
+    .guest-grid { gap: 16px; background: none; grid-template-columns: repeat(auto-fill,minmax(min(100%,220px),1fr)); }
+    .guest-item { display: block; cursor: default; }
+    a.guest-item { cursor: pointer; }
+    .guest-info { margin-top: 8px; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
+    .guest-cap { padding-top: 55px; font-size: 15px; }
+    .guest-form { width: 100%; height: min(75vh,820px); border: 0; margin-top: 24px; background: white; }
   </style>
 </head>
 <body>
@@ -67,17 +49,11 @@
         <a href="/team/" class="nav-dropdown-trigger">The Team ▾</a>
         <div class="nav-dropdown-menu">
           <div class="nav-dropdown-menu-inner">
-            <a href="/team/#jenni">Jenni</a>
-            <a href="/team/#cory">Cory</a>
-            <a href="/team/#skylar">Skylar</a>
-            <a href="/team/#millie">Millie</a>
-            <a href="/team/#gia">Gia</a>
-            <a href="/team/#remy">Remy</a>
-            <a href="/team/#eathan">Eathan</a>
-            <a href="/team/#zoie">Zoie</a>
+            <a href="/team/">All artists</a>
           </div>
         </div>
       </div>
+      <a href="/piercing/">Piercing</a>
       <a href="/about/">The Shop</a>
       <a href="/guests/" class="active">Guest Artists</a>
       <a href="/events/">Events</a>
@@ -97,14 +73,15 @@
   <div class="page-hero">
     <div class="page-hero-eyebrow">Visiting Artists</div>
     <h1 class="page-hero-title">Guest <em>Artists</em></h1>
-    <p class="page-hero-sub">
-      Artists who have travelled in to work alongside us. We host guests
-      whenever we get the chance &mdash; if you would like to guest with us,
-      get in touch.
-    </p>
+    <p class="page-hero-sub">Planning a visit to Maryville? For a guest spot, email us your dates and a link to your portfolio.</p>
+    <div id="guest-request" class="studio-actions">
+      <a class="btn-gold" id="guest-apply" href="mailto:iloveyoutattoo143@gmail.com?subject=Guest%20spot%20request">Request a guest spot →</a>
+    </div>
   </div>
 
   <div class="page-content">
+    <h2 class="section-title">At the studio</h2>
+    <p class="studio-intro">Select a photo marked ↗ to see the artist’s Instagram in a new tab.</p>
     <div class="guest-grid" id="guest-grid"></div>
     <p class="guest-status" id="guest-status">Loading guest artists…</p>
   </div>
@@ -112,14 +89,6 @@
   <div class="page-content" style="text-align:center; padding-top:8px; padding-bottom:60px;">
     <a href="/" class="btn-outline" style="margin-right:16px;">&larr; Back Home</a>
     <a href="/booking/" class="btn-gold">Request a Consult &rarr;</a>
-  </div>
-
-  <div class="lightbox" id="lightbox">
-    <button class="lb-close" id="lb-close">&#10005;</button>
-    <button class="lb-prev" id="lb-prev">&#8249;</button>
-    <img class="lightbox-img" id="lb-img" src="" alt="">
-    <div class="lb-cap" id="lb-cap"></div>
-    <button class="lb-next" id="lb-next">&#8250;</button>
   </div>
 
   <footer>
@@ -138,68 +107,8 @@
     </a>
   </div>
   <script src="/js/site.js"></script>
+  <script src="/js/content.js"></script>
   <script src="/js/main.js"></script>
-  <script>
-  (function () {
-    var grid   = document.getElementById('guest-grid');
-    var status = document.getElementById('guest-status');
-    var lb     = document.getElementById('lightbox');
-    var lbImg  = document.getElementById('lb-img');
-    var lbCap  = document.getElementById('lb-cap');
-    var photos = [];
-    var current = 0;
-
-    function show(i) {
-      current = (i + photos.length) % photos.length;
-      lbImg.src = photos[current].src;
-      lbCap.textContent = photos[current].caption || '';
-      lb.classList.add('active');
-    }
-    function close() { lb.classList.remove('active'); }
-
-    document.getElementById('lb-close').addEventListener('click', close);
-    document.getElementById('lb-prev').addEventListener('click', function () { show(current - 1); });
-    document.getElementById('lb-next').addEventListener('click', function () { show(current + 1); });
-    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
-    document.addEventListener('keydown', function (e) {
-      if (!lb.classList.contains('active')) return;
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowLeft') show(current - 1);
-      if (e.key === 'ArrowRight') show(current + 1);
-    });
-
-    fetch('/data/galleries/guests.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (doc) {
-        photos = (doc.photos || []).map(function (ph) {
-          return typeof ph === 'string' ? { src: ph, caption: '' } : ph;
-        });
-        if (!photos.length) { status.textContent = 'No guest artists to show yet.'; return; }
-
-        photos.forEach(function (ph, i) {
-          var cell = document.createElement('div');
-          cell.className = 'guest-item';
-          var img = document.createElement('img');
-          img.src = ph.src;
-          img.loading = 'lazy';
-          img.alt = ph.caption || 'Guest artist';
-          cell.appendChild(img);
-          if (ph.caption) {
-            var cap = document.createElement('div');
-            cap.className = 'guest-cap';
-            cap.textContent = ph.caption;
-            cell.appendChild(cap);
-          }
-          cell.addEventListener('click', function () { show(i); });
-          grid.appendChild(cell);
-        });
-        status.style.display = 'none';
-      })
-      .catch(function (err) {
-        status.textContent = 'Could not load the guest artists.';
-        if (window.console) console.error('guests gallery:', err);
-      });
-  })();
-  </script>
+  <script src="/js/studio.js"></script>
 </body>
 </html>

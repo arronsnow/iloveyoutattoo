@@ -46,7 +46,10 @@ export async function readFile(env, path) {
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`read ${path} -> ${res.status}`);
   const json = await res.json();
-  return atob(json.content.replace(/\n/g, ''));
+  // atob returns bytes, not Unicode. A corrupt separator or accent on
+  // another profile makes legitimate edits fail the own-entry check.
+  const bytes = Uint8Array.from(atob(json.content), c => c.charCodeAt(0));
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 }
 
 /*

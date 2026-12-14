@@ -19,66 +19,36 @@ npx serve .
 
 ---
 
-## Project Structure
+## Studio editing
 
-```
-iloveyou-tattoo/
-├── index.html            Homepage
-├── css/
-│   └── main.css          All styles + responsive
-├── js/
-│   └── main.js           Nav toggle, today hours, scroll reveal
-├── images/
-│   ├── hero-team.jpg     Hero background photo (add yours here!)
-│   ├── shop-interior.jpg Used on About page
-│   └── artists/
-│       ├── jenni.jpg
-│       ├── cory.jpg
-│       ├── skylar.jpg
-│       ├── millie.jpg
-│       ├── gia.jpg
-│       ├── remy.jpg
-│       ├── eathan.jpg
-│       └── zoie.jpg
-└── pages/
-    ├── about.html        The Shop
-    ├── team.html         Full team page
-    ├── booking.html      Book Tattoo / Piercing
-    ├── aftercare.html    Aftercare instructions
-    ├── piercing.html     Piercing gallery
-    ├── guests.html       Guest artists (stub)
-    ├── events.html       Events (stub)
-    └── store.html        Store (stub)
-```
+Use the gear at the foot of the site to open **Admin**. In the local preview, saves download JSON and uploads are disabled. With the live service, **Save changes** commits edited data to the configured publishing branch. Photo uploads commit as soon as they finish. Use only photos and text approved for public display. Removing a photo from the page leaves the underlying file in Git.
 
-## Adding Photos - two counts to bump
+| Task | Where to go |
+| --- | --- |
+| Add an artist | In **Artists**, enter the name and a unique lowercase slug like `alex-smith`. Save to create an empty gallery. The menu, team and booking page share this list. Keep slugs stable for links and staff accounts. |
+| Set Fresh Ink order | Reorder **Artists**. Each artist with current work gets one tile showing the first current photo. Upload the latest piece or move it to the front. An optional Instagram post URL overrides the artist profile link. There is no automatic Instagram import. |
+| Set hours | In **Opening hours**, choose walk-in hours, by appointment or closed for each day. In **Artists**, fill in individual schedules and walk-in policies. Blank profile fields are hidden. |
+| Add flash and portraits | In **Photos**, select an artist and choose the upload destination. Use **Hold for portrait selection** for a headshot, then choose **Profile portrait** on the image and save. **Off portfolio** only affects display. The file remains public. |
+| Update the shop wall | In **Photos**, select **The shop**. New uploads lead the grid. Reorder with the arrows or by dragging. All entries are accessible in batches of 30. |
+| Add guests | In **Photos**, choose **Guest artists**. Add the photo, name, Instagram handle and visit details. Pictures without a handle have no link. **Details** holds the Jotform URL. The current studio appointment form is temporary. The email link accepts guest inquiries. |
+| Manage events | In **Events**, add the name, dates, location and participating artists. Repeat the date for a one-day event. Save, then use **Photos → Events** and choose the event before uploading. The first assigned photo opens the album. Past dates move to the archive using Maryville time. |
+| Manage the store | Add the item, price and hosted checkout URL in **Store**. A blank URL gives visitors an email inquiry link. Save, then assign images in **Photos → Store**. The first assigned photo appears. The checkout provider handles payments, fulfillment settings and gift card issuance. |
+| Review aftercare | Use **Aftercare** to review the three tattoo guides and the piercing guide with the team. The fourth guide is on **Piercing**. Keep each step on a separate line. |
+| Schedule a review | In **Details**, download the monthly calendar file and import it once. It repeats on the first of each month starting next month. |
 
-Most galleries discover photos automatically: the artists page probes for
-`<prefix>_001.jpg` upward, so dropping a file into
-`images/tattoo galleries/<artist>/` makes it appear with no code change.
+## Release and testing
 
-**Two places use a hardcoded count instead**, because probing there would be
-too slow, and they need updating when you add photos:
+- Run `cd worker` and `npm test` with a current Node.js release. The suite includes a simulated GitHub upload, roster checks and gallery order tests.
+- Use the local preview above and open `/admin/` for the owner view or `/admin/?as=gia` for an artist preview. Visit `/team/#zoie/piercing` and `/piercing/#aftercare` to check the two piercing entry points.
+- Before rollout, confirm the aftercare text and walk-in hours, review the example shop listings and check for newer staff edits to the JSON files.
+- Deploy the updated [admin Worker](worker/README.md) against the existing configuration before releasing the static pages. The Worker handles UTF-8 correctly and saves upload destinations with the image. Existing clients may omit the destination. Merging the static files alone does not deploy the Worker.
+- After release, check a staff sign-in, an approved upload, the public gallery and the Jotform embeds. The guest form and product URLs can be updated later from Admin.
 
-| Where | What to change | Why hardcoded |
-|---|---|---|
-| `index.html` - showcase tiles | `data-hi="26"` on that artist's `<img>` | The homepage picks one random image per artist. Probing 8 galleries to do it would cost ~240 requests on the busiest page. |
-| `pages/about.html` - shop grid | `var TOTAL = 183;` | Same reason, across 183 shop photos. |
+## Content files
 
-If a count is left too low the new photos simply never get picked - nothing
-breaks. If set too high you'd get an occasional missing image, so keep it
-accurate. Photo numbering must stay contiguous for this to work.
+The site uses directory URLs such as `/team/` and `/about/`. Shared page code is in `js/`, with the editor in `admin/` and its sign-in service in `worker/`. The older files under `pages/` are legacy pages.
 
-## Adding Your Photos
-
-Drop images into the `images/` folder with these exact names:
-- `images/hero-team.jpg` - the big team hero photo (already on the live site!)
-- `images/artists/jenni.jpg` etc. - artist headshots or tattoo examples
-- `images/shop-interior.jpg` - used on the About page
-
-Any JPG, PNG, or WebP works. Recommended sizes:
-- Hero: 1800 x 1000px minimum
-- Artist cards: 600 x 600px (square crops work best)
+The roster is in `data/artists.json`. Shop details, hours and the guest form are in `data/site.json`. Events, products and guides live in `data/events.json`, `data/store.json` and `data/aftercare.json`. A gallery in `data/galleries/` can contain path strings or objects with a `src` and metadata. The Worker appends uploads. The editor and site display these lists in reverse order, except the existing curated guest list. No filename counts need updating.
 
 ## Google reviews
 
@@ -134,108 +104,9 @@ Whichever you pick, keep the "N reviews · Read them all on Google" link in the
 footer of the slider: Google requires attribution when displaying their review
 content.
 
-## Admin panel
+## Staff access
 
-**Triple-click the logo** in the top-left of any page (within ~1.5s) to open a
-hidden sign-in. Signing in opens `/admin/`. The session lasts until you close
-the browser tab.
-
-### Accounts and roles
-
-Accounts live in the `ACCOUNTS` list at the top of `js/admin.js`:
-
-| Role | Theme editor | Profiles | Manage users | Owner accounts |
-|---|---|---|---|---|
-| `owner` | ✓ | any | ✓ | ✓ |
-| `admin` | ✓ | any | ✓ | locked |
-| `artist` | - | own only | - | - |
-
-The shop owner should be an **admin** - that covers day-to-day running of the
-site, including adding and removing staff logins.
-
-`owner` is the developer/caretaker account. An admin can manage artists and
-other admins but **cannot create, reset or delete an owner account**, so an
-admin can't promote themselves or lock the owner out. Only an owner can touch
-owner accounts.
-
-Shipped with:
-
-- **`arronsnow`** - owner. Temporary password `password`. **Change it:** sign
-  in, use *Change my password*, and paste the new hash into `js/admin.js`.
-- **`adminily`** - admin (the shop owner).
-
-### Adding an artist login
-
-Sign in as owner or admin → **Users** → enter a username, pick *Artist*, choose which
-profile they may edit, set a password → **Add / update user** → paste the
-generated `ACCOUNTS` block into `js/admin.js` and redeploy.
-
-**There is no live user database.** Every account change - new user, role
-change, password reset - produces a block of code you paste into
-`js/admin.js`. Nothing takes effect until that file is deployed.
-
-### What an artist can change
-
-The **My profile** tool lets an artist edit their job title, styles, Instagram
-handle and bio. It generates a block to paste into the `ARTISTS` list in
-`pages/team.html`. Again: their edits are not live until someone commits that
-file. Artists cannot upload photos - gallery images are files in
-`images/tattoo galleries/<artist>/`.
-
-If you want artists to genuinely self-serve, see **Going further** below.
-
-### ⚠️ This is a hidden door, not a lock
-
-The site is static - there is **no server** - so the sign-in runs entirely in
-the visitor's browser. It keeps the panel out of sight of ordinary visitors.
-It does **not** secure it. Anyone can get in by:
-
-- viewing source and reading `js/admin.js`
-- typing `/admin/` straight into the address bar and editing `sessionStorage`
-- turning off JavaScript
-
-The password itself is not in the source - only a SHA-256 fingerprint of
-`username:password` - so it isn't readable at a glance, but a weak password
-is trivially brute-forced offline. **Use a strong one.**
-
-**To actually restrict `/admin/`, add authentication at the host.** Any of:
-
-| Host | How |
-|---|---|
-| Netlify | Password-protect a path, or Netlify Identity + role gating |
-| Cloudflare Pages | Cloudflare Access policy on `/admin/*` |
-| Apache | `.htaccess` + `.htpasswd` in `admin/` |
-| Nginx | `auth_basic` on a `location /admin/` block |
-
-Until one of those is in place, treat everything under `/admin/` as public.
-
-### Changing your own password
-
-**Change my password** in the panel generates your replacement `ACCOUNTS` entry.
-Paste it into `js/admin.js`. Passwords are never stored anywhere - only a
-SHA-256 fingerprint of `username:password`.
-
-Note: sign-in needs the site served over `http://localhost` or `https://`.
-Opening the HTML as a `file://` path disables the browser crypto it relies on.
-
-### Going further - real logins and real self-service
-
-The paste-a-block workflow is fine for occasional changes by one or two people.
-It will get old fast if several artists want to edit their own pages.
-
-The usual fix for a static site like this is a **git-backed CMS** -
-[Decap CMS](https://decapcms.org) (formerly Netlify CMS) is the common choice
-and is free. It gives you:
-
-- real per-user logins (GitHub OAuth or Netlify Identity), with roles
-- an editing UI for bios, events and images - no code, no pasting
-- image uploads that land in the repo
-- every edit as a git commit, so changes are reviewable and revertible
-- genuine access control, because auth happens before the editor loads
-
-That would replace both this login and the paste-based tools. It's a
-half-day-ish setup and needs the site hosted on Netlify (or similar) with the
-repo on GitHub. Worth doing before handing logins to the whole shop.
+The [Worker](worker/README.md) stores staff logins. Owners can manage accounts and site content. Artists can edit their profile and assigned galleries. After saving a new artist, use **Logins** to assign the matching profile and galleries. The profile and gallery IDs may differ.
 
 ## Customizing Colors & Fonts
 
@@ -255,8 +126,7 @@ Open **http://localhost:8080/admin/theme.html** with the site running.
   the existing one in `css/main.css` to make it live for everyone.
 - **Revert changes** clears your local theme and returns to the stylesheet.
 
-The editor is a plain static page - there's no login on it, so don't deploy
-`admin/` to production without putting access control in front of it.
+Use **Admin → Colours & fonts** to publish the theme settings for all visitors.
 
 ### Editing the CSS by hand
 

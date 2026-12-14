@@ -23,21 +23,6 @@
     if (window.ILYAdminToast) window.ILYAdminToast(msg, isErr);
   }
 
-  /*
-    Which folder a gallery's photos live in, read from the gallery
-    itself rather than typed by hand — the folders have names like
-    "tattoo galleries/zoie piercing" and nobody should have to
-    remember that.
-  */
-  function folderFor(slug) {
-    var doc = D.get('gallery:' + slug);
-    var first = doc && doc.photos && doc.photos[0];
-    var src = typeof first === 'string' ? first : (first && first.src);
-    if (!src) return null;
-    var m = /^\/images\/(.+)\/[^/]+$/.exec(src);
-    return m ? m[1] : null;
-  }
-
   function labelledInput(parent, label, type, value, hint) {
     var wrap = el('div', 'adm-f');
     var id = 'u-' + Math.random().toString(36).slice(2, 8);
@@ -178,16 +163,14 @@
     var galBox = el('div', 'adm-checks');
     var boxes = {};
     D.GALLERIES.forEach(function (g) {
-      var folder = folderFor(g);
       var line = el('label', 'adm-check');
       var box = el('input');
       box.type = 'checkbox';
       box.value = g;
-      box.disabled = !folder;
       box.checked = editing && existing.galleries && Object.prototype.hasOwnProperty.call(existing.galleries, g);
       boxes[g] = box;
       line.appendChild(box);
-      line.appendChild(el('span', null, g + (folder ? '' : '  (no photos yet)')));
+      line.appendChild(el('span', null, ((D.get('gallery:' + g) || {}).title || g) + ' (' + g + ')'));
       galBox.appendChild(line);
     });
     galWrap.appendChild(galBox);
@@ -204,9 +187,9 @@
     /* ticking the artist ticks their own gallery, which is what you
        want nine times out of ten */
     artistSel.addEventListener('change', function () {
-      if (boxes[artistSel.value] && !boxes[artistSel.value].disabled) {
-        boxes[artistSel.value].checked = true;
-      }
+      const artist = D.get('artists').find(a => a.slug === artistSel.value);
+      const selected = artist && (artist.gallery || artist.slug);
+      if (boxes[selected]) boxes[selected].checked = true;
     });
     syncRole();
 
@@ -238,7 +221,7 @@
         rec.galleries = {};
         Object.keys(boxes).forEach(function (g) {
           if (!boxes[g].checked) return;
-          var folder = folderFor(g);
+          var folder = D.folder(g);
           if (folder) rec.galleries[g] = folder;
         });
       }

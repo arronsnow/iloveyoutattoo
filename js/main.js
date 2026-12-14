@@ -13,21 +13,6 @@ if (nav) {
 // ── NAV: hamburger toggle ──
 const hamburger = document.getElementById('nav-hamburger');
 const navLinks  = document.getElementById('nav-links');
-if (hamburger && navLinks) {
-  hamburger.addEventListener('click', () => {
-    navLinks.classList.toggle('open');
-  });
-}
-
-// ── HOURS: highlight today's row ──
-const days = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
-const today = days[new Date().getDay()];
-document.querySelectorAll('.hours-table tr').forEach(row => {
-  const dayCell = row.querySelector('td');
-  if (dayCell && dayCell.textContent.trim().toLowerCase() === today) {
-    row.classList.add('today');
-  }
-});
 
 // ── SCROLL REVEAL ──
 // NB: reveal the reviews slider as a whole, never .review-card - the
@@ -51,40 +36,76 @@ if ('IntersectionObserver' in window) {
     observer.observe(el);
   });
 }
-/* ─────────────────────────────────────────
-   RANDOM SHOWCASE (home)
-   Each tile shows a random piece from that artist, reshuffled on every
-   visit, so the homepage looks different each time. Every artist keeps
-   exactly one tile so nobody is ever left off.
+// Artist links, booking roster and Fresh Ink share the team page's data.
+if (window.Studio) {
+  window.studioArtists = Studio.read('artists').then(list =>
+    list.filter(a => a.name && Studio.id(a.slug)));
+  window.studioArtists.then(artists => {
+    const menu = document.querySelector('.nav-dropdown-menu-inner');
+    if (menu && artists.length) {
+      menu.replaceChildren(...artists.map(a => {
+        const link = document.createElement('a');
+        link.href = '/team/#' + a.slug;
+        link.textContent = a.name;
+        return link;
+      }));
+    }
+    document.querySelectorAll('[data-roster-count]').forEach(n => n.textContent = artists.length);
+    document.querySelectorAll('[data-roster]').forEach(n => n.textContent = artists.map(a => a.name).join(', '));
 
-   Ranges come from data-lo/data-hi on each <img>. Gallery files are
-   numbered contiguously, so any index in range resolves. If you add
-   photos, bump data-hi on that tile in index.html.
-   ───────────────────────────────────────── */
-(function () {
-  const grid = document.getElementById('showcase-grid');
-  if (!grid) return;
+    const grid = document.getElementById('showcase-grid');
+    if (!grid) return;
+    // Append the tiles in admin order, regardless of network timing.
+    for (const a of artists) {
+      const tile = document.createElement('a');
+      tile.className = 'showcase-item';
+      tile.hidden = true;
+      grid.append(tile);
+      Studio.gallery(a.gallery || a.slug).then(photos => {
+        const latest = photos.find(p => !p.kind || p.kind === 'work');
+        if (!latest) return;
+        const url = Studio.instagram(latest.instagram || a.ig);
+        tile.href = url || '/team/#' + a.slug;
+        if (url) {
+          tile.target = '_blank';
+          tile.rel = 'noopener noreferrer';
+          tile.setAttribute('aria-label', a.name + ' on Instagram (new tab)');
+        }
+        const img = new Image();
+        img.alt = 'Tattoo by ' + a.name;
+        img.loading = 'lazy';
+        img.onerror = () => tile.remove();
+        img.src = latest.src;
+        const label = document.createElement('span');
+        label.className = 'showcase-label';
+        label.textContent = a.name + (url ? ' ↗' : '');
+        tile.append(img, label);
+        tile.hidden = false;
+      }).catch(() => tile.remove());
+    }
+  }).catch(() => console.warn('Artist list unavailable'));
+}
 
-  const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-
-  grid.querySelectorAll('img[data-folder]').forEach(img => {
-    const lo = parseInt(img.dataset.lo, 10);
-    const hi = parseInt(img.dataset.hi, 10);
-    if (!Number.isFinite(lo) || !Number.isFinite(hi)) return;
-    const n = String(randInt(lo, hi)).padStart(3, '0');
-    img.src = `images/tattoo galleries/${img.dataset.folder}/${img.dataset.prefix}_${n}.jpg`;
+if (hamburger && navLinks) {
+  hamburger.setAttribute('aria-controls', 'nav-links');
+  hamburger.setAttribute('aria-expanded', 'false');
+  hamburger.addEventListener('click', () => {
+    hamburger.setAttribute('aria-expanded', navLinks.classList.toggle('open'));
   });
-
-  // Shuffle tile order too - the grid is uniform squares, so position
-  // carries no meaning and varying it keeps the section feeling alive.
-  const tiles = Array.from(grid.children);
-  for (let i = tiles.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  function closeNav() {
+    navLinks.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
   }
-  tiles.forEach(t => grid.appendChild(t));
-})();
-
+  navLinks.addEventListener('click', event => {
+    if (event.target.closest('a')) closeNav();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && navLinks.classList.contains('open')) {
+      closeNav();
+      hamburger.focus();
+    }
+  });
+}
 
 /* ─────────────────────────────────────────
    REVIEWS SLIDER (home)

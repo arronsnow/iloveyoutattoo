@@ -2,7 +2,7 @@
   "_comment": "Single source of truth for shop details. Edited in the admin; rendered by js/site.js into any element carrying a data-site attribute.",
   "name": "I Love You Tattoo",
   "established": "2021",
-  "tagline": "CRAFT + CARE\nSINCE 2021",
+  "tagline": "CRAFT + CARE\nmade for forever",
   "address": {
     "street": "143 Cherokee Heights Drive",
     "city": "Maryville",
@@ -19,9 +19,10 @@
   "hours": [
     {
       "day": "Monday",
-      "open": "by appointment",
-      "close": "by appointment",
-      "closed": false
+      "open": "",
+      "close": "",
+      "closed": false,
+      "appointmentOnly": true
     },
     {
       "day": "Tuesday",
@@ -55,9 +56,11 @@
     },
     {
       "day": "Sunday",
-      "open": "by appointment",
-      "close": "by appointment",
-      "closed": false
+      "open": "",
+      "close": "",
+      "closed": false,
+      "appointmentOnly": true
     }
-  ]
+  ],
+  "guestForm": "https://www.jotform.com/app/251847711631154"
 }

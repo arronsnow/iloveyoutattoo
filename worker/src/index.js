@@ -171,7 +171,7 @@ export default {
          is never in the repo without being in its gallery. */
       if (path === '/upload' && request.method === 'POST') {
         if (!user) return json(env, { error: 'Not signed in' }, 401);
-        const { gallery, dataUrl, galleryDir, caption } = await request.json();
+        const { gallery, dataUrl, galleryDir, caption, destination } = await request.json();
 
         if (!/^[a-z0-9-]+$/.test(String(gallery || ''))) {
           return json(env, { error: 'Unknown gallery' }, 400);
@@ -198,14 +198,22 @@ export default {
         const target = uploadPathFor(user, gallery, folder, m[1]);
         if (!target) return json(env, { error: 'Not allowed to upload to that gallery' }, 403);
 
-        // match whatever shape the gallery already uses: guests carries
-        // captions as objects, the rest are plain paths
-        const usesObjects = doc.photos.length
-          ? typeof doc.photos[0] === 'object'
-          : typeof caption === 'string' && caption !== '';
-        doc.photos.push(usesObjects
-          ? { src: '/' + target, caption: typeof caption === 'string' ? caption : '' }
-          : '/' + target);
+        // Tag photos in the same commit as the upload so a flash design
+        // or a portrait never appears in Fresh Ink even for one build.
+        const meta = {};
+        if (destination) {
+          if (typeof destination !== 'string' || !/^[a-z0-9-]+$/.test(destination)) {
+            return json(env, { error: 'Invalid photo destination' }, 400);
+          }
+          if (gallery === 'events') meta.eventId = destination;
+          else if (gallery === 'store') meta.productId = destination;
+          else if (destination === 'flash' || destination === 'unlisted') meta.kind = destination;
+          else return json(env, { error: 'Unknown portfolio section' }, 400);
+        }
+        const src = '/' + target;
+        if (gallery === 'guests' || destination || typeof doc.photos[0] === 'object' || caption) {
+          doc.photos.push({ src, caption: typeof caption === 'string' ? caption : '', ...meta });
+        } else doc.photos.push(src);
 
         const files = {
           [target]: { content: m[2], encoding: 'base64' },

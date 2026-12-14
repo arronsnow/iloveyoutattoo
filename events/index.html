@@ -218,6 +218,11 @@
       .ev-day { font-size: 30px; }
       .ev-name { font-size: 21px; }
     }
+    .ev-list[hidden], .ev-empty[hidden] { display: none; }
+    .ev-body { min-width: 0; overflow-wrap: anywhere; }
+    .ev-cover { display: block; margin-top: 14px; position: relative; cursor: pointer; border: 0; width: min(100%,240px); background: var(--bg); }
+    .ev-cover img { aspect-ratio: 2/1; object-fit: cover; width: 100%; }
+    .ev-cover span { position: absolute; bottom: 0; right: 0; color: var(--cream); padding: 6px 12px; background: var(--shade); }
   </style>
 </head>
 <body>
@@ -231,17 +236,11 @@
         <a href="/team/" class="nav-dropdown-trigger">The Team ▾</a>
         <div class="nav-dropdown-menu">
           <div class="nav-dropdown-menu-inner">
-            <a href="/team/#jenni">Jenni</a>
-            <a href="/team/#cory">Cory</a>
-            <a href="/team/#skylar">Skylar</a>
-            <a href="/team/#millie">Millie</a>
-            <a href="/team/#gia">Gia</a>
-            <a href="/team/#remy">Remy</a>
-            <a href="/team/#eathan">Eathan</a>
-            <a href="/team/#zoie">Zoie</a>
+            <a href="/team/">All artists</a>
           </div>
         </div>
       </div>
+      <a href="/piercing/">Piercing</a>
       <a href="/about/">The Shop</a>
       <a href="/guests/">Guest Artists</a>
       <a href="/events/" class="active">Events</a>
@@ -324,65 +323,18 @@
   </div>
 
   <script src="/js/site.js"></script>
+  <script src="/js/content.js"></script>
   <script src="/js/main.js"></script>
+  <script src="/js/studio.js"></script>
   <script>
-  (function () {
+  (async function () {
     'use strict';
 
-    /* ─────────────────────────────────────────
-       EVENTS
-       Add an entry and it files itself: anything whose end date has
-       passed drops into the archive automatically, so the page can't
-       go stale the way a hand-written list does.
-
-       dates are ISO (YYYY-MM-DD) and inclusive of `end`.
-       artists are team.html slugs, so the chips deep-link to them.
-       kind: 'convention' | 'guest'
-       ───────────────────────────────────────── */
-    var EVENTS = [
-      {
-        kind: 'convention', name: 'Anime Ink',
-        start: '2025-04-18', end: '2025-04-20',
-        city: 'Savannah, GA', url: 'https://animeinkconsav.com',
-        artists: ['cory', 'eathan']
-      },
-      {
-        kind: 'convention', name: 'Riverside Invitational',
-        start: '2025-05-10', end: '2025-05-11',
-        city: 'Knoxville, TN', url: 'https://riversidetattoo.club/convention-1',
-        artists: ['jenni', 'millie', 'gia', 'skylar']
-      },
-      {
-        kind: 'convention', name: 'Knoxville Tattoo Convention',
-        start: '2025-08-15', end: '2025-08-17',
-        city: 'Knoxville, TN', url: 'https://knoxvilletattooconvention.com',
-        artists: ['cory', 'jenni', 'millie', 'skylar', 'gia', 'remy']
-      },
-      {
-        kind: 'convention', name: 'C3',
-        start: '2025-08-29', end: '2025-08-31',
-        city: 'Sevierville, TN', url: 'https://c3-con.com',
-        artists: ['cory', 'jenni', 'millie', 'skylar', 'gia', 'remy', 'zoie']
-      },
-      {
-        kind: 'convention', name: 'Norfolk Tattoo Convention',
-        start: '2025-11-06', end: '2025-11-09',
-        city: 'Norfolk, VA', url: 'https://norfolktattooexpo.com',
-        artists: ['jenni', 'gia'],
-        note: 'Attending - not tattooing'
-      },
-      {
-        kind: 'guest', name: 'Pike Street Tattoo',
-        start: '2024-07-16', end: '2024-07-20',
-        city: 'Cynthiana, KY', url: 'https://pikestreettattoo.com',
-        artists: ['jenni']
-      }
-    ];
-
-    var NAMES = {
-      jenni: 'Jenni', cory: 'Cory', skylar: 'Skylar', millie: 'Millie',
-      gia: 'Gia', remy: 'Remy', eathan: 'Eathan', zoie: 'Zoie'
-    };
+    var [EVENTS, artists, photos] = await Promise.all([
+      Studio.read('events'), window.studioArtists.catch(() => []),
+      Studio.gallery('events').catch(() => [])
+    ]);
+    var NAMES = new Map(artists.map(a => [a.slug, a.name]));
     var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
     var byId = function (id) { return document.getElementById(id); };
@@ -394,8 +346,9 @@
       return new Date(+p[0], +p[1] - 1, +p[2]);
     }
 
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
+    var today = parse(new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date()));
 
     function dayDiff(a, b) {
       return Math.round((a - b) / 86400000);
@@ -438,8 +391,9 @@
       el.className = 'ev-card';
 
       var chips = ev.artists.map(function (slug) {
-        var nm = NAMES[slug] || slug;
-        return '<a class="ev-chip" href="/team/#' + slug + '">' + esc(nm) + '</a>';
+        var nm = NAMES.get(slug);
+        if (!nm) return '<span class="ev-chip">' + esc(slug) + '</span>';
+        return '<a class="ev-chip" href="/team/#' + encodeURIComponent(slug) + '">' + esc(nm) + '</a>';
       }).join('');
 
       var right = '';
@@ -461,14 +415,33 @@
         '</div>' +
         '<div class="ev-body">' +
           '<h3 class="ev-name">' +
-            '<a class="ev-name-link" href="' + esc(ev.url) + '" target="_blank" rel="noopener">' +
-              esc(ev.name) + '</a>' +
+            '<span class="ev-title"></span>' +
             (ev.note ? '<span class="ev-note">' + esc(ev.note) + '</span>' : '') +
           '</h3>' +
           '<div class="ev-where">' + esc(ev.city) + '</div>' +
           '<div class="ev-artists">' + chips + '</div>' +
         '</div>' +
         right;
+      var title = el.querySelector('.ev-title');
+      var url = Studio.link(ev.url);
+      if (url) {
+        var link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'ev-name-link';
+        link.textContent = ev.name;
+        title.append(link);
+      } else title.textContent = ev.name;
+      var album = photos.filter(p => p.eventId === ev.id);
+      if (album.length) {
+        var cover = window.studioThumbnail(album, 0, ev.name, 'ev-cover');
+        cover.setAttribute('aria-label', 'View ' + ev.name + ' photos (' + album.length + ')');
+        var label = document.createElement('span');
+        label.textContent = album.length + (album.length === 1 ? ' photo' : ' photos');
+        cover.append(label);
+        el.querySelector('.ev-body').append(cover);
+      }
       return el;
     }
 
@@ -494,7 +467,8 @@
       byId('up-count').textContent = upcoming.length + ' date' + (upcoming.length === 1 ? '' : 's');
     } else {
       upList.hidden = true;
-      byId('up-empty').hidden = false;
+      byId('up-empty').hidden = guests.length > 0;
+      if (guests.length) upList.closest('section').hidden = true;
     }
 
     // Guest spots (only if some are still ahead of us)
@@ -525,7 +499,9 @@
         label(open);
       });
     }
-  })();
+  })().catch(function () {
+    document.getElementById('up-list').textContent = 'Events unavailable. Please try again or contact the shop.';
+  });
   </script>
 </body>
 </html>

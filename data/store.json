@@ -1,0 +1,30 @@
+[
+  {
+    "id": "tees",
+    "name": "Shop shirts",
+    "description": "Ask us about sizes, colors and the designs on our rack.",
+    "price": "",
+    "url": ""
+  },
+  {
+    "id": "flash",
+    "name": "Flash & art",
+    "description": "See what our artists have drawn up and ask about available pieces.",
+    "price": "",
+    "url": ""
+  },
+  {
+    "id": "butter",
+    "name": "Hustle Butter",
+    "description": "Our recommended tattoo balm is available at the shop.",
+    "price": "",
+    "url": ""
+  },
+  {
+    "id": "gift",
+    "name": "Gift cards",
+    "description": "Get in touch about giving a tattoo or piercing as a gift.",
+    "price": "",
+    "url": ""
+  }
+]

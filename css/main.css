@@ -859,3 +859,80 @@ footer { background: var(--bg-deep); border-top: 1px solid var(--border); }
   transition: color 0.2s;
 }
 .lb-close:hover { color: var(--cream); }
+
+/* Studio collections and booking */
+.nav-dropdown:focus-within .nav-dropdown-menu { display: block; }
+.nav-dropdown-menu-inner { max-height: calc(100dvh - 86px); overflow-y: auto; }
+.nav-links, .nav-dropdown-menu a { color: color-mix(in srgb, var(--text) 36%, var(--muted)); }
+[data-site="tagline"], [data-site="walkIns"] { white-space: pre-line; }
+.hero-quote { color: var(--cream); text-shadow: 0 1px 5px var(--shade); }
+.hero-quote::first-line, .big-quote::first-line {
+  font: 500 13px/2 var(--font-body); letter-spacing: .18em; color: var(--gold-lt);
+}
+.big-quote::before, .big-quote::after { content: none; }
+[hidden] { display: none !important; }
+#work, #aftercare, #g-grid, .shop-gallery-item { scroll-margin-top: 68px; }
+.bottom-section { grid-template-columns: 2fr 3fr; }
+.bottom-section .bottom-cta { padding: 52px 24px; }
+.bottom-cta-inner { flex-direction: column; gap: 26px; text-align: center; }
+.bottom-cta .cta-title { font-size: clamp(36px, 4vw, 64px); }
+.bottom-cta .cta-btns { display: grid; gap: 12px; }
+.bottom-section .bottom-info { gap: 3vw; padding: 44px 3vw; align-items: start; }
+.bottom-col { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.hours-note { color: var(--text); margin-top: 14px; font-size: 14px; }
+.studio-more, .studio-actions { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 24px; }
+.studio-more { justify-content: center; padding: 16px 20px 44px; }
+.studio-intro, .studio-links { margin: 12px 0 28px; color: var(--text); }
+.studio-links a { color: var(--gold-lt); }
+.piercing-hero { display: grid; grid-template-columns: 1fr minmax(220px, 32%); gap: 44px; align-items: center; padding-block: 0; }
+.piercing-hero > div { padding-block: 52px; }
+.piercing-hero img { width: 100%; height: clamp(340px, 36vw, 560px); object-fit: cover; object-position: 64% 18%; }
+.piercing-grid { margin-top: 30px; display: grid; gap: 5px; grid-template-columns: repeat(4,minmax(0,1fr)); }
+.piercing-photo, .shop-gallery-item { min-width: 0; padding: 0; border: 0; background: var(--bg3); cursor: pointer; }
+.piercing-photo img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.studio-view { margin: auto; border: none; background: transparent; max-width: 100vw; max-height: 100dvh; color: white; }
+.studio-view::backdrop { background: #080601f5; }
+.studio-view img { max-width: 96vw; max-height: 84dvh; object-fit: contain; margin: auto; }
+.studio-view p { text-align: center; padding-block: 8px; }
+.studio-view button { position: fixed; background: #0009; border: 0; color: white; cursor: pointer; width: 48px; height: 48px; font-size: 34px; top: 45%; left: 12px; }
+.studio-view button:first-of-type { top: 12px; right: 12px; left: auto; }
+.studio-view button:nth-of-type(3) { right: 12px; left: auto; }
+body:has(.studio-view[open]) { overflow: hidden; }
+.care-section { max-width: 1100px; margin-inline: auto; }
+.care-guide { border-top: 1px solid var(--border2); padding-block: 24px; }
+.care-guide:last-child { border-bottom: 1px solid var(--border2); }
+.care-guide summary { font: 700 clamp(22px,3vw,34px)/1.4 var(--font-display); cursor: pointer; color: var(--cream); }
+.care-guide summary::marker { color: var(--gold); font-size: 18px; }
+.care-guide small { display: block; margin: 6px 0 0 26px; font: 500 12px var(--font-body); text-transform: uppercase; letter-spacing: .12em; color: var(--gold-lt); }
+.care-guide ol { padding: 20px 0 20px 26px; max-width: 75ch; line-height: 1.8; }
+.care-guide li + li { margin-top: 12px; }
+.care-guide li::marker { color: var(--gold-lt); }
+.care-note { margin-block: 24px; color: var(--cream); }
+#care-guides[data-piercing] { margin-top: 24px; }
+.goods { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr)); gap: 22px; }
+.goods-item { display: flex; flex-direction: column; gap: 16px; border-top: 2px solid var(--gold); background: var(--bg2); padding: 28px; overflow-wrap: anywhere; }
+.goods-item img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.goods-item h2 { color: var(--cream); font: 700 28px var(--font-display); }
+.goods-item a { margin-top: auto; align-self: start; }
+@media (min-width: 901px) and (max-width: 1080px) {
+  #main-nav { padding-inline: 20px; }
+  .nav-links { gap: 14px; }
+  .nav-right { gap: 10px; }
+  .nav-social { display: none; }
+}
+@media (max-width: 900px) {
+  .bottom-section { grid-template-columns: 1fr; }
+  .bottom-col { flex: 1 1 auto; }
+  .bottom-section .bottom-info { padding-inline: 26px; gap: 28px; align-items: center; }
+  .nav-links.open { max-height: calc(100dvh - 64px); overflow-y: auto; align-items: stretch; text-align: center; }
+  .nav-dropdown .nav-dropdown-menu { position: static; display: block; transform: none; padding: 0; }
+  .nav-dropdown-menu-inner { display: grid; grid-template-columns: repeat(3,1fr); max-height: none; background: var(--bg2); border: 0; padding: 0; }
+  .nav-dropdown-menu-inner a { white-space: normal; overflow-wrap: anywhere; }
+  .piercing-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+  .piercing-hero { grid-template-columns: 1fr; padding-bottom: 0; gap: 0; }
+  .piercing-hero > div { padding-block: 32px; }
+  .piercing-hero img { height: 280px; }
+  .studio-actions a { text-align: center; width: 100%; padding-inline: 12px; }
+}
