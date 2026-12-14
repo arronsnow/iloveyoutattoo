@@ -7,6 +7,7 @@
 <title>Admin - I Love You Tattoo</title>
 <link rel="stylesheet" href="/css/main.css">
 <link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/admin/studio.css">
 <script src="/js/theme.js"></script>
 </head>
 <body>
@@ -41,50 +42,83 @@
 
 <div class="adm-shell wide" hidden>
 
-  <div class="adm-top">
-    <div>
-      <div class="section-eyebrow">I Love You Tattoo</div>
-      <h1>Site <em>admin</em></h1>
+  <header class="desk-top">
+    <div class="desk-brand"><img src="/images/logo-transparent.png" alt="">
+      <div><strong>I Love You Tattoo</strong><span>Studio manager</span></div></div>
+    <div class="desk-tools">
+      <span id="who"></span>
+      <a href="/" target="_blank" rel="noopener" class="desk-view">View website →</a>
+      <button id="signout" class="adm-mini-btn" hidden>Sign out</button>
     </div>
-    <div class="adm-who">
-      <span class="adm-whoami" id="who"></span>
-      <a class="adm-back" href="/">&larr; View site</a>
-      <button class="adm-mini-btn" id="signout" hidden>Sign out</button>
-    </div>
-  </div>
-
+  </header>
   <div class="adm-layout">
-
-    <nav class="adm-nav" id="nav">
-      <div class="adm-nav-sep">Content</div>
-      <button data-panel="artists" class="on">Artists</button>
-      <button data-panel="photos">Photos</button>
+    <button id="menu" aria-expanded="false" aria-controls="nav">Menu ▾</button>
+    <nav class="adm-nav" aria-label="Manage studio" id="nav">
+      <button data-panel="overview" class="on">Overview</button>
+      <div class="adm-nav-sep">Artists &amp; work</div>
+      <button data-panel="artists">The team</button>
+      <button data-panel="schedule">Artist schedules</button>
+      <button data-panel="guests">Guest artists</button>
+      <button data-panel="fresh">Fresh Ink</button>
+      <button data-panel="photos">Photo galleries</button>
+      <div class="adm-nav-sep">Studio</div>
+      <button data-panel="hours">Shop hours</button>
       <button data-panel="events">Events</button>
-      <button data-panel="aftercare">Aftercare</button>
       <button data-panel="store">Store</button>
+      <button data-panel="aftercare">Aftercare</button>
       <button data-panel="reviews">Reviews</button>
-      <div class="adm-nav-sep">Shop</div>
-      <button data-panel="shop">Details</button>
-      <button data-panel="hours">Opening hours</button>
-      <div class="adm-nav-sep">Appearance</div>
-      <button data-panel="sections">Page sections</button>
-      <button data-panel="theme">Colours &amp; fonts</button>
+      <div class="adm-nav-sep">Website</div>
+      <button data-panel="shop">Studio details</button>
+      <button data-panel="sections">Homepage sections</button>
+      <button data-panel="theme">Colors &amp; fonts</button>
       <div class="adm-nav-sep">Account</div>
-      <button data-panel="users">Logins</button>
+      <button data-panel="users">Staff access</button>
       <button data-panel="account">My password</button>
     </nav>
 
-    <div>
-      <section class="adm-panel on" id="p-artists">
+    <main id="workspace">
+      <div class="workspace-top">
+        <span class="eyebrow" id="context">Maryville, TN</span>
+        <button class="adm-btn" id="view-draft" hidden>Preview site →</button>
+      </div>
+      <p id="notice" role="status" hidden></p>
+      <section class="adm-panel on" id="p-overview">
+        <h1>Studio <em>overview</em></h1>
+        <p class="adm-sub" id="intro">Loading studio details…</p>
+        <div id="overview-body"></div>
+      </section>
+      <section class="adm-panel" id="p-schedule">
+        <h2>Artist schedules</h2>
+        <p class="adm-sub">These details appear below each artist’s style on The Team. Leave a field blank to hide it.</p>
+        <div id="schedule-list"></div>
+      </section>
+      <section class="adm-panel" id="p-guests">
+        <h2>Guest artists</h2>
+        <p class="adm-sub">Add a photo and a name. An Instagram handle makes the photo a link. Choose Skip link to leave a photo unlinked and remove it from the checklist.</p>
+        <div id="guest-request-form"></div>
+        <div class="guest-tools">
+          <input type="search" id="guest-search" aria-label="Find a guest" placeholder="Find a guest…">
+          <select id="guest-filter" aria-label="Show guests"><option value="all">All guests</option><option value="missing">Missing Instagram</option><option value="linked">Linked profiles</option></select>
+          <button id="add-guest" class="adm-btn">+ Guest photos</button>
+        </div>
+        <div id="guest-records" class="guest-records"></div>
+        <p id="guest-empty" hidden>No matching guest artists.</p>
+      </section>
+      <section class="adm-panel" id="p-fresh">
+        <h2>Fresh Ink</h2>
+        <p class="adm-sub">Reorder homepage tiles independently of the team. Choose a piece or let the first current work photo follow new uploads. Instagram links are set manually.</p>
+        <div id="fresh-list"></div>
+      </section>
+      <section class="adm-panel" id="p-artists">
         <h2>Artists</h2>
-        <p class="adm-sub">Reorder artists to set the order of The Team, the menu and Fresh Ink. The first current work photo in each gallery is featured. Save a new artist to create their gallery.</p>
+        <p class="adm-sub">Add an artist, change their portrait or edit a bio. Use the arrows to set the order on the team page and in the menu.</p>
         <div class="adm-list" id="artist-list"></div>
         <p style="margin-top:14px"><button class="adm-btn" id="artist-add">+ Add artist</button></p>
       </section>
 
       <section class="adm-panel" id="p-photos">
         <h2>Photos</h2>
-        <p class="adm-sub">Shop and portfolio uploads appear first. Drag or use the arrows to reorder. To add guest names, Instagram links and visit details, choose Guest artists. Set the guest request form in Details.</p>
+        <p class="adm-sub">Shop and portfolio uploads appear first. Drag or use the arrows to reorder. To add guest names, Instagram links and visit details, choose Guest artists. Use Guest artists to set the request form.</p>
         <div class="adm-f" style="max-width:280px">
           <label for="gallery-pick">Gallery</label>
           <select id="gallery-pick"></select>
@@ -98,7 +132,7 @@
           <label class="adm-btn" for="photo-file">+ Add photos</label>
           <input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
           <span class="adm-hint" id="photo-status"></span>
-          <div class="adm-hint">
+          <div class="adm-hint" id="upload-hint">
             Pick as many as you like. They are shrunk to fit the site before they go up,
             and each one is published as soon as it finishes.
           </div>
@@ -110,19 +144,19 @@
 
       <section class="adm-panel" id="p-events">
         <h2>Events</h2>
-        <p class="adm-sub">Past dates move to the archive automatically. In Photos, select Events and assign each image to its event. The first matching photo is the cover.</p>
+        <p class="adm-sub">Edit a date to attach photos or set its cover. Past events move into the archive automatically.</p>
         <button class="adm-btn" id="event-add">+ Add event</button>
         <div class="adm-list" id="event-list"></div>
       </section>
       <section class="adm-panel" id="p-store">
         <h2>Store</h2>
-        <p class="adm-sub">Add a hosted checkout link for each item or leave it blank for email inquiries. In Photos, select Store and assign product photos. The first matching photo is shown.</p>
+        <p class="adm-sub">Choose which items to show and add photos. A checkout link sends shoppers to your payment provider. Leave it blank for email inquiries.</p>
         <button class="adm-btn" id="product-add">+ Add item</button>
         <div class="adm-list" id="product-list"></div>
       </section>
       <section class="adm-panel" id="p-aftercare">
         <h2>Aftercare</h2>
-        <p class="adm-sub">Review instructions with the artist or piercer before publishing. Enter one step per line. The fourth guide appears on the Piercing page.</p>
+        <p class="adm-sub">Review each guide with the artist or piercer, then choose whether to show it. Body piercing appears on the Piercing page.</p>
         <div class="adm-list" id="guide-list"></div>
       </section>
       <section class="adm-panel" id="p-reviews">
@@ -133,15 +167,14 @@
       </section>
 
       <section class="adm-panel" id="p-shop">
-        <button class="adm-mini-btn" id="reminder">Download monthly site review reminder (.ics)</button>
         <h2>Shop details</h2>
-        <p class="adm-sub">Used everywhere on the site. Changing it here changes it on every page.</p>
+        <p class="adm-sub">Update contact details, social links and the homepage tagline. The guest request form is under Guest artists.</p>
         <div id="shop-form"></div>
       </section>
 
       <section class="adm-panel" id="p-hours">
         <h2>Opening hours</h2>
-        <p class="adm-sub">Set general walk-in hours. Other times are by appointment. Use Artists for individual schedules.</p>
+        <p class="adm-sub">General walk-in times are shown on Home and Consult. Other times are by appointment.</p>
         <div class="adm-list" id="hours-list"></div>
       </section>
 
@@ -177,16 +210,37 @@
         <div id="account-form"></div>
       </section>
 
-      <div class="adm-savebar">
-        <span class="adm-dirty clean" id="dirty">No unsaved changes</span>
-        <button class="adm-btn" id="revert" disabled>Revert</button>
-        <button class="adm-btn primary" id="save" disabled>Save changes</button>
+      <div class="adm-savebar" id="savebar" hidden>
+        <span class="adm-dirty" id="dirty" role="status"></span>
+        <button class="adm-btn" id="revert" disabled>Discard</button>
+        <button class="adm-btn primary" id="save" disabled>Review changes</button>
       </div>
-    </div>
-
+    </main>
   </div>
 </div>
 
+<dialog id="publish-dialog" aria-labelledby="publish-heading">
+  <div class="dialog-body">
+    <div class="eyebrow">Website update</div>
+    <h2 id="publish-heading">Review changes</h2>
+    <div id="review-listing"></div>
+    <p id="publish-note"></p>
+    <p id="publish-error" role="alert" hidden></p>
+    <div class="desk-actions">
+      <button class="adm-btn" id="edit-again">Keep editing</button>
+      <button class="adm-btn primary" id="confirm-save">Publish changes</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="preview-dialog" aria-label="Preview website">
+  <div class="preview-head">
+    <select id="preview-route" aria-label="Page to preview"></select>
+    <button id="preview-size" class="adm-mini-btn">Phone view</button>
+    <button id="preview-close" class="adm-btn">Back to editing</button>
+  </div>
+  <iframe id="preview-frame" title="Draft website"></iframe>
+</dialog>
+<input type="file" id="inline-upload" multiple accept="image/jpeg,image/png,image/webp" hidden>
 <div class="adm-toast" id="toast" hidden></div>
 
 <script src="/js/admin-config.js"></script>
@@ -194,6 +248,7 @@
 <script src="/js/content.js"></script>
 <script src="/js/admin-data.js"></script>
 <script src="/js/admin-people.js"></script>
+<script src="/js/admin-studio.js"></script>
 <script src="/js/admin-ui.js"></script>
 </body>
 </html>

@@ -143,7 +143,11 @@ window.ILYAuth = (function () {
   /* ── the things the panels call ── */
 
   var backend = {
-    commit: function (files) {
+    commit: function (files, batch) {
+      if (isOwner() && batch) {
+        return call('/publish', { method: 'POST', body: { files, ...batch } })
+          .then(res => ({ mode: 'published', count: res.files, sha: res.sha }));
+      }
       return call('/save', { method: 'POST', body: { files: files } })
         .then(function (res) { return { mode: 'published', count: res.files, sha: res.sha }; });
     }

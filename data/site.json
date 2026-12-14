@@ -62,5 +62,6 @@
       "appointmentOnly": true
     }
   ],
+  "appointmentNote": "Appointments can be arranged outside walk-in hours. Walk-ins depend on artist availability.",
   "guestForm": "https://www.jotform.com/app/251847711631154"
 }

@@ -8,6 +8,7 @@
    Routes
      POST   /login          email + password  -> session token
      GET    /me             who am I
+     POST   /publish       reviewed content and photos (owner only)
      POST   /save           publish changed JSON files
      POST   /upload         publish a photo into a gallery
      GET    /users          list staff            (owner only)
@@ -26,6 +27,7 @@
    ───────────────────────────────────────── */
 
 import { hashPassword, verifyPassword, issueToken, readToken } from './auth.js';
+import { publish } from './publish.js';
 import { commitFiles, readFile } from './github.js';
 import { checkWrite, uploadPathFor, galleryFileFor, cleanGalleryDir, galleriesFor, dirFromPhotos } from './scope.js';
 
@@ -135,6 +137,13 @@ export default {
       if (path === '/me' && request.method === 'GET') {
         if (!user) return json(env, { error: 'Not signed in' }, 401);
         return json(env, { user });
+      }
+
+      if (path === '/publish' && request.method === 'POST') {
+        if (!user) return json(env, {error:'Not signed in'},401);
+        if (user.role !== 'owner') return json(env, {error:'Owner access required.'},403);
+        const result = await publish(env,user,await request.json());
+        return json(env,result,result.status || 200);
       }
 
       /* ── publish changed files ── */

@@ -1,0 +1,565 @@
+/* The owner edits the same records the public pages read. Unpublished
+   images and form values stay local until the final confirmation. */
+window.StudioDesk = function (ui) {
+  'use strict';
+  const A = window.ILYAuth, D = window.ILYData;
+  const $ = id => document.getElementById(id);
+  const { field, el, choices, toast, reorderButtons } = ui;
+  let panel = 'overview', busy = false, reminder, draftKey, database, timer;
+  let selectedUpload, draftConflict = false, saving = Promise.resolve();
+  const items = key => D.get(key) || [];
+  const team = () => items('artists');
+  const photos = slug => D.get('gallery:' + slug)?.photos || [];
+  const getName = slug => team().find(a => a.gallery === slug)?.name ||
+    D.get('gallery:' + slug)?.title || slug;
+  const canStage = () => A.isOwner() && !!D.backend;
+  const titles = { site:'Studio details and hours', artists:'Team profiles and schedules', sections:'Homepage',
+    store:'Store', events:'Events', aftercare:'Aftercare', reviews:'Reviews', theme:'Website theme' };
+  const label = key => titles[key] || getName(key.slice(8)) + ' photos';
+  const node = (tag, cls, text) => {
+    const n = el(tag, cls);
+    n.textContent = text ?? '';
+    return n;
+  };
+  function button(title, action, cls = 'adm-mini-btn') {
+    const b = node('button', cls, title);
+    b.type = 'button';
+    b.onclick = action;
+    return b;
+  }
+  function picture(src, alt, cls = '') {
+    const img = node('img', cls);
+    img.alt = alt || '';
+    img.loading = 'lazy';
+    img.src = D.media(src);
+    return img;
+  }
+  function portrait(a) {
+    const path = a.photo?.startsWith('/images/') ? a.photo : a.photo ? '/images/artists/' + encodeURIComponent(a.photo) : '';
+    return path ? picture(path, '', 'desk-avatar') : node('span', 'desk-avatar initials', a.name?.slice(0,1) || '+');
+  }
+  function go(key) {
+    const b = document.querySelector('#nav [data-panel="' + key + '"]');
+    if (b && !b.hidden) b.click();
+  }
+  function notice(text, error = false) {
+    $('notice').hidden = !text;
+    $('notice').classList.toggle('warning', error);
+    $('notice').textContent = text || '';
+  }
+  function nameArtist(a) {
+    if (a.gallery) return;
+    const root = a.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    let slug = root;
+    for (let i = 2; slug && team().some(b => b !== a && b.slug === slug); i++) slug = root + '-' + i;
+    a.slug = slug;
+    D.touch();
+  }
+  function ensurePortfolio(a) {
+    if (!a.slug) { toast('Enter an artist name first.', true); return false; }
+    if (!a.gallery) {
+      a.gallery = a.slug + '-' + crypto.randomUUID().slice(0,8);
+      D.createGallery(a.gallery, a.name);
+      D.touch();
+    }
+    return true;
+  }
+  function portraitPicker(a) {
+    const group = el('div', 'desk-actions');
+    const image = portrait(a);
+    group.append(image, button('Change portrait', () => {
+      if (!canStage()) return toast('Connect the admin service to upload photos.', true);
+      if (ensurePortfolio(a)) pick(a.gallery, 'portrait', a, false);
+    }));
+    return group;
+  }
+  function portfolioLink(a) {
+    return button('Manage work & flash →', () => {
+      if (ensurePortfolio(a)) openGallery(a.gallery);
+    });
+  }
+  function visibility(item, caption) {
+    const wrap = el('label','desk-toggle');
+    const input = el('input');
+    input.type = 'checkbox';
+    input.checked = !item.hidden;
+    input.onchange = () => { item.hidden = !input.checked; D.touch(); };
+    wrap.append(input, caption);
+    return wrap;
+  }
+  function openGallery(id) {
+    ui.selectGallery(id);
+    go('photos');
+  }
+  function overview() {
+    const studio = D.get('site');
+    const root = $('overview-body');
+    root.replaceChildren();
+    $('intro').textContent = A.isOffline()
+      ? 'Preview mode. Try an edit, then review it without changing the live site.'
+      : 'Update the studio website here. Review your changes before publishing.';
+    const missing = [...Object.keys(D.FILES), ...D.GALLERIES.map(k=>'gallery:'+k)].filter(key => !D.get(key));
+    if (missing.length) root.append(node('p', 'desk-warning', 'Some content could not be loaded. Reload before editing ' + missing.map(label).join(', ') + '.'));
+    const top = el('div', 'desk-quick');
+    const shortcuts = [
+      ['Photo galleries', 'Add shop photos', 'photos', () => {
+        openGallery('shop');
+        if (canStage()) pick('shop','');
+      }],
+      ['Team', 'Update schedules', 'schedule', () => go('schedule')],
+      ['Calendar', 'Add an event', 'events', () => { go('events'); $('event-add').click(); }],
+      ['Store', 'Add a product', 'store', () => { go('store'); $('product-add').click(); }]
+    ];
+    for (const [section,action,icon,fn] of shortcuts) {
+      const b = button('', fn, 'quick');
+      b.append(symbol(icon), node('small', '', section), node('strong', '', action));
+      top.append(b);
+    }
+    const area = el('div', 'desk-grid');
+    const list = el('section','desk-card');
+    list.append(node('h3','','Studio checklist'));
+    const guestCount = photos('guests').filter(p => !Studio.photo(p).ig && !Studio.photo(p).skipLink).length;
+    const noSchedule = team().filter(a => !a.hours || !a.walkIns).length;
+    const noPortrait = team().filter(a => !a.photo).length;
+    const products = items('store').filter(p => !p.hidden && !p.url).length;
+    const archived = items('events').filter(e => !e.hidden && !photos('events').some(p => p.eventId === e.id)).length;
+    const formMissing = !studio?.guestForm || studio.guestForm.includes('/app/251847711631154');
+    const tasks = [
+      ['schedule', 'Artist availability', noSchedule, 'profiles need hours or a walk-in policy'],
+      ['artists', 'Profile photos', noPortrait, 'artists need a portrait'],
+      ['guests', 'Guest Instagram links', guestCount, 'guest photos have no link'],
+      ['guests', 'Guest request form', formMissing ? 1 : 0, 'dedicated form link to add'],
+      ['store','Checkout links', products,'items accept email inquiries only'],
+      ['events','Event albums', archived, 'events have no photos']
+    ];
+    for (const [key, title, count, detail] of tasks) {
+      const b = button('', () => {
+        if (title==='Guest Instagram links') { $('guest-filter').value='missing'; $('guest-search').value=''; }
+        go(key);
+        if (title==='Guest request form') $('guest-request-form').querySelector('input')?.focus();
+      }, 'check-row');
+      const block=el('span');
+      block.append(node('strong','',title),node('small','',count ? count + ' ' + detail : 'Up to date'));
+      b.append(symbol(key),block,node('span','go-arrow','→'));
+      list.append(b);
+    }
+    const side = el('div','desk-side');
+    const wall = el('section','desk-card wall');
+    wall.append(node('h3','','From the shop'));
+    const preview = button('', () => openGallery('shop'), 'wall-preview');
+    preview.setAttribute('aria-label','Edit shop gallery');
+    photos('shop').slice(0,6).forEach(p => preview.append(picture(Studio.photo(p).src)));
+    wall.append(preview,button(photos('shop').length + ' photos · Manage gallery →', () => openGallery('shop'), 'desk-link'));
+    const month=el('section','desk-card month');
+    month.append(node('h3','','Monthly review'),node('p','','Check hours, guest spots and new work on the first of each month.'),
+      button('Add to calendar ↓',reminder,'desk-link'));
+    side.append(wall,month);
+    area.append(list,side);
+    root.append(top,area);
+  }
+  let lastSchedule;
+  function schedules() {
+    const root = $('schedule-list');
+    root.replaceChildren();
+    for (const a of team()) {
+      const row = el('div','schedule-row');
+      row.oninput = () => { lastSchedule=a.slug; };
+      const name = el('div','profile-name');
+      name.append(portrait(a),node('strong','',a.name || 'New artist'));
+      row.append(name, field(a,'hours',a.name + ' · Hours',{placeholder:'Days and times'}),
+        field(a,'walkIns',a.name + ' · Walk-ins',{placeholder:'Availability or by appointment'}));
+      root.append(row);
+    }
+  }
+  function filterGuests() {
+    const query = $('guest-search').value.trim().toLowerCase();
+    const filter = $('guest-filter').value;
+    let matches = 0;
+    for (const card of $('guest-records').children) {
+      const [name,ig] = card.querySelectorAll('.adm-f input');
+      card.hidden = !(name.value + ' ' + ig.value).toLowerCase().includes(query) ||
+        (filter === 'missing' && (!!ig.value || card.querySelector('.skip-link input').checked)) || (filter === 'linked' && !ig.value);
+      if (!card.hidden) matches++;
+    }
+    $('guest-empty').hidden = matches > 0;
+  }
+  function guests() {
+    const form = $('guest-request-form');
+    form.replaceChildren();
+    const site = D.get('site');
+    if (site) form.append(field(site,'guestForm','Guest request form (Jotform)',{
+      hint:'Paste the dedicated guest form URL here. Clear the field to accept email only.'
+    }));
+    const root = $('guest-records'), list = photos('guests');
+    root.replaceChildren();
+    list.forEach((item,i) => {
+      const guest = Studio.photo(item);
+      const card=el('article','guest-edit');
+      const fields=el('div');
+      function attach() { list[i] = guest; D.touch(); }
+      const note = node('small','',guest.ig ? 'Linked' : guest.skipLink ? 'Skipped' : 'No link');
+      const skip = el('label','skip-link');
+      const check = el('input');
+      check.type='checkbox';
+      check.checked=!!guest.skipLink;
+      check.disabled=!!guest.ig;
+      check.onchange=()=>{
+        guest.skipLink=check.checked;
+        note.textContent=check.checked?'Skipped':'No link';
+        attach();
+      };
+      skip.append(check,'Skip link');
+      const photo = el('div','guest-thumb');
+      photo.append(picture(guest.src,guest.caption),note,skip);
+      const link = field(guest,'ig','Instagram',{ placeholder:'@handle or profile URL', onInput(){
+        if(guest.ig){delete guest.skipLink;check.checked=false;}
+        check.disabled=!!guest.ig;
+        attach();
+        note.textContent = guest.ig ? (Studio.instagram(guest.ig) ? 'Linked' : 'Check link') : 'No link';
+      }});
+      fields.append(field(guest,'caption','Guest name',{onInput:attach}),link,
+        field(guest,'info','Visit details',{placeholder:'Dates, city or style',onInput:attach}));
+      card.append(photo,fields);
+      root.append(card);
+    });
+    filterGuests();
+  }
+  function fresh() {
+    const s = D.get('site');
+    const list = $('fresh-list');
+    list.replaceChildren();
+    if (!s) return;
+    const artists = Studio.homeOrder(team(), s);
+    list.append(button('Match team order', () => { delete s.freshOrder; D.touch(); fresh(); }));
+    artists.forEach((a,i) => {
+      const row = el('div','fresh-row');
+      const gallery = photos(a.gallery);
+      const current = Studio.featured(a,gallery);
+      const options = [['','First current work photo']];
+      gallery.forEach((p,n) => {
+        const ph=Studio.photo(p);
+        if (!ph.kind || ph.kind==='work') options.push([ph.src, 'Photo ' + (n+1)]);
+      });
+      const col = el('div');
+      col.append(node('strong','',a.name));
+      if (current) {
+        const pickPhoto=choices(a,'featuredPhoto','Homepage photo',options,fresh);
+        if (!options.some(([value]) => value === a.featuredPhoto)) pickPhoto.querySelector('select').value='';
+        col.append(pickPhoto,field(current,'instagram','Instagram post URL',{
+          placeholder:'Defaults to artist profile',onInput(){
+            const n = gallery.findIndex(p => Studio.photo(p).src === current.src);
+            gallery[n] = current;
+            D.touch();
+          }
+        }));
+      }
+      col.append(button(current ? 'Choose from gallery →' : 'Add current work →',()=>{if (ensurePortfolio(a)) openGallery(a.gallery);},'desk-link'));
+      const order = reorderButtons(artists,i,() => { s.freshOrder=artists.map(item=>item.slug); D.touch(); fresh(); },a.name);
+      row.append(current ? picture(current.src,a.name) : portrait(a),col,order);
+      list.append(row);
+    });
+  }
+  function album(gallery, item) {
+    const root=el('div','album');
+    const ref = gallery === 'store' ? 'productId' : 'eventId';
+    function draw() {
+      root.replaceChildren();
+      const arr = photos(gallery);
+      const group = arr.filter(p => p[ref]===item.id);
+      const head = el('div','desk-actions');
+      head.append(node('strong','',gallery === 'events' ? 'Event album' : 'Product photos'),
+        button('+ Add photos',()=>pick(gallery,item.id,null,true,draw)));
+      root.append(head);
+      if (!group.length) return;
+      const grid = el('div','album-grid');
+      group.forEach((ph,i) => {
+        const box = el('div');
+        box.append(picture(ph.src,ph.caption));
+        if (!i) box.append(node('span','cover-mark','Cover'));
+        else box.append(button('Set cover',()=>{arr.splice(arr.indexOf(ph),1);arr.unshift(ph);D.touch();draw();}));
+        box.append(button('Unassign',()=>{ delete ph[ref];D.touch();draw(); }));
+        grid.append(box);
+      });
+      root.append(grid);
+    }
+    draw();
+    return root;
+  }
+  function pick(gallery,destination,artist,multiple=true,done) {
+    if (!canStage()) return toast('Uploads require the owner editor.',true);
+    const picker = $('inline-upload');
+    picker.multiple=multiple;
+    selectedUpload = { gallery,destination,artist,done };
+    picker.value='';
+    picker.click();
+  }
+  async function stageFiles(gallery, files, dest, artist, done) {
+    if (busy || !canStage()) return;
+    const doc = D.get('gallery:' + gallery);
+    if (!doc) return toast('This gallery did not load. Please reload first.',true);
+    const arr = doc.photos;
+    busy=true;
+    $('workspace').inert = $('nav').inert = true;
+    try {
+      const prepared = [];
+      for (const file of files) {
+        toast('Preparing photo ' + (prepared.length+1) + ' of ' + files.length);
+        const url=await ui.shrink(file);
+        const format = /^data:image\/(jpeg|png|webp);base64,/.exec(url)?.[1];
+        if (!format) throw new Error('Choose a JPEG, PNG or WebP image.');
+        const path = '/images/' + D.folder(gallery) + '/studio_' + crypto.randomUUID() + '.' + format;
+        const ph={src:path};
+        if(gallery==='events' && dest) ph.eventId=dest;
+        else if(gallery==='store' && dest) ph.productId=dest;
+        else if(dest) ph.kind=dest;
+        prepared.push({ph,url});
+      }
+      for(const {ph,url} of prepared){
+        D.stage(ph.src,url);
+        arr.unshift(ph);
+        if(artist) artist.photo=ph.src;
+      }
+      D.touch();
+      if (artist) {
+        ui.renderArtists();
+        $('artist-list').children[team().indexOf(artist)]?.classList.add('open');
+      }
+      if(gallery==='shop' && panel==='photos') ui.selectGallery('shop');
+      if (gallery==='guests' && panel==='guests') {
+        $('guest-filter').value='all'; $('guest-search').value=''; guests();
+      }
+      if(panel==='photos'){ui.renderGalleryPicker();ui.renderPhotos();}
+      if(done)done();
+      toast('Photos added to the draft.');
+    } catch(e) {toast(e.message,true);}
+    finally {busy=false; $('workspace').inert = $('nav').inert = false;dirty();}
+  }
+
+  // Keep a separate device draft per account. A stale draft is never
+  // applied automatically over newer data loaded from the website.
+  function openDrafts(){
+    return new Promise((resolve,reject)=>{
+      const req=indexedDB.open('ily-studio-drafts',1);
+      req.onupgradeneeded=()=>req.result.createObjectStore('drafts');
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  function localDraft(method,value){
+    return new Promise((resolve,reject)=>{
+      const tx=database.transaction('drafts',method==='get'?'readonly':'readwrite');
+      const store=tx.objectStore('drafts');
+      const req=method==='put'?store.put(value,draftKey):store[method](draftKey);
+      tx.oncomplete=()=>resolve(req.result);
+      tx.onabort=()=>reject(tx.error);
+    });
+  }
+  function autosave() {
+    if(!database || draftConflict) return;
+    clearTimeout(timer);
+    saving=saving.then(async ()=>{
+      const d=D.draft();
+      if(d.entries.length) await localDraft('put',d);
+      else await localDraft('delete');
+      if(!busy && D.isDirty()) $('dirty').textContent='Draft saved on this device';
+    }).catch(()=>{notice('Could not save a device draft. Keep this tab open until publishing.',true);});
+    return saving;
+  }
+  function dirty() {
+    const has=D.isDirty();
+    $('savebar').hidden=!has;
+    $('dirty').textContent=A.isOffline() ? 'Preview edits only' : 'Unpublished changes';
+    $('save').disabled = !has || busy || $('photo-file').disabled;
+    $('revert').disabled = $('save').disabled;
+    if (database && !draftConflict) {
+      clearTimeout(timer);
+      timer=setTimeout(autosave,400);
+    }
+  }
+  async function start() {
+    panel = A.isOwner() ? 'overview' : 'artists';
+    $('menu').textContent = (A.isOwner() ? 'Overview' : 'The team') + '  ▾';
+    $('view-draft').hidden=!A.isOwner();
+    if(!A.isOwner()) return;
+    $('upload-hint').textContent='Photos stay in your draft until you confirm the update. Only upload work approved for public display.';
+    $('add-guest').disabled=!canStage();
+    if(A.isOffline())return;
+    draftKey=A.user().email;
+    try {
+      database=await openDrafts();
+      const d=await localDraft('get');
+      if(!d?.entries?.length)return;
+      if(!confirm('You have a saved draft on this device. Restore it now?')) {
+        if(confirm('Discard this saved draft?'))await localDraft('delete');
+        else {draftConflict=true;notice('Previous draft retained. This session will not overwrite it.',true);}
+        return;
+      }
+      try{D.restore(d);notice('Restored your unpublished draft.');}
+      catch(e){draftConflict=true;notice(e.message,true);}
+    }catch{database=null;notice('Draft storage is unavailable in this browser. Keep this tab open while editing.',true);}
+  }
+  function review(){
+    const error=ui.validationError();
+    $('review-listing').replaceChildren();
+    for(const key of D.dirtyKeys()){
+      const row = el('div','review-line');
+      const doc=D.get(key);
+      const before=D.baseline(key);
+      const entries=doc.photos || (Array.isArray(doc)?doc:null);
+      const detail=entries ? entries.filter((item,i)=>JSON.stringify(item)!==JSON.stringify((before?.photos||before||[])[i])).length : 0;
+      const removed=entries?Math.max(0,(before?.photos||before||[]).length-entries.length):0;
+      const summary=entries ? [detail ? detail+' updated or moved' : '',removed?removed+' removed':''].filter(Boolean).join(' · '):'Edited';
+      row.append(node('strong','',label(key)),node('span','',summary));
+      $('review-listing').append(row);
+    }
+    const count=Object.keys(D.photosInUse()).length;
+    if(count)$('review-listing').append(node('p','',count+' new photo'+(count===1?'':'s')+' included.'));
+    $('publish-error').hidden=!error;
+    $('publish-error').textContent=error;
+    $('confirm-save').disabled=!!error;
+    $('confirm-save').textContent=A.isOffline()?(D.backend?'Apply in preview':'Download changes'):'Publish changes';
+    $('publish-note').textContent=A.isOffline()
+      ? (D.backend?'Changes will only appear in this preview tab. Reset clears them.':'Downloads edited content to your device.')
+      : 'This publishes the listed changes to the public website. Allow a few minutes for the site to rebuild.';
+    $('publish-dialog').showModal();
+  }
+  async function publish(){
+    const dlg=$('publish-dialog');
+    if(busy || !D.isDirty() || ui.validationError()) return;
+    busy=true;
+    $('edit-again').disabled=$('confirm-save').disabled=true;
+    $('confirm-save').textContent='Saving…';
+    try {
+      const result=await D.save();
+      await autosave();
+      dlg.close();
+      ui.renderAll();
+      const text=result.mode==='download'?'Changes downloaded.':A.isOffline()?'Changes applied in the preview only.':
+        'Changes submitted. The website will update after publishing finishes.';
+      notice(text);toast(text);
+    } catch(e) {
+      $('publish-error').textContent=e.message + ' Your edits are still in this tab.';
+      $('publish-error').hidden=false;
+    } finally {
+      $('confirm-save').textContent=A.isOffline()?'Apply changes':'Publish changes';
+      $('edit-again').disabled=$('confirm-save').disabled=busy=false;
+      dirty();
+    }
+  }
+  const routes={overview:'/',guests:'/guests/',schedule:'/team/',artists:'/team/',fresh:'/#work',events:'/events/',
+    store:'/store/',aftercare:'/aftercare/',hours:'/#hours',reviews:'/#reviews',sections:'/',shop:'/',theme:'/'};
+  function preview(){
+    let target=routes[panel] || '/';
+    if(panel==='artists'||panel==='schedule'){
+      const row=$('artist-list').querySelector('.open');
+      const artist=panel==='schedule'?team().find(a=>a.slug===lastSchedule) || team().find(a=>a.hours || a.walkIns):team()[Array.from($('artist-list').children).indexOf(row)];
+      if(artist?.slug)target='/team/#'+artist.slug;
+    }
+    if(panel==='photos'){
+      const id=ui.gallery();
+      target=({guests:'/guests/',store:'/store/',events:'/events/',shop:'/about/', 'zoie-piercing':'/piercing/'})[id] ||
+        '/team/#'+(team().find(a=>a.gallery===id)?.slug||'');
+    }
+    const sel=$('preview-route');
+    sel.replaceChildren();
+    const names={'/':'Home','/#work':'Fresh Ink','/#hours':'Hours','/#reviews':'Reviews','/team/':'Team',
+      '/piercing/':'Piercing','/about/':'The shop','/guests/':'Guest artists','/events/':'Events','/store/':'Store','/aftercare/':'Aftercare'};
+    team().forEach(a=>{if(a.slug)names['/team/#'+a.slug]=a.name;});
+    for(const [url,title] of Object.entries(names)) sel.add(new Option(title,url));
+    sel.value=names[target]?target:'/';
+    $('preview-dialog').showModal();
+    previewPage();
+  }
+  function previewPage(){
+    const path=$('preview-route').value;
+    const frame=$('preview-frame');
+    const packet={docs:D.currentDocs(),images:D.photosInUse()};
+    for(const doc of Object.values(packet.docs)) {
+      for (const p of doc.photos || []) if (p.src && D.media(p.src)!==p.src) packet.images[p.src]=D.media(p.src);
+    }
+    if(window.ILYOfflinePreview) return window.ILYOfflinePreview(frame,path,packet);
+    // Only a child of this signed-in editor can read this in-memory copy.
+    window.ILYPreview=packet;
+    const url=new URL(path,location.origin);
+    url.searchParams.set('studio-preview','1');
+    frame.src=url.href;
+  }
+  function navigate(key){
+    panel=key;
+    $('nav').classList.remove('expanded');
+    $('menu').setAttribute('aria-expanded','false');
+    $('menu').textContent=document.querySelector('#nav button.on').textContent+'  ▾';
+    if(key==='overview')overview();
+    if(key==='guests')guests();
+    if(key==='schedule')schedules();
+    if(key==='artists')ui.renderArtists();
+    if(key==='fresh')fresh();
+    if(key==='store'||key==='aftercare')ui.renderCollections();
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  function refresh(){
+    if(A.isOwner()){
+      if(panel==='overview')overview();
+      if(panel==='guests')guests();
+      if(panel==='schedule')schedules();
+      if(panel==='fresh')fresh();
+    }
+  }
+  const paths={
+    overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    artists:'M4 20v-2a5 5 0 015-5h3a5 5 0 015 5v2M14 7a4 4 0 11-8 0 4 4 0 018 0M18 5a3 3 0 010 6M19 14q3 1 3 5',
+    guests:'M3 21v-2a6 6 0 016-6h2a6 6 0 016 6v2M14 7a4 4 0 11-8 0 4 4 0 018 0M20 7v6m-3-3h6',
+    fresh:'M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z',
+    photos:'M3 4h18v16H3zM3 16l5-5 4 4 4-5 5 6M10 8a1 1 0 11-2 0 1 1 0 012 0',
+    schedule:'M12 21a9 9 0 110-18 9 9 0 010 18M12 7v5l4 2',
+    events:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2',
+    store:'M4 8h16l1 13H3zM8 10V6a4 4 0 018 0v4',
+    aftercare:'M12 21S2 14 2 8a5 5 0 0110-1A5 5 0 0122 8c0 6-10 13-10 13z',
+    reviews:'M3 4h18v13H8l-5 4zM7 9h10M7 13h6',
+    shop:'M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7',
+    sections:'M3 4h18v6H3zM3 14h8v6H3zM15 14h6v6h-6z',
+    theme:'M3 7h4m4 0h10M7 5h4v4H7zM3 17h11m4 0h3m-7-2h4v4h-4z',
+    account:'M5 10h14v11H5zM8 10V7a4 4 0 018 0v3M12 14v3'
+  };
+  function symbol(key){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',paths[key]||paths[key==='hours'?'schedule':'artists']);
+    svg.append(path);return svg;
+  }
+  function bind(){
+    document.querySelectorAll('#nav button').forEach(b=>b.prepend(symbol(b.dataset.panel)));
+    $('menu').onclick=()=>{$('menu').setAttribute('aria-expanded',String($('nav').classList.toggle('expanded')));};
+    $('guest-search').oninput=filterGuests;
+    $('guest-filter').onchange=filterGuests;
+    $('add-guest').onclick=()=>pick('guests','');
+    $('inline-upload').onchange=e=>{
+      const {gallery,destination,artist,done}=selectedUpload;
+      if(e.target.files.length)stageFiles(gallery,Array.from(e.target.files),destination,artist,done);
+    };
+    $('revert').onclick=()=>{
+      if(!confirm('Discard all unpublished changes and photos in this draft?'))return;
+      D.revert();ui.renderAll();autosave();notice('Draft discarded.');
+    };
+    $('save').onclick=review;
+    $('publish-dialog').oncancel=e=>{if(busy)e.preventDefault();};
+    $('confirm-save').onclick=publish;
+    $('edit-again').onclick=()=>$('publish-dialog').close();
+    $('view-draft').onclick=preview;
+    $('preview-route').onchange=previewPage;
+    $('preview-size').onclick=()=>{
+      $('preview-size').textContent=$('preview-frame').classList.toggle('narrow')?'Full width':'Phone view';
+    };
+    $('preview-close').onclick=()=>$('preview-dialog').close();
+    $('preview-dialog').onclose=()=>{
+      window.ILYPreview=null;
+      $('preview-frame').removeAttribute('srcdoc');
+      $('preview-frame').src='about:blank';
+    };
+  }
+  return {start,bind,refresh,navigate,dirty,canStage,stageFiles,portrait,portraitPicker,
+    portfolioLink,visibility,album,nameArtist,setReminder:fn=>{reminder=fn;}};
+};

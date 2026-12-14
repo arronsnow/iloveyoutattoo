@@ -37,8 +37,13 @@ function repoPath(env) {
   return `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}`;
 }
 
-export async function readFile(env, path) {
-  const branch = env.GITHUB_BRANCH || 'main';
+export async function head(env) {
+  const ref = await gh(env, repoPath(env) + '/git/ref/heads/' + (env.GITHUB_BRANCH || 'main'));
+  return ref.object.sha;
+}
+
+export async function readFile(env, path, ref) {
+  const branch = ref || env.GITHUB_BRANCH || 'main';
   const res = await fetch(
     `${API}${repoPath(env)}/contents/${encodeURI(path)}?ref=${branch}`,
     { headers: headers(env.GITHUB_TOKEN) }
@@ -56,17 +61,21 @@ export async function readFile(env, path) {
   files: { 'data/site.json': { content, encoding } }
          encoding is 'utf-8' for text or 'base64' for binary (images).
 */
-export async function commitFiles(env, files, message, author) {
+export async function commitFiles(env, files, message, author, revision) {
   const branch = env.GITHUB_BRANCH || 'main';
   const base = repoPath(env);
 
-  const ref = await gh(env, `${base}/git/ref/heads/${branch}`);
-  const headSha = ref.object.sha;
+  const headSha = revision || await head(env);
   const headCommit = await gh(env, `${base}/git/commits/${headSha}`);
 
   // one blob per file
   const entries = [];
   for (const [path, file] of Object.entries(files)) {
+    // Inline reviewed JSON in the tree. Only binary photos need a blob request.
+    if (revision && file.encoding === 'utf-8') {
+      entries.push({ path, mode: '100644', type: 'blob', content: file.content });
+      continue;
+    }
     const blob = await gh(env, `${base}/git/blobs`, {
       method: 'POST',
       body: JSON.stringify({ content: file.content, encoding: file.encoding || 'utf-8' })

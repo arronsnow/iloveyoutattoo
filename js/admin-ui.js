@@ -14,6 +14,10 @@
 
   var D = window.ILYData;
   var A = window.ILYAuth;
+  var desk = window.StudioDesk({ field, choices, el, esc, toast, reorderButtons, shrink,
+    renderAll, renderPhotos, renderGalleryPicker, renderArtists, renderCollections,
+    selectGallery: id => { currentGallery = id; },
+    gallery: () => currentGallery, validationError });
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, cls, html) {
@@ -184,6 +188,7 @@
 
       var head = el('div', 'adm-item-head');
       if (owner) head.appendChild(el('span', 'adm-handle', '&#8942;&#8942;'));
+      if (owner) head.append(desk.portrait(a));
       var nameEl = el('span', 'adm-name', esc(a.name || '(unnamed)'));
       head.appendChild(nameEl);
       head.appendChild(el('span', 'adm-meta', esc(a.role || '')));
@@ -198,6 +203,7 @@
         var del = el('button', 'adm-mini-btn danger', 'Remove');
         del.addEventListener('click', function () {
           if (!confirm('Remove ' + (a.name || 'this artist') + ' from the site?')) return;
+          D.removeDraftGallery(a.gallery);
           arr.splice(i, 1);
           D.touch();
           renderArtists();
@@ -210,18 +216,9 @@
 
       var two = el('div', 'adm-f2');
       two.appendChild(field(a, 'name', 'Name', {
-        onInput: function () { nameEl.textContent = a.name || '(unnamed)'; }
+        onInput: function () { nameEl.textContent = a.name || '(unnamed)'; desk.nameArtist(a); }
       }));
-      if (owner) {
-        two.appendChild(field(a, 'slug', 'Slug', { hint: 'used in the link: /team/#slug' }));
-      } else {
-        // changing it would be refused by the service, so show it plainly
-        var slugBox = el('div', 'adm-f');
-        slugBox.appendChild(el('label', null, 'Slug'));
-        slugBox.appendChild(el('div', 'adm-readonly', esc(a.slug || '')));
-        slugBox.appendChild(el('div', 'adm-hint', 'Your page address. Ask Jenni if this needs to change.'));
-        two.appendChild(slugBox);
-      }
+      if (owner) two.appendChild(desk.portraitPicker(a));
       body.appendChild(two);
 
       var two2 = el('div', 'adm-f2');
@@ -238,12 +235,7 @@
         textarea: true, rows: 6, join: true, hint: 'One paragraph per line.'
       }));
 
-      var two3 = el('div', 'adm-f2');
-      two3.appendChild(field(a, 'photo', 'Portrait file', { hint: 'Choose Profile portrait in Photos or type a file in images/artists/' }));
-      if (owner) {
-        two3.appendChild(el('div', 'adm-hint', a.gallery ? 'Gallery · ' + esc(a.gallery) : 'A gallery will be created on save.'));
-      }
-      body.appendChild(two3);
+      if (owner) body.append(desk.portfolioLink(a));
 
       row.appendChild(body);
       list.appendChild(row);
@@ -405,7 +397,7 @@
       if (tools) tools.hidden = true;
       return;
     }
-    if (tools) tools.hidden = A.isOffline();
+    if (tools) tools.hidden = A.isOffline() && !desk.canStage();
     const target = $('upload-to');
     const old = target.value;
     target.replaceChildren();
@@ -451,7 +443,7 @@
       frame.draggable = true;
 
       var img = el('img');
-      img.src = src;
+      img.src = D.media(src);
       img.loading = 'lazy';
       img.alt = '';
       frame.appendChild(img);
@@ -500,7 +492,7 @@
     $('photo-note').textContent = arr.length + ' photo' + (arr.length === 1 ? '' : 's') +
       '. Use the arrows to reorder, or drag them about on a computer. ' +
       'The X takes a photo off the site.' +
-      (A.isOffline() ? ' Adding photos needs the live site.' : '');
+      (A.isOffline() && !desk.canStage() ? ' Adding photos needs the live site.' : '');
 
     sortable(grid, '.adm-photo', arr, renderPhotos);   // drag still works with a mouse
   }
@@ -597,7 +589,7 @@
   function renderCollections() {
     if (!A.isOwner()) return;
     collection('events', 'event-list', (body, event, label) => {
-      body.append(field(event, 'name', 'Event name', { onInput: label }),
+      body.append(desk.visibility(event, 'Show this event'), field(event, 'name', 'Event name', { onInput: label }),
         choices(event, 'kind', 'Type', [['convention', 'Convention'], ['guest', 'Guest spot'], ['shop', 'Shop event']]));
       const dates = el('div', 'adm-f2');
       dates.append(field(event, 'start', 'First day', { type: 'date' }), field(event, 'end', 'Last day', { type: 'date' }));
@@ -617,16 +609,18 @@
         tag.append(box, a.name);
         people.append(tag);
       });
-      body.append(people);
+      body.append(people, desk.album('events', event));
     });
     collection('store', 'product-list', (body, item, label) => {
-      body.append(field(item, 'name', 'Item name', { onInput: label }),
+      body.append(desk.visibility(item, 'Show this item'), field(item, 'name', 'Item name', { onInput: label }),
         field(item, 'description', 'Description', { textarea: true, rows: 3 }),
         field(item, 'price', 'Display price (optional)'),
-        field(item, 'url', 'Hosted checkout link (HTTPS)', { hint: 'Use a product or payment page provided by your store.' }));
+        field(item, 'options', 'Sizes, colors or gift card amounts'),
+        field(item, 'fulfillment', 'Pickup, shipping or redemption details'),
+        field(item, 'url', 'Hosted checkout link (HTTPS)', { hint: 'Use a product or payment page provided by your store.' }), desk.album('store', item));
     });
     collection('aftercare', 'guide-list', (body, guide, label) => {
-      body.append(field(guide, 'title', 'Guide title', { onInput: label }),
+      body.append(desk.visibility(guide, 'Show this guide'), field(guide, 'title', 'Guide title', { onInput: label }),
         field(guide, 'subtitle', 'Short description'),
         field(guide, 'steps', 'Instructions', { join: true, textarea: true, rows: 10 }),
         field(guide, 'source', 'Reference link (HTTPS)'));
@@ -646,6 +640,7 @@
   function validationError() {
     const dirty = new Set(D.dirtyKeys());
     if (dirty.has('artists')) {
+      if (D.get('artists').some(a => a.ig && !/^@?[a-z0-9._]{1,30}$/i.test(a.ig))) return 'Use an Instagram username for each artist.';
       const ids = new Set();
       for (const a of D.get('artists')) {
         if (!a.name.trim() || !Studio.id(a.slug) || ids.has(a.slug)) return 'Each artist needs a name and a unique lowercase slug. Use letters, numbers and hyphens.';
@@ -665,6 +660,8 @@
       !g.title.trim() || !g.steps.length || (g.source && !Studio.link(g.source)))) return 'Check the title, instructions and reference link on each guide.';
     if (dirty.has('site')) {
       const s = D.get('site');
+      if (Object.values(s.social || {}).some(value => value && !Studio.link(value) && !/^http:\/\/(www\.)?facebook\.com\//i.test(value))) return 'Check your studio social links. Use full HTTPS addresses.';
+      if (s.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) return 'Check the studio email address.';
       if (s.guestForm && !Studio.link(s.guestForm, 'jotform.com')) return 'Use an HTTPS Jotform link or leave the guest form blank.';
       if (s.hours.some(h => !h.closed && !h.appointmentOnly && (!h.open.trim() || !h.close.trim()))) return 'Enter both walk-in times or select By appointment.';
     }
@@ -754,9 +751,7 @@
     if (!s) return;
 
     f.appendChild(field(s, 'name', 'Shop name'));
-    f.appendChild(field(s, 'guestForm', 'Guest artist Jotform URL', {
-      hint: 'This form appears above the guest photos. Leave blank for email only.'
-    }));
+    f.appendChild(field(s, 'appointmentNote', 'Appointment and walk-in note', { textarea: true, rows: 2 }));
 
     var two = el('div', 'adm-f2');
     two.appendChild(field(s, 'phone', 'Phone', { hint: 'the tel: link follows this automatically' }));
@@ -882,15 +877,7 @@
 
   /* ── save bar ── */
   function refreshDirty() {
-    var keys = D.dirtyKeys();
-    var lbl = $('dirty');
-    var has = keys.length > 0;
-    lbl.textContent = has
-      ? keys.length + ' unsaved change' + (keys.length === 1 ? '' : 's')
-      : 'No unsaved changes';
-    lbl.className = 'adm-dirty' + (has ? '' : ' clean');
-    $('save').disabled = !has || $('photo-file').disabled;
-    $('revert').disabled = !has || $('photo-file').disabled;
+    desk.dirty();
   }
 
   function renderAll() {
@@ -903,6 +890,7 @@
     renderHours();
     renderSections();
     renderTheme();
+    desk.refresh();
     refreshDirty();
   }
 
@@ -910,7 +898,7 @@
      this just keeps the admin from offering it. */
   function applyRole() {
     var owner = A.isOwner();
-    var ownerOnly = ['events', 'store', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
+    var ownerOnly = ['overview', 'schedule', 'guests', 'fresh', 'events', 'store', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
 
     document.querySelectorAll('#nav button').forEach(function (b) {
       var panel = b.getAttribute('data-panel');
@@ -960,6 +948,7 @@
         var panel = b.getAttribute('data-panel');
         $('p-' + panel).classList.add('on');
 
+        desk.navigate(panel);
         if (panel === 'photos' && !$('photo-file').disabled) { renderGalleryPicker(); renderPhotos(); }
         if (panel === 'events') renderCollections();
         // these two read from the service, so fetch when opened
@@ -972,7 +961,11 @@
     if (pick) {
       pick.addEventListener('change', function () {
         var files = Array.prototype.slice.call(pick.files || []);
-        if (files.length) uploadPhotos(files);
+        if (!files.length) return;
+        if (desk.canStage()) {
+          pick.value = '';
+          desk.stageFiles(currentGallery, files, $('upload-to').value);
+        } else uploadPhotos(files);
       });
     }
 
@@ -996,13 +989,13 @@
       { name: '', kind: 'shop', city: '', start: '', end: '', artists: [] });
     $('product-add').onclick = () => addEntry('store', 'product-list',
       { name: '', description: '', price: '', url: '' });
-    $('reminder').onclick = downloadReminder;
+    desk.setReminder(downloadReminder);
 
     $('artist-add').addEventListener('click', function () {
       var arr = D.get('artists');
       if (!arr) return;
       arr.push({
-        slug: '', name: 'New artist', photo: '', ig: '',
+        slug: '', name: '', photo: '', ig: '',
         role: 'Resident Artist', style: '', gallery: '', bio: []
       });
       D.touch();
@@ -1020,35 +1013,7 @@
       renderReviews();
     });
 
-    $('save').addEventListener('click', function () {
-      const problem = validationError();
-      if (problem) { toast(problem, true); return; }
-      $('save').disabled = true;
-      D.save().then(function (res) {
-        if (res.mode === 'download') {
-          toast('Downloaded ' + res.count + ' file' +
-                (res.count === 1 ? '' : 's') + ' - commit them to publish');
-        } else if (res.mode === 'noop') {
-          toast('Nothing to save');
-        } else {
-          toast('Published. The site updates in a minute or two.');
-        }
-        renderGalleryPicker();
-        renderArtists();
-        refreshDirty();
-      }).catch(function (e) {
-        toast('Save failed: ' + e.message, true);
-        refreshDirty();
-      });
-    });
-
-    $('revert').addEventListener('click', function () {
-      if (!confirm('Discard all unsaved changes?')) return;
-      D.revert();
-      renderAll();
-      toast('Reverted');
-    });
-
+    desk.bind();
     D.onChange(refreshDirty);
 
     window.addEventListener('beforeunload', function (e) {
@@ -1060,10 +1025,15 @@
       // falls back to downloading the changed files
       if (!A.isOffline()) D.backend = A.backend;
 
-      applyRole();
+      $('workspace').inert = true;
+      $('nav').inert = true;
       return D.loadAll();
-    }).then(function () {
+    }).then(async function () {
+      applyRole();
+      await desk.start();
       renderAll();
+      $('workspace').inert = false;
+      $('nav').inert = false;
     }).catch(function (e) {
       toast('Could not load site data: ' + e.message, true);
     });

@@ -19,30 +19,36 @@ npx serve .
 
 ---
 
-## Studio editing
+## Studio manager
 
-Use the gear at the foot of the site to open **Admin**. In the local preview, saves download JSON and uploads are disabled. With the live service, **Save changes** commits edited data to the configured publishing branch. Photo uploads commit as soon as they finish. Use only photos and text approved for public display. Removing a photo from the page leaves the underlying file in Git.
+Open **/admin/** from the gear at the foot of the site. Owners can edit the public website without changing code. The overview links to missing information and common tasks.
+
+1. Edit any combination of sections. Owner changes and selected images stay in a draft on this device. On supported browsers the editor offers to restore unfinished work when you sign in again with the same account. The device should be trusted. A shared computer can retain draft content. Clearing site data removes it.
+2. Choose **Preview site**. Switch pages or use **Phone view** to check the draft. Close the preview to keep editing.
+3. Choose **Review changes** and check the list. **Publish changes** sends the selected photos and content as one website update. Closing the dialog keeps the draft. **Discard** removes unpublished edits.
+4. Wait for GitHub Pages to rebuild. If another editor updated the same records first, the editor reports a conflict and keeps your work open. Compare against a fresh copy before reapplying any overlapping edits.
+
+The local developer preview downloads JSON. The separate offline demo applies changes only in the demo tab. Staff access changes and password updates take effect through the existing service separately. Artist logins retain immediate uploads to their assigned galleries. Only publish approved images. Removing a gallery entry leaves the original file in Git history.
 
 | Task | Where to go |
 | --- | --- |
-| Add an artist | In **Artists**, enter the name and a unique lowercase slug like `alex-smith`. Save to create an empty gallery. The menu, team and booking page share this list. Keep slugs stable for links and staff accounts. |
-| Set Fresh Ink order | Reorder **Artists**. Each artist with current work gets one tile showing the first current photo. Upload the latest piece or move it to the front. An optional Instagram post URL overrides the artist profile link. There is no automatic Instagram import. |
-| Set hours | In **Opening hours**, choose walk-in hours, by appointment or closed for each day. In **Artists**, fill in individual schedules and walk-in policies. Blank profile fields are hidden. |
-| Add flash and portraits | In **Photos**, select an artist and choose the upload destination. Use **Hold for portrait selection** for a headshot, then choose **Profile portrait** on the image and save. **Off portfolio** only affects display. The file remains public. |
-| Update the shop wall | In **Photos**, select **The shop**. New uploads lead the grid. Reorder with the arrows or by dragging. All entries are accessible in batches of 30. |
-| Add guests | In **Photos**, choose **Guest artists**. Add the photo, name, Instagram handle and visit details. Pictures without a handle have no link. **Details** holds the Jotform URL. The current studio appointment form is temporary. The email link accepts guest inquiries. |
-| Manage events | In **Events**, add the name, dates, location and participating artists. Repeat the date for a one-day event. Save, then use **Photos → Events** and choose the event before uploading. The first assigned photo opens the album. Past dates move to the archive using Maryville time. |
-| Manage the store | Add the item, price and hosted checkout URL in **Store**. A blank URL gives visitors an email inquiry link. Save, then assign images in **Photos → Store**. The first assigned photo appears. The checkout provider handles payments, fulfillment settings and gift card issuance. |
-| Review aftercare | Use **Aftercare** to review the three tattoo guides and the piercing guide with the team. The fourth guide is on **Piercing**. Keep each step on a separate line. |
-| Schedule a review | In **Details**, download the monthly calendar file and import it once. It repeats on the first of each month starting next month. |
+| Update the roster | In **The team**, add or edit the name, bio, style, role and Instagram username. Use **Change portrait** to upload directly. New page addresses and gallery IDs are generated automatically. Reordering changes the menu and team page. |
+| Set hours | Use **Artist schedules** for the entire roster. Use **Shop hours** for each day’s walk-in times. Change the general appointment note in **Studio details**. |
+| Feature work | In **Fresh Ink**, pick an image or leave the first current work photo selected. Use the arrows for a custom homepage order. Add an optional Instagram post URL. This is a manual link, with the artist’s profile as the default. |
+| Guest spots | **Guest artists** lets you replace the temporary studio Jotform, add guest photos, search by name, and edit names, handles and visit details. Blank handles keep the photo unlinked. Select **Skip link** to clear the reminder. |
+| Shop and artist photos | Use **Photo galleries** to upload and reorder. Assign work to Current work or Available flash & art. The shop wall shows the latest uploads first in groups of 30. Off portfolio hides a file from the grid only. |
+| Events | Enter dates, location, links and attending artists in **Events**. Enter the same date twice for a one-day event. Add photos directly to the event and choose the cover. Visitors can open the whole album. Dates move to the archive on Maryville time. |
+| Products | **Store** supports prices, sizes, fulfillment details, images, visibility and a hosted checkout URL. Leave the URL empty to collect email inquiries. The payment provider handles transactions, inventory and gift cards. |
+| Care guides | Review each draft with the studio, edit one step per line and choose whether it appears. The fourth guide is on **Piercing**. |
+| Reminders | Import the calendar file from **Overview** once. The review repeats on the first of each month. |
 
 ## Release and testing
 
-- Run `cd worker` and `npm test` with a current Node.js release. The suite includes a simulated GitHub upload, roster checks and gallery order tests.
-- Use the local preview above and open `/admin/` for the owner view or `/admin/?as=gia` for an artist preview. Visit `/team/#zoie/piercing` and `/piercing/#aftercare` to check the two piercing entry points.
-- Before rollout, confirm the aftercare text and walk-in hours, review the example shop listings and check for newer staff edits to the JSON files.
-- Deploy the updated [admin Worker](worker/README.md) against the existing configuration before releasing the static pages. The Worker handles UTF-8 correctly and saves upload destinations with the image. Existing clients may omit the destination. Merging the static files alone does not deploy the Worker.
-- After release, check a staff sign-in, an approved upload, the public gallery and the Jotform embeds. The guest form and product URLs can be updated later from Admin.
+- Use a current Node.js release. From `worker/`, run `npm test`. Automated coverage includes owner-only publishing, stale edits, draft recovery and photo metadata. The suite uses mocked GitHub calls.
+- For local development serve the root directory over localhost and open `/admin/`. Use `/admin/?as=gia` to check an artist view. Live accounts require the configured Worker.
+- Before rollout, confirm the care guides, walk-in hours and starter merchandise. Compare newer staff edits to the content files before merging.
+- Deploy the [updated admin Worker](worker/README.md) to the existing installation first. It must accept the new owner-only `POST /publish` request and preserve existing sign-ins and artist routes. Publishing the static site alone cannot upgrade the Worker.
+- Release the reviewed static pages and verify a real owner login, a small approved update, the resulting public pages and Jotform links. Account and billing changes are unnecessary for this release.
 
 ## Content files
 
@@ -106,7 +112,7 @@ content.
 
 ## Staff access
 
-The [Worker](worker/README.md) stores staff logins. Owners can manage accounts and site content. Artists can edit their profile and assigned galleries. After saving a new artist, use **Logins** to assign the matching profile and galleries. The profile and gallery IDs may differ.
+The [Worker](worker/README.md) stores staff logins. Owners can manage accounts and site content. Artists can edit their profile and assigned galleries. After saving a new artist, use **Staff access** to assign the matching profile and galleries. The profile and gallery IDs may differ.
 
 ## Customizing Colors & Fonts
 

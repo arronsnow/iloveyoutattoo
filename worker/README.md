@@ -20,6 +20,12 @@ Nothing here is a framework and there are no dependencies.
 
 Run the tests with `npm test` from this directory. They use local fixtures and simulated GitHub responses.
 
+## Owner updates
+
+The owner editor sends a single authenticated `POST /publish` with serialized content files, expected previous JSON and any new image data. The Worker checks the expected data at a single Git revision, writes images as blobs and creates a tree with the new content. The final non-forced reference update publishes the batch together. The public site still refreshes through GitHub Pages. When the server responds with a conflict, keep the editor open and compare the latest content before reapplying.
+
+The existing `/save` and `/upload` routes remain for older clients and artists. Deploy the updated Worker before the static admin. Preserve the existing user namespace, secrets, origin and publishing branch. Before using a test deployment, give it an isolated repository target and staff namespace.
+
 ## Deploying it
 
 You need a Cloudflare account and a GitHub token. Roughly 10 minutes.

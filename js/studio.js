@@ -104,7 +104,10 @@
       apply.textContent = studioForm ? 'Studio appointment form ↗' : 'Open guest form in new tab ↗';
       const frame = element('iframe', 'guest-form');
       frame.title = studioForm ? 'Tattoo appointment request' : 'Guest artist spot request';
-      frame.src = studioForm ? url + '?appEmbedded=1' : url;
+      if (window.ILYTPreview) {
+        frame.srcdoc = '<p style="padding:2rem;font:16px system-ui">Jotform is disabled while previewing changes.</p>';
+        frame.style.height = '120px';
+      } else frame.src = studioForm ? url + '?appEmbedded=1' : url;
       byId('guest-request').after(frame);
     } else {
       apply.href = email(site, 'Guest spot request');
@@ -128,8 +131,10 @@
     const root = byId('care-guides');
     const piercing = root.hasAttribute('data-piercing');
     const guides = await Studio.read('aftercare');
+    const visible = guides.filter((g, i) => g.hidden !== true && (piercing ? i === 3 : i < 3));
+    if (!visible.length) return;
     root.replaceChildren();
-    guides.filter((g, i) => piercing ? i === 3 : i < 3).forEach((g, i) => {
+    visible.forEach((g, i) => {
       const panel = element('details', 'care-guide');
       panel.open = i === 0;
       const heading = element('summary');
@@ -147,13 +152,15 @@
       Studio.read('store'), Studio.gallery('store').catch(() => []), window.studioSite
     ]);
     const root = byId('store-list');
-    if (!products.length) return;
+    if (!products.some(p => !p.hidden)) return;
     root.replaceChildren();
-    products.forEach(p => {
+    products.filter(p => !p.hidden).forEach(p => {
       const card = element('article', 'goods-item');
       const photo = photos.find(ph => ph.productId === p.id);
       if (photo) card.append(image(photo.src, p.name));
       card.append(element('h2', '', p.name), element('p', '', p.description));
+      if (p.options) card.append(element('p', 'item-options', p.options));
+      if (p.fulfillment) card.append(element('p', 'item-fulfillment', p.fulfillment));
       if (p.price) card.append(element('strong', '', p.price));
       const url = Studio.link(p.url);
       const link = element('a', 'section-link', url ? 'Shop now ↗' : 'Ask the shop →');

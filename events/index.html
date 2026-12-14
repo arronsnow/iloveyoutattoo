@@ -447,7 +447,7 @@
 
     // Split by whether the event has finished
     var upcoming = [], past = [], guests = [];
-    EVENTS.forEach(function (ev) {
+    EVENTS.filter(ev => !ev.hidden).forEach(function (ev) {
       var e = parse(ev.end);
       if (e >= today) {
         (ev.kind === 'guest' ? guests : upcoming).push(ev);

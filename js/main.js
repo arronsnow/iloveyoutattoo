@@ -40,7 +40,7 @@ if ('IntersectionObserver' in window) {
 if (window.Studio) {
   window.studioArtists = Studio.read('artists').then(list =>
     list.filter(a => a.name && Studio.id(a.slug)));
-  window.studioArtists.then(artists => {
+  window.studioArtists.then(async artists => {
     const menu = document.querySelector('.nav-dropdown-menu-inner');
     if (menu && artists.length) {
       menu.replaceChildren(...artists.map(a => {
@@ -56,13 +56,13 @@ if (window.Studio) {
     const grid = document.getElementById('showcase-grid');
     if (!grid) return;
     // Append the tiles in admin order, regardless of network timing.
-    for (const a of artists) {
+    for (const a of Studio.homeOrder(artists, await window.studioSite || {})) {
       const tile = document.createElement('a');
       tile.className = 'showcase-item';
       tile.hidden = true;
       grid.append(tile);
       Studio.gallery(a.gallery || a.slug).then(photos => {
-        const latest = photos.find(p => !p.kind || p.kind === 'work');
+        const latest = Studio.featured(a, photos);
         if (!latest) return;
         const url = Studio.instagram(latest.instagram || a.ig);
         tile.href = url || '/team/#' + a.slug;

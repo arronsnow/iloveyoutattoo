@@ -39,6 +39,56 @@ window.ILYData = (function () {
   var cache = {};      // key -> parsed JSON
   var original = {};   // key -> pristine JSON string, for dirty checks
   var listeners = [];
+  var staged = {};
+  var justPublished = {};
+  function media(src) { return staged[src] || justPublished[src] || src; }
+  function stage(src, url) { staged[src] = url; }
+  function createGallery(id, title) {
+    if (get('gallery:' + id)) throw new Error('Gallery already exists.');
+    cache['gallery:' + id] = { id, title, photos: [] };
+    GALLERIES.push(id);
+  }
+  function removeDraftGallery(id) {
+    var key = 'gallery:' + id;
+    if (!cache[key] || original[key]) return;
+    delete cache[key];
+    GALLERIES.splice(GALLERIES.indexOf(id), 1);
+  }
+  function storageDoc(k, value) {
+    const doc = JSON.parse(JSON.stringify(value));
+    if (k.startsWith('gallery:')) doc.photos = Studio.order(k.slice(8), doc.photos);
+    return doc;
+  }
+  function currentDocs() {
+    return Object.fromEntries(Object.entries(cache).map(([k, doc]) => [path(k), storageDoc(k, doc)]));
+  }
+  function photosInUse() {
+    const active = new Set();
+    for (const key of Object.keys(cache)) {
+      if (key.startsWith('gallery:')) cache[key].photos.forEach(p => active.add(Studio.photo(p).src));
+    }
+    return Object.fromEntries(Object.entries(staged).filter(([path]) => active.has(path)));
+  }
+  function baseline(key) {
+    return original[key] ? JSON.parse(original[key]) : null;
+  }
+  function draft() {
+    const entries = dirtyKeys().map(key => ({ key, base: original[key] ?? null, value: cache[key] }));
+    return { entries, images: photosInUse() };
+  }
+  function restore(d) {
+    if (!d || !Array.isArray(d.entries) || !d.entries.length) return;
+    if (d.entries.some(item => item.base !== (original[item.key] ?? null) ||
+      (!original[item.key] && !/^gallery:[a-z0-9-]+$/.test(item.key)))) {
+      throw new Error('The website changed since this draft was saved. It has been kept separate.');
+    }
+    for (const item of d.entries) {
+      if (item.base === null) createGallery(item.key.slice(8), item.value.title);
+      cache[item.key] = item.value;
+    }
+    staged = d.images || {};
+    touch();
+  }
 
   function path(key) {
     if (FILES[key]) return FILES[key];
@@ -114,7 +164,9 @@ window.ILYData = (function () {
     var files = {};
     var snapshot = {};
     var created = [];
+    var expected = {};
     keys.forEach(function (k) {
+      expected[path(k)] = original[k] ? storageDoc(k, baseline(k)) : null;
       snapshot[k] = JSON.stringify(cache[k]);
       var doc = JSON.parse(snapshot[k]);
       if (k.startsWith('gallery:')) doc.photos = Studio.order(k.slice(8), doc.photos);
@@ -127,6 +179,7 @@ window.ILYData = (function () {
           var manifest = { id: id, title: artist.name, photos: [] };
           artist.gallery = id;
           created.push({ artist: cache[k][i], doc: manifest });
+          expected[path('gallery:' + id)] = null;
           files[path('gallery:' + id)] = JSON.stringify(manifest, null, 2) + '\n';
         });
         snapshot[k] = JSON.stringify(doc);
@@ -134,8 +187,10 @@ window.ILYData = (function () {
       files[path(k)] = JSON.stringify(doc, null, 2) + '\n';
     });
 
+    const images = photosInUse();
+    if (!api.backend && Object.keys(images).length) throw new Error('Photo publishing needs the admin service.');
     var send = (api.backend && typeof api.backend.commit === 'function')
-      ? api.backend.commit(files)
+      ? api.backend.commit(files, { expected, images })
       : downloadFallback(files);
 
     return Promise.resolve(send).then(function (res) {
@@ -147,6 +202,8 @@ window.ILYData = (function () {
         original[key] = JSON.stringify(item.doc);
       });
       keys.forEach(function (k) { original[k] = snapshot[k]; });
+      Object.assign(justPublished, images);
+      staged = {};
       touch();
       return res || { mode: 'saved', count: keys.length };
     });
@@ -162,11 +219,14 @@ window.ILYData = (function () {
   }
 
   function revert() {
+    staged = {};
+    GALLERIES.slice().forEach(removeDraftGallery);
     Object.keys(original).forEach(function (k) { cache[k] = JSON.parse(original[k]); });
     touch();
   }
 
   var api = {
+    draft, restore, baseline, currentDocs, stage, media, photosInUse, createGallery, removeDraftGallery,
     FILES: FILES,
     GALLERIES: GALLERIES,
     load: load,

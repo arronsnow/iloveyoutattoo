@@ -36,5 +36,14 @@ window.Studio = (() => {
     if (/^[a-z0-9._]{1,30}$/i.test(handle)) return 'https://www.instagram.com/' + handle + '/';
     return link(handle, 'instagram.com');
   }
-  return { read, gallery, id, photo, order, link, instagram };
+  function featured(artist, photos) {
+    const work = photos.map(photo).filter(p => !p.kind || p.kind === 'work');
+    return work.find(p => p.src === artist.featuredPhoto) || work[0];
+  }
+  function homeOrder(artists, site) {
+    const order = site.freshOrder || [];
+    const rank = a => order.includes(a.slug) ? order.indexOf(a.slug) : order.length;
+    return artists.slice().sort((a, b) => rank(a) - rank(b));
+  }
+  return { read, gallery, id, photo, order, link, instagram, featured, homeOrder };
 })();
