@@ -7,6 +7,7 @@
 <title>Admin - I Love You Tattoo</title>
 <link rel="stylesheet" href="/css/main.css">
 <link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/css/catalog-art.css">
 <link rel="stylesheet" href="/admin/studio.css">
 <script src="/js/theme.js"></script>
 </head>
@@ -158,10 +159,18 @@
         <div class="adm-list" id="event-list"></div>
       </section>
       <section class="adm-panel" id="p-store">
-        <h2>Store</h2>
-        <p class="adm-sub">Choose which items to show and add photos. A checkout link sends shoppers to your payment provider. Leave it blank for email inquiries.</p>
-        <button class="adm-btn" id="product-add">+ Add item</button>
+        <div class="stock-title">
+          <h2>Store</h2>
+          <button class="adm-btn primary" id="product-add">+ Add item</button>
+        </div>
+        <p class="adm-sub">Manage products and gift cards. Update quantities here after sales or restocks. Your checkout provider handles payments and final availability.</p>
+        <div class="stock-tools">
+          <div id="product-filters" role="group" aria-label="Filter store items"></div>
+          <input type="search" id="product-find" placeholder="Find a product" aria-label="Find a product">
+        </div>
         <div class="adm-list" id="product-list"></div>
+        <p class="adm-note" id="product-empty" hidden>No items match this view.</p>
+        <p class="adm-hint stock-foot">Low stock means 1 to 3 remaining. Sold out lists items with no available options. Stock counts and hidden listings remain in the public catalog data.</p>
       </section>
       <section class="adm-panel" id="p-aftercare">
         <h2>Aftercare</h2>
@@ -257,6 +266,9 @@
 <script src="/js/content.js"></script>
 <script src="/js/admin-data.js"></script>
 <script src="/js/admin-people.js"></script>
+<script src="/js/catalog.js"></script>
+<script src="/js/catalog-art.js"></script>
+<script src="/js/admin-store.js"></script>
 <script src="/js/admin-changes.js"></script>
 <script src="/js/admin-studio.js"></script>
 <script src="/js/admin-ui.js"></script>

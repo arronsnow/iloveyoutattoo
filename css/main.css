@@ -909,11 +909,6 @@ body:has(.studio-view[open]) { overflow: hidden; }
 .care-guide li::marker { color: var(--gold-lt); }
 .care-note { margin-block: 24px; color: var(--cream); }
 #care-guides[data-piercing] { margin-top: 24px; }
-.goods { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr)); gap: 22px; }
-.goods-item { display: flex; flex-direction: column; gap: 16px; border-top: 2px solid var(--gold); background: var(--bg2); padding: 28px; overflow-wrap: anywhere; }
-.goods-item img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-.goods-item h2 { color: var(--cream); font: 700 28px var(--font-display); }
-.goods-item a { margin-top: auto; align-self: start; }
 @media (min-width: 901px) and (max-width: 1080px) {
   #main-nav { padding-inline: 20px; }
   .nav-links { gap: 14px; }

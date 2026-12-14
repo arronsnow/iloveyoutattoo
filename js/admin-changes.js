@@ -6,7 +6,7 @@ window.StudioChanges = (() => {
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const labels = {ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
     guestForm:'Guest request form', featuredPhoto:'Featured photo', hidden:'Visibility',
-    appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', url:'Link'};
+    appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', url:'Link', stock:'Quantity', variants:'Options', category:'Product type'};
   function changedFields(before, after) {
     return [...new Set([...Object.keys(before), ...Object.keys(after)])]
       .filter(key => !equal(before[key], after[key]))
@@ -42,7 +42,7 @@ window.StudioChanges = (() => {
     if (!before || !after) return details;
     function compare(label, was, now) {
       if ((was ?? '') !== (now ?? '')) {
-        details.push({label, was: String(was || 'Not set'), now: String(now || 'Not set')});
+        details.push({label, was: String(was === 0 ? 0 : was || 'Not set'), now: String(now === 0 ? 0 : now || 'Not set')});
       }
     }
     if (key === 'site') {
@@ -55,9 +55,15 @@ window.StudioChanges = (() => {
         if (old) compare(day.day, hours(old), hours(day));
       }
     }
+    if (key === 'store') {
+      const describe = p => [p.name, p.price, p.hidden ? 'Hidden' : 'Visible', p.url].filter(Boolean).join(' · ');
+      const oldIds = new Set(before.map(p=>p.id)), newIds = new Set(after.map(p=>p.id));
+      for (const item of after) if (!oldIds.has(item.id)) compare('New item','Unlisted',describe(item));
+      for (const item of before) if (!newIds.has(item.id)) compare('Removed item',describe(item),'Unlisted');
+    }
     const fields = {
       artists: {hours:'Hours', walkIns:'Walk-ins', ig:'Instagram', style:'Style'},
-      store: {price:'Price', url:'Checkout', options:'Options'},
+      store: {price:'Price', url:'Checkout', stock:'Quantity', options:'Details'},
       events: {start:'First day', end:'Last day', city:'Location'},
       'gallery:guests': {ig:'Instagram', info:'Visit details'}
     }[key];
@@ -69,6 +75,17 @@ window.StudioChanges = (() => {
         const old = previous.get(id(row));
         if (!old) continue;
         const name = row.name || row.caption || 'Guest';
+        if (key === 'store') {
+          compare(name + ' · Visibility',old.hidden ? 'Hidden' : 'Visible',row.hidden ? 'Hidden' : 'Visible');
+          const variant = v => [v.label, v.stock === '' || v.stock == null ? 'Untracked' : v.stock + ' in stock', v.url].filter(Boolean).join(' · ');
+          const previousOptions = new Map((old.variants || []).map(v => [v.id,v]));
+          for (const current of row.variants || []) {
+            const earlier = previousOptions.get(current.id);
+            compare(name + ' · Option', earlier ? variant(earlier) : 'Added', variant(current));
+            previousOptions.delete(current.id);
+          }
+          for (const v of previousOptions.values()) compare(name + ' · Option', variant(v), 'Removed');
+        }
         for (const [field,label] of Object.entries(fields)) {
           compare(name + ' · ' + label, old[field], row[field]);
         }

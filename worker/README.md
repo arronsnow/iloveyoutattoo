@@ -28,6 +28,10 @@ The owner editor sends a single authenticated `POST /publish` with serialized co
 
 The existing `/save` and `/upload` routes remain for older clients and artists. Deploy the updated Worker before the static admin. Preserve the existing user namespace, secrets, origin and publishing branch. Before using a test deployment, give it an isolated repository target and staff namespace.
 
+## Store listings
+
+Keep the repository's `js/catalog.js` file available when building the Worker from `worker/`. Both the site and Worker use it for stock, gift amounts and hosted link validation. The owner routes validate `data/store.json` before writing. No payment keys are used. Store images and listing changes publish in the same update as other owner changes.
+
 ## Reviewing and undoing a publish
 
 Owners can use `GET /history` to list studio edits from the 30 most recent commits touching `data` on the configured branch. The service filters by the existing studio, site edit and photo upload messages. `GET /history/:sha` verifies the selection against that list and reads the allowed JSON files at the commit and its parent. Both routes are read-only. Existing repository access and account settings are sufficient.

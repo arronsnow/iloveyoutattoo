@@ -18,6 +18,7 @@
     renderAll, renderPhotos, renderGalleryPicker, renderArtists, renderCollections,
     selectGallery: id => { currentGallery = id; },
     gallery: () => currentGallery, validationError });
+  const storeEditor = window.StudioStoreEditor({field,choices,desk,reorderButtons});
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, cls, html) {
@@ -622,14 +623,7 @@
       });
       body.append(people, desk.album('events', event));
     });
-    collection('store', 'product-list', (body, item, label) => {
-      body.append(desk.visibility(item, 'Show this item'), field(item, 'name', 'Item name', { onInput: label }),
-        field(item, 'description', 'Description', { textarea: true, rows: 3 }),
-        field(item, 'price', 'Display price (optional)'),
-        field(item, 'options', 'Sizes, colors or gift card amounts'),
-        field(item, 'fulfillment', 'Pickup, shipping or redemption details'),
-        field(item, 'url', 'Hosted checkout link (HTTPS)', { hint: 'Use a product or payment page provided by your store.' }), desk.album('store', item));
-    });
+    storeEditor.render();
     collection('aftercare', 'guide-list', (body, guide, label) => {
       body.append(desk.visibility(guide, 'Show this guide'), field(guide, 'title', 'Guide title', { onInput: label }),
         field(guide, 'subtitle', 'Short description'),
@@ -659,12 +653,15 @@
         if (a.gallery && !Studio.id(a.gallery)) return 'Check the gallery ID for ' + a.name;
       }
     }
-    for (const key of ['events', 'store']) {
-      if (!dirty.has(key)) continue;
-      for (const item of D.get(key)) {
-        if (!item.name.trim()) return 'Enter a name for each entry in ' + key + '.';
+    if (dirty.has('store')) {
+      const issue = StudioCatalog.check(D.get('store'));
+      if (issue) return issue;
+    }
+    if (dirty.has('events')) {
+      for (const item of D.get('events')) {
+        if (!item.name.trim()) return 'Enter a name for each event.';
         if (item.url && !Studio.link(item.url)) return 'Enter an HTTPS link for ' + item.name;
-        if (key === 'events' && (!item.start || !item.end || item.end < item.start)) return 'Check both dates for ' + item.name;
+        if (!item.start || !item.end || item.end < item.start) return 'Check both dates for ' + item.name;
       }
     }
     if (dirty.has('aftercare') && D.get('aftercare').some(g =>
@@ -998,8 +995,7 @@
 
     $('event-add').onclick = () => addEntry('events', 'event-list',
       { name: '', kind: 'shop', city: '', start: '', end: '', artists: [] });
-    $('product-add').onclick = () => addEntry('store', 'product-list',
-      { name: '', description: '', price: '', url: '' });
+    storeEditor.bind();
     desk.setReminder(downloadReminder);
 
     $('artist-add').addEventListener('click', function () {

@@ -122,7 +122,8 @@ window.StudioDesk = function (ui) {
     const guestCount = photos('guests').filter(p => !Studio.photo(p).ig && !Studio.photo(p).skipLink).length;
     const noSchedule = team().filter(a => !a.hours || !a.walkIns).length;
     const noPortrait = team().filter(a => !a.photo).length;
-    const products = items('store').filter(p => !p.hidden && !p.url).length;
+    const products = items('store').filter(p => !p.hidden && !StudioCatalog.soldOut(p) &&
+      StudioCatalog.rows(p).some(row => StudioCatalog.available(row) && !StudioCatalog.checkout(row.url || p.url))).length;
     const archived = items('events').filter(e => !e.hidden && !photos('events').some(p => p.eventId === e.id)).length;
     const formMissing = !studio?.guestForm || studio.guestForm.includes('/app/251847711631154');
     const tasks = [
@@ -130,7 +131,7 @@ window.StudioDesk = function (ui) {
       ['artists', 'Profile photos', noPortrait, 'artists need a portrait'],
       ['guests', 'Guest Instagram links', guestCount, 'guest photos have no link'],
       ['guests', 'Guest request form', formMissing ? 1 : 0, 'dedicated form link to add'],
-      ['store','Checkout links', products,'items accept email inquiries only'],
+      ['store','Checkout links', products,'items have an email-only option'],
       ['events','Event albums', archived, 'events have no photos']
     ];
     for (const [key, title, count, detail] of tasks) {

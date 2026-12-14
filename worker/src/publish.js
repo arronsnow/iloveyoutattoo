@@ -1,5 +1,6 @@
 /* A single public revision for an owner's reviewed edits and images.
    An artist continues to use the separately scoped /save and /upload routes. */
+import '../../js/catalog.js';
 import { commitFiles, readFile, head } from './github.js';
 
 export const jsonKey = /^data\/(artists|site|theme|sections|reviews|events|store|aftercare|galleries\/[a-z0-9-]+)\.json$/;
@@ -30,6 +31,10 @@ export async function publish(env,user,body) {
     if (!jsonKey.test(p) || typeof text !== 'string' || !Object.hasOwn(expected,p)) return bad('Unexpected content type.');
     let doc;
     try { doc=JSON.parse(text); } catch { return bad('Check your edited content.'); }
+    if (p === 'data/store.json') {
+      const problem = globalThis.StudioCatalog.check(doc);
+      if (problem) return bad(problem);
+    }
     if (p.startsWith('data/galleries/')) {
       if (!Array.isArray(doc?.photos)) return bad('Invalid photo list.');
       for (const value of doc.photos) {

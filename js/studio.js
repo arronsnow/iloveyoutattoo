@@ -147,33 +147,9 @@
       root.append(panel);
     });
   }
-  async function store() {
-    const [products, photos, site] = await Promise.all([
-      Studio.read('store'), Studio.gallery('store').catch(() => []), window.studioSite
-    ]);
-    const root = byId('store-list');
-    if (!products.some(p => !p.hidden)) return;
-    root.replaceChildren();
-    products.filter(p => !p.hidden).forEach(p => {
-      const card = element('article', 'goods-item');
-      const photo = photos.find(ph => ph.productId === p.id);
-      if (photo) card.append(image(photo.src, p.name));
-      card.append(element('h2', '', p.name), element('p', '', p.description));
-      if (p.options) card.append(element('p', 'item-options', p.options));
-      if (p.fulfillment) card.append(element('p', 'item-fulfillment', p.fulfillment));
-      if (p.price) card.append(element('strong', '', p.price));
-      const url = Studio.link(p.url);
-      const link = element('a', 'section-link', url ? 'Shop now ↗' : 'Ask the shop →');
-      if (url) external(link, url);
-      else link.href = email(site, 'Shop inquiry — ' + p.name);
-      card.append(link);
-      root.append(card);
-    });
-  }
   if (byId('shop-grid')) shop().catch(() => byId('shop-count').textContent = 'Photos unavailable. Please try again later.');
   if (byId('guest-grid')) guests().catch(() => byId('guest-status').textContent = 'Guest photos unavailable. Try again later.');
   if (byId('care-guides')) care().catch(() => {});
-  if (byId('store-list')) store().catch(() => {});
   const piercingGrid = byId('piercing-grid');
   if (piercingGrid) Studio.gallery('zoie-piercing').then(photos => {
     if (!photos.length) piercingGrid.textContent = 'More work coming soon.';

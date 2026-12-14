@@ -166,6 +166,12 @@ export default {
         const prepared = {};
         for (const [p, content] of Object.entries(files)) {
           if (typeof content !== 'string') return json(env, { error: `bad content for ${p}` }, 400);
+          if (p === 'data/store.json' && user.role === 'owner') {
+            let error;
+            try { error = globalThis.StudioCatalog.check(JSON.parse(content)); }
+            catch { error = 'Check the product list.'; }
+            if (error) return json(env, {error}, 400);
+          }
           if (p.includes('..') || p.startsWith('/')) return json(env, { error: `bad path ${p}` }, 400);
           prepared[p] = { content, encoding: 'utf-8' };
         }
