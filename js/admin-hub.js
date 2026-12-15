@@ -130,6 +130,13 @@ window.StudioHub=(()=>{
       }
     }
     async function inspect(){
+      if (window.ILY_PAGES_EDITS && !window.ILY_FIREBASE && !A.isOffline()) {
+        mode.className='connection-state green';
+        mode.textContent='Live website';
+        paint({'Staff sign-in':'Signed in','Website':'GitHub Pages','Photo storage':'GitHub','Bookings':'See below'});
+        status.textContent='Review changes, then choose Publish changes to update iloveyou.tattoo. Allow a few minutes for the update. The separate Firebase test site does not sync with this website.';
+        return;
+      }
       if(!window.ILY_FIREBASE){
         const state=sample()?'Preview':'Not configured';
         paint({'Sign-in':state,'Firestore':state,'Storage':state,'Requests':state});
