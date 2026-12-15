@@ -49,6 +49,16 @@ for(const page of ['index.html','theme.html']){
 await build({entryPoints:[join(here,'session.js')],bundle:true,minify:true,target:'es2020',platform:'browser',
   define:{STUDIO_DEMO:String(demo)},outfile:join(site,'js/firebase-session.js')});
 if(hosted){
+  // Keep the live homepage's public Maps browser configuration across Hosting releases.
+  // Local checks do not need a connection. Stop a deployment if the asset cannot be preserved.
+  if(process.env.GCLOUD_PROJECT===project){
+    const response=await fetch('https://ilytattoo-staging.web.app/client-love.txt',{
+      redirect:'error',cache:'no-store',signal:AbortSignal.timeout(25000)
+    });
+    const browserKey=response.ok?(await response.text()).trim():'';
+    if(!/^AIza[\w-]{35}$/.test(browserKey))throw Error('Check the public Client Love configuration before deploying.');
+    await writeFile(join(site,'client-love.txt'),browserKey+'\n');
+  }
   await writeFile(join(site,'robots.txt'),'User-agent: *\nDisallow: /\n');
   await rm(join(site,'sitemap.xml'),{force:true});
 }

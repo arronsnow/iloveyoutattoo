@@ -8,6 +8,7 @@
     "public":"site", "ignore":["firebase.json","**/.*","**/node_modules/**"],
     "predeploy":["npm --prefix \"$PROJECT_DIR\" run build"],
     "headers":[
+      {"source":"/client-love.txt","headers":[{"key":"Access-Control-Allow-Origin","value":"https://iloveyou.tattoo"},{"key":"Cache-Control","value":"public,max-age=600"}]},
       {"source":"/initial-media/**","headers":[{"key":"Cache-Control","value":"public,max-age=86400"}]},
       {"source":"/thumbs/**","headers":[{"key":"Access-Control-Allow-Origin","value":"https://iloveyou.tattoo"},{"key":"Cache-Control","value":"public,max-age=86400"}]},
       {"source":"/images/**","headers":[{"key":"Cache-Control","value":"public,max-age=86400"}]},
