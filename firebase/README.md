@@ -27,6 +27,22 @@ The automated integration suite runs the exported HTTPS function on a local Expr
 
 For an interactive run, use `npm run emulators`. In another terminal in this directory run `npm run seed:demo` once. Use the temporary login printed in that terminal at [local Studio Manager](http://127.0.0.1:5000/admin/). The demo project ID is `demo-ily-studio`. Restarting without an import clears this data. Demo pages keep external customer services inactive.
 
+## Working with the free staging project
+
+The [Firebase project](https://console.firebase.google.com/project/ilytattoo-staging/overview) has the CLI alias `staging`. There is no production alias. The registered web app is **I Love You Tattoo – Studio Manager (Staging)**. The project uses email and password authentication and the default Standard Firestore database in `us-east1`. Keep the client rules locked. The local Node server reads and writes Firestore using the Admin SDK. The browser only receives the public app configuration and the signed-in user's session.
+
+**Choose the right rehearsal.** Use the emulator instructions above to try uploads, customer inquiries and account management with temporary data. Use the Spark workflow below to persist staff-managed content in the dedicated Firebase project. Only run it on a trusted developer computer. It listens on `127.0.0.1:5080`. No public Hosting release, Cloud Functions, scheduled cleanup or Storage bucket is needed for it. Existing photos work. This mode disables new image uploads, activity submissions, external booking links, checkout and public inquiry submissions. Changes to staff accounts and password reset emails in this mode are real. Use designated test accounts.
+
+### One-time setup and checks
+
+1. Install dependencies using the two `npm ci` commands above. From this directory, sign into the Firebase CLI with `npx -y firebase-tools@latest login`. Use an account that has access to this staging project.
+2. Configure [Application Default Credentials for local Firebase Auth](https://firebase.google.com/docs/admin/setup#test_with_gcloud_end_user_credentials). The default gcloud OAuth client does not support Firebase Auth user management. For end-user credentials use an authorized Desktop OAuth client with `gcloud auth application-default login --client-id-file=PATH_TO_DESKTOP_OAUTH_CLIENT_JSON`, or use an approved identity restricted to staging. Never put credentials in the checkout, a chat, or the web application.
+3. Run `npm run staging:check`. It checks the registered app ID, project, database, location, Auth access, content and owner status. It does not import data, add users or deploy infrastructure.
+4. For an empty project, create the intended owner in [Authentication](https://console.firebase.google.com/project/ilytattoo-staging/authentication/users), confirm their email is verified, and check the UID carefully. A Google account with Firebase Console access does not automatically have Studio Manager access. Run `npm run staging:init -- VERIFIED_OWNER_UID` only after approving that identity. This creates the public website documents and first owner assignment together. It refuses to overwrite an existing studio. Do not reinitialize after editing.
+5. Run `npm run staging`. Visit [the private staging editor](http://127.0.0.1:5080/admin/) and confirm **Connections** shows the staging project. Save a small change and check it in [the local visitor view](http://127.0.0.1:5080/). Use **Update history** to undo it. Stop the server with Ctrl+C. Saved records stay in staging.
+
+The next section describes a separate, billed deployment option. Keep the project on Spark for the local workflow.
+
 ## Preparing a hosted rehearsal
 
 Use a dedicated staging project with its own default web app, Firestore database and Storage bucket. **These rules deny direct client access across the selected database and bucket.** Deploying them over another app’s rules could interrupt its service. Do not point this at an unrelated project or the live shop. The staging site at its default Hosting URL is public. Use only approved photos and public content.

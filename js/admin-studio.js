@@ -410,6 +410,7 @@ window.StudioDesk = function (ui) {
     return root;
   }
   function pick(gallery,destination,artist,multiple=true,done) {
+    if(window.ILY_SPARK_LOCAL)return toast('New uploads are off on Spark. You can use existing photos.',true);
     if (!canStage()) return toast('Uploads require the owner editor.',true);
     const picker = $('inline-upload');
     picker.multiple=multiple;
@@ -430,6 +431,7 @@ window.StudioDesk = function (ui) {
     return url.startsWith('data:image/webp;') && url.length<data.length ? url : '';
   }
   async function stageFiles(gallery, files, dest, artist, done) {
+    if(window.ILY_SPARK_LOCAL)return toast('New uploads are off on Spark. You can use existing photos.',true);
     if (busy || !canStage()) return;
     const doc = D.get('gallery:' + gallery);
     if (!doc) return toast('This gallery did not load. Please reload first.',true);
@@ -676,6 +678,7 @@ window.StudioDesk = function (ui) {
     $('confirm-save').textContent=A.isOffline()?(D.backend?'Apply in preview':'Download changes'):'Publish changes';
     $('publish-note').textContent=A.isOffline()
       ? (D.backend?'Changes will only appear in this preview tab. Reset clears them.':'Downloads edited content to your device.')
+      : window.ILY_SPARK_LOCAL ? 'Save to the staging database only. The live website stays unchanged.'
       : window.ILY_FIREBASE ? 'Visitors will see these changes the next time they load the website.'
       : 'This publishes the listed changes to the public website. Allow a few minutes for the site to rebuild.';
     $('publish-dialog').showModal();
@@ -692,7 +695,7 @@ window.StudioDesk = function (ui) {
       dlg.close();
       ui.renderAll();
       const text=result.mode==='download'?'Changes downloaded.':A.isOffline()?'Changes applied in the preview only.':
-        window.ILY_FIREBASE?'Published. Refresh the public page to see your changes.':
+        window.ILY_SPARK_LOCAL?'Saved to staging only.':window.ILY_FIREBASE?'Published. Refresh the public page to see your changes.':
         'Changes submitted. The website will update after publishing finishes.';
       notice(text);toast(text);
     } catch(e) {

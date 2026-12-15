@@ -1,0 +1,32 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {checkTarget} from '../../staging.mjs';
+import {localGateway} from '../local.mjs';
+const projectId='ilytattoo-staging',appId='1:1094853088435:web:7a5f32563c9b58241d0cc6';
+const web={projectId,appId,authDomain:projectId+'.firebaseapp.com',apiKey:'local-test'};
+const db={name:'projects/'+projectId+'/databases/(default)',locationId:'us-east1',databaseEdition:'STANDARD',type:'FIRESTORE_NATIVE'};
+const read=async p=>JSON.parse(await readFile(new URL('../../'+p,import.meta.url),'utf8'));
+const [alias,settings]=await Promise.all([read('.firebaserc'),read('firebase.json')]);
+test('staging points only to the registered app, default database and selected region',()=>{
+  assert.deepEqual(checkTarget({...web,extra:'ignored'},db,alias,settings),web);
+  assert.ok(!alias.projects.default);
+  for(const change of [{appId:'other'},{projectId:'other'},{authDomain:'example.com'},{apiKey:''}])
+    assert.throws(()=>checkTarget({...web,...change},db,alias,settings));
+  for(const change of [{locationId:'nam5'},{databaseEdition:'ENTERPRISE'},{type:'DATASTORE_MODE'},{name:'other'}])
+    assert.throws(()=>checkTarget(web,{...db,...change},alias,settings));
+  assert.throws(()=>checkTarget(web,db,{projects:{staging:'other'}},settings));
+});
+test('staging blocks foreign requests, uploads and public submissions before reaching the API',async t=>{
+  const host='http://127.0.0.1:5080';
+  const server=localGateway(web,(_,res)=>res.json({ok:true})).listen(5080,'127.0.0.1');
+  await new Promise((ok,err)=>server.once('listening',ok).once('error',err));
+  t.after(()=>server.close());
+  const post=(path,data,origin=host)=>fetch(host+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(data)});
+  assert.deepEqual(await (await fetch(host+'/__/firebase/init.json')).json(),web);
+  assert.equal((await post('/api/publish',{},'https://example.test')).status,403);
+  assert.equal((await post('/api/publish',{images:{}})).status,200);
+  assert.equal((await post('/api/publish',{images:{a:'photo'}})).status,409);
+  for(const p of ['/api/upload','/api/requests','/api/activity'])assert.equal((await post(p,{})).status,409);
+  assert.equal((await fetch(host+'/api/me',{headers:{Origin:'https://example.test'}})).status,403);
+});

@@ -1,7 +1,7 @@
 {
   "functions": [{
     "source":"functions", "codebase":"studio", "runtime":"nodejs24",
-    "ignore":["node_modules",".git",".env*","test","*.log","seed.mjs"],
+    "ignore":["node_modules",".git",".env*","test","*.log","seed.mjs","local.mjs"],
     "predeploy":["npm --prefix \"$PROJECT_DIR\" run build"]
   }],
   "hosting": {
@@ -18,11 +18,11 @@
     ]
   },
   "auth":{"providers":{"emailPassword":true}},
-  "firestore":{"rules":"firestore.rules"},
+  "firestore":{"database":"(default)","location":"us-east1","edition":"standard","rules":"firestore.rules"},
   "storage":{"rules":"storage.rules"},
   "emulators":{
     "auth":{"host":"127.0.0.1","port":9099},
-    "firestore":{"host":"127.0.0.1","port":8080},
+    "firestore":{"host":"127.0.0.1","port":8080,"edition":"standard"},
     "storage":{"host":"127.0.0.1","port":9199},
     "functions":{"host":"127.0.0.1","port":5001},
     "hosting":{"host":"127.0.0.1","port":5000},

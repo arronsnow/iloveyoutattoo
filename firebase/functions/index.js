@@ -18,9 +18,11 @@ async function api(req){
   if(method==='GET'&&path==='/activity')return stats(actor);
   if(method==='GET'&&path==='/status'){
     requireOwner(actor);
-    const [content,storage]=await Promise.allSettled([read('data/site.json'),bucket().getFiles({maxResults:1,autoPaginate:false})]);
+    const spark=process.env.STUDIO_SPARK_LOCAL==='1';
+    const [content,storage]=await Promise.allSettled([read('data/site.json'),
+      spark?null:Promise.resolve().then(()=>bucket().getFiles({maxResults:1,autoPaginate:false}))]);
     return {backend:'firebase',project:process.env.GCLOUD_PROJECT,auth:true,content:content.status==='fulfilled',
-      storage:storage.status==='fulfilled',emulated:process.env.FUNCTIONS_EMULATOR==='true'};
+      spark,storage:!spark&&storage.status==='fulfilled',emulated:process.env.FUNCTIONS_EMULATOR==='true'};
   }
   if(method==='POST'&&(path==='/save'||path==='/publish'))return publish(actor,body);
   if(method==='POST'&&path==='/upload')return addPhoto(actor,body);

@@ -139,12 +139,12 @@ window.StudioHub=(()=>{
       status.textContent='Checking your active session, content and media…';
       try{
         const result=await A.backend.status();
-        const ok=result.auth&&result.content&&result.storage;
+        const ok=result.auth&&result.content&&(result.spark||result.storage);
         mode.className='connection-state '+(ok?'green':'amber');
-        mode.textContent=result.emulated?'Local emulators':ok?'Connected':'Needs attention';
-        paint({'Sign-in':result.auth?'Ready':'Check','Firestore':result.content?'Ready':'Check','Storage':result.storage?'Ready':'Check',
-          'Requests':Object.keys(routeNames).some(k=>site.routing?.[k]?.mode==='inbox')?'In use':'Optional'});
-        status.textContent='Project '+result.project+' · '+(result.emulated?'Temporary test data':'Published changes appear on the next page load');
+        mode.textContent=result.emulated?'Local emulators':result.spark&&ok?'Spark staging':ok?'Connected':'Needs attention';
+        paint({'Sign-in':result.auth?'Ready':'Check','Firestore':result.content?'Ready':'Check','Storage':result.spark?'Off':result.storage?'Ready':'Check',
+          'Requests':result.spark?'Preview only':Object.keys(routeNames).some(k=>site.routing?.[k]?.mode==='inbox')?'In use':'Optional'});
+        status.textContent='Project '+result.project+' · '+(result.emulated?'Temporary test data':result.spark?'Edits stay in staging. New photo uploads and customer submissions are off.':'Published changes appear on the next page load');
       }catch{
         checks.replaceChildren();mode.textContent='Check connection';mode.className='connection-state amber';
         status.textContent='Could not verify Firebase. Check your sign-in and try again.';

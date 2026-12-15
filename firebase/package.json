@@ -8,7 +8,10 @@
     "test": "node prepare.mjs && npm --prefix functions test",
     "emulators": "node prepare.mjs --demo && npx -y firebase-tools@latest emulators:start --project demo-ily-studio",
     "seed:demo": "node functions/seed.mjs --demo",
-    "test:emulators": "node prepare.mjs --demo && npx -y firebase-tools@latest emulators:exec --project demo-ily-studio --only auth,firestore,storage \"node functions/test/gateway.mjs\""
+    "test:emulators": "node prepare.mjs --demo && npx -y firebase-tools@latest emulators:exec --project demo-ily-studio --only auth,firestore,storage \"node functions/test/gateway.mjs\"",
+    "staging:check": "node staging.mjs check",
+    "staging:init": "node prepare.mjs --spark && node staging.mjs init",
+    "staging": "node prepare.mjs --spark && node staging.mjs serve"
   },
   "devDependencies": {
     "esbuild": "0.28.2",
