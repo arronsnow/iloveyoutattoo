@@ -1,6 +1,14 @@
 # Studio Manager on Firebase
 
-This is a separate deployment of the public site and Studio Manager. Publishing here updates Firestore and Storage. A visitor sees the change on the next page load. The existing Worker and GitHub workflow remain available for the current site. Changes do not sync between the two.
+This is a separate deployment of the public site and Studio Manager. Publishing here updates Firestore and Storage. A visitor sees the change on the next page load. The existing Worker and GitHub workflow remain available for the current site. The live gallery editor uses its existing staff accounts. Live uploads copy to Firebase daily. Editing the staging site never changes live website content.
+
+## Live website photos
+
+Use **Photo galleries** in the live editor at [iloveyou.tattoo/admin](https://iloveyou.tattoo/admin/) to add, reuse or reorder photos. An owner can search for original photos by folder or filename. The live gallery lists still determine what visitors see. Keep all staff credentials and customer records out of the public files.
+
+The public site requests gallery pictures and thumbnail packs from Firebase Hosting with a same-path GitHub Pages fallback. The signed-in editor still publishes new files to the shop's existing repository. The scheduled job in us-east1 copies up to 96 newly published images per day into a separate Storage folder named `pages-published-v1/`. It reads only files referenced in public galleries on the shop domain. It verifies image formats and checksums, skips existing paths and carries remaining files to subsequent runs. A visitor request can never initiate a copy. The current site can display a new file from Pages as soon as the site rebuilds.
+
+The private Storage bucket has no direct client access. Only approved original paths and published uploads are served through the photo routes. The verification record and staff APIs require authorization. Removing a listing does not erase historical files. Review the public repository, hosting caches and Storage when an image must be withdrawn permanently. Keep the fallback copies while the live website uses this project. The staging editor and its test uploads stay separate.
 
 ## Original photos and new uploads
 

@@ -1,3 +1,4 @@
+import {copyPublished,servePublished,publishedType} from './published.js';
 import {publicContent} from './preview.js';
 import {onRequest} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
@@ -57,6 +58,8 @@ export const studio=onRequest({secrets:paymentSecrets,region:'us-east1',minInsta
     if(req.path.startsWith('/api/'))return res.json(await api(req));
     if(req.method==='GET'){
       const path=decodeURIComponent(req.path.slice(1));
+      if(path.startsWith('thumbs/'))res.set('Access-Control-Allow-Origin','https://iloveyou.tattoo');
+      if(staging()&&publishedType(path)&&await servePublished(path,res,bucket()))return;
       if((path.startsWith('images/')||path.startsWith('thumbs/'))&&await serveOriginal(path,res))return;
       if(path.startsWith('images/'))return await picture(path,res);
       if(path.startsWith('data/'))return res.json(await publicContent(path,studioProject,read,
@@ -71,7 +74,7 @@ export const studio=onRequest({secrets:paymentSecrets,region:'us-east1',minInsta
   }
 });
 
-export const cleanStudio=onSchedule({schedule:'every 24 hours',region:'us-east1',minInstances:0,maxInstances:1},async()=>{
+export const cleanStudio=onSchedule({schedule:'every 24 hours',region:'us-east1',minInstances:0,maxInstances:1,timeoutSeconds:420},async()=>{
   for(const group of ['studioRequests','studioLimits','studioActivity']){
     for(let i=0;i<10;i++){
       const expired=await db.collection(group).where('expires','<=',Timestamp.now()).limit(350).get();
@@ -80,5 +83,10 @@ export const cleanStudio=onSchedule({schedule:'every 24 hours',region:'us-east1'
       expired.forEach(d=>batch.delete(d.ref));
       await batch.commit();
     }
+  }
+  if(staging()&&!process.env.FUNCTIONS_EMULATOR){
+    const result=await copyPublished(bucket());
+    console.log('Published gallery photo backup',result);
+    if(result.unavailable)throw Error('Some studio photos could not be verified. Review the next run.');
   }
 });
