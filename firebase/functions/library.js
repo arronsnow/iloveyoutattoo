@@ -15,7 +15,7 @@ const object=row=>bucket().file(prefix+row.file);
 async function backup(row){
   // The release host and paths come exclusively from the server build.
   if(process.env.FIRESTORE_EMULATOR_HOST){
-    return readFile(new URL('../../site/initial-media/'+row.file,import.meta.url));
+    return readFile(new URL('../site/initial-media/'+row.file,import.meta.url));
   }
   requireOk(/^[a-z0-9-]+$/.test(studioProject),'Check Firebase project configuration.',503);
   const r=await fetch('https://'+studioProject+'.web.app'+source(row),{redirect:'error',signal:AbortSignal.timeout(15000)});

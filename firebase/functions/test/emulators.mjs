@@ -130,6 +130,18 @@ assert.equal((await api(photoRoute,token)).files.filter(r=>r.ready).length,3);
 assert.equal((await fetch(host+'/images/the%20shop/about_001.jpg',{redirect:'manual'})).status,200);
 assert.ok(Object.keys(await api('/thumbs/shop-0.json')).length>0);
 console.log('Originals copied into the storage emulator, verified and safely resumed');
+// Exercise the entire production inventory only against the local emulator.
+const remaining=originals.map(r=>r.path).filter(p=>!sample.includes(p));
+for(let offset=0;offset<remaining.length;offset+=6){
+  const batch=remaining.slice(offset,offset+6);
+  const result=await api(photoRoute,token,{files:batch});
+  assert.deepEqual(result.verified,batch);
+}
+const allMedia=(await api(photoRoute,token)).files;
+assert.equal(allMedia.filter(r=>r.ready).length,400);
+assert.equal(allMedia.filter(r=>r.ready&&/\.(?:jpe?g|png)$/i.test(r.path)).length,362);
+assert.ok(allMedia.every(r=>r.ready));
+console.log('All 400 media objects verified after transfer, including 362 images');
 const shopPath='data/store.json',shop=await get(shopPath);
 const checkout=structuredClone(shop);
 checkout[0].paymentLinks={venmo:'https://venmo.com/biz/test-studio'};
