@@ -1,16 +1,19 @@
 import {onRequest} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {Timestamp} from 'firebase-admin/firestore';
-import {refs,db,bucket} from './services.js';
+import {refs,db,bucket,studioProject} from './services.js';
 import {session,staff,publicUser} from './staff.js';
 import {inbox,receive,activity,stats} from './requests.js';
 import {read,publish,history,addPhoto,picture} from './content.js';
 import {requireOwner,requireOk,map} from './model.js';
 
+const staging=()=>[studioProject,process.env.GCLOUD_PROJECT,process.env.GOOGLE_CLOUD_PROJECT].includes('ilytattoo-staging');
 async function api(req){
   const {method,body}=req;
   const path=req.path.slice(4).replace(/\/$/,'');
   if(method!=='GET'&&method!=='DELETE')requireOk(req.is('application/json')&&map(body),'JSON is required.');
+  if(staging()&&method==='POST'&&['/requests','/activity'].includes(path))
+    requireOk(false,'Visitor submissions are disabled in staging.',409);
   if(method==='POST'&&path==='/requests')return receive(req);
   if(method==='POST'&&path==='/activity')return activity(req);
   const login=method==='POST'&&path==='/session';
@@ -23,8 +26,8 @@ async function api(req){
     const spark=process.env.STUDIO_SPARK_LOCAL==='1';
     const [content,storage]=await Promise.allSettled([read('data/site.json'),
       spark?null:Promise.resolve().then(()=>bucket().getFiles({maxResults:1,autoPaginate:false}))]);
-    return {backend:'firebase',project:process.env.GCLOUD_PROJECT,auth:true,content:content.status==='fulfilled',
-      spark,storage:!spark&&storage.status==='fulfilled',emulated:process.env.FUNCTIONS_EMULATOR==='true'};
+    return {backend:'firebase',project:studioProject,auth:true,content:content.status==='fulfilled',
+      staging:staging(),spark,storage:!spark&&storage.status==='fulfilled',emulated:process.env.FUNCTIONS_EMULATOR==='true'};
   }
   if(method==='POST'&&(path==='/save'||path==='/publish'))return publish(actor,body);
   if(method==='POST'&&path==='/upload')return addPhoto(actor,body);
@@ -38,7 +41,7 @@ async function api(req){
   requireOk(false,'Unknown studio operation.',404);
 }
 
-export const studio=onRequest({region:'us-east1',maxInstances:4,timeoutSeconds:60,memory:'512MiB'},async(req,res)=>{
+export const studio=onRequest({region:'us-east1',minInstances:0,maxInstances:2,concurrency:4,timeoutSeconds:60,memory:'512MiB'},async(req,res)=>{
   res.set('Cache-Control','private,no-store').set('X-Content-Type-Options','nosniff');
   try{
     if(req.path.startsWith('/api/'))return res.json(await api(req));
@@ -56,7 +59,7 @@ export const studio=onRequest({region:'us-east1',maxInstances:4,timeoutSeconds:6
   }
 });
 
-export const cleanStudio=onSchedule({schedule:'every 24 hours',region:'us-east1',maxInstances:1},async()=>{
+export const cleanStudio=onSchedule({schedule:'every 24 hours',region:'us-east1',minInstances:0,maxInstances:1},async()=>{
   for(const group of ['studioRequests','studioLimits','studioActivity']){
     for(let i=0;i<10;i++){
       const expired=await db.collection(group).where('expires','<=',Timestamp.now()).limit(350).get();

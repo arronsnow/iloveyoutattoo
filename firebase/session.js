@@ -8,6 +8,9 @@ const ready=(async()=>{
   if(STUDIO_DEMO&&!local)throw Error('This build is for local testing.');
   const config=STUDIO_DEMO?{apiKey:'demo-only',projectId:'demo-ily-studio',authDomain:'localhost'}:
     await fetch('/__/firebase/init.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Firebase Hosting setup incomplete.');return r.json();});
+  if(!STUDIO_DEMO&&window.ILY_STAGING&&(config.projectId!=='ilytattoo-staging'||
+    config.appId!=='1:1094853088435:web:7a5f32563c9b58241d0cc6'||config.authDomain!=='ilytattoo-staging.firebaseapp.com'))
+    throw Error('This build requires the registered staging app.');
   const app=initializeApp(config);
   const auth=initializeAuth(app,{persistence:browserSessionPersistence,popupRedirectResolver:browserPopupRedirectResolver});
   if(STUDIO_DEMO)connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});

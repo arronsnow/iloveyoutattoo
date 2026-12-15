@@ -376,3 +376,31 @@ dialog::backdrop { background:#0c0805cc; }
   .position-actions output { order:-1; flex-basis:100%; font-size:12px; }
   .position-actions .adm-mini-btn { margin-right:auto; }
 }
+
+/* Staff invitations */
+#user-list .staff-row {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap; min-width:0;
+  padding:16px; background:var(--paper); border:1px solid var(--edge); border-radius:12px;
+}
+#user-list h3 { font:600 18px/1.4 var(--font-body); margin:18px 0 4px; }
+.staff-info { flex:1 1 165px; overflow-wrap:anywhere; color:var(--cream); }
+.staff-info .adm-hint { margin-top:3px; }
+.staff-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.staff-state { color:var(--soft); font-size:13px; }
+.staff-state:empty,#user-list .adm-note:empty { display:none; }
+.staff-actions button { min-height:42px; }
+#user-form .adm-note { overflow-wrap:anywhere; }
+#user-form form { max-width:540px; }
+@media (max-width:580px) {
+  #user-list .staff-actions { width:100%; }
+  #user-list .staff-actions button { flex:1 1 auto; }
+}
+.adm-gate { overflow-y:auto; align-items:safe center; }
+#gate-verify,#gate-reset { width:100%; min-height:44px; margin-top:10px; }
+#gate-error.setup-notice { color:#f3dcae; background:#332718; border-color:#725933; }
+#user-list .adm-hint { line-height:1.5; }
+@media (max-width:580px) {
+  .adm-gate { padding:16px; }
+  .adm-gate-card { padding:24px 20px; }
+  #gate-form .adm-f input,#user-form .adm-f input,#user-form select { font-size:16px; }
+}

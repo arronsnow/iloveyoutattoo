@@ -1,6 +1,8 @@
 # I Love You Tattoo - Local Development
 
-## V12 Firebase backend
+## V13 Firebase backend
+
+Read the [Blaze cost review and staging release plan](firebase/BLAZE.md) before changing billing. The Firebase editor uses separate verified owner accounts and email invitations for individual artists.
 
 See [Studio Manager on Firebase](firebase/README.md) for the owner guide, local emulator tests and staging instructions. The [free staging workflow](firebase/README.md#working-with-the-free-staging-project) uses the registered staging app with a local server and locked Firestore. This is a separate publishing target. The current site continues to use its existing backend until a deliberate cutover. The static preview and Worker instructions below apply to the original deployment.
 

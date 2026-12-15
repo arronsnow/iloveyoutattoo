@@ -1,6 +1,24 @@
-# Studio Manager V12
+# Studio Manager V13
 
 This is a separate deployment of the public site and Studio Manager. Publishing here updates Firestore and Storage. A visitor sees the change on the next page load. The existing Worker and GitHub workflow remain available for the current site. Changes do not sync between the two.
+
+## Sign in and invite staff
+
+The staging build is ready for review. Its server must be running before anyone can sign in. The public shop website still uses its existing service. Read [Hosting and cost review](BLAZE.md) before enabling billing.
+
+**Jenni's first sign-in**
+
+1. Open the staging editor at `/admin/` and sign in with the shop email and temporary password. The first attempt retires the temporary password before granting access.
+2. Choose **Send setup email**. Open the Firebase link from the shop inbox and choose a unique private password. If the browser closes, use **Reset password** with the same email. Avoid reusing the original temporary password.
+3. Sign in again with the new password. If asked, choose **Send verification email**, open the link, then sign in again. Check **Connections** for the correct project. Anyone with access to the shop inbox can reset this password. Keep the inbox private to the owner.
+
+**Staff access**
+
+1. Publish the artist's profile first. Open **Staff access**, select **Invite** beside the artist, and enter the artist's private email address. Confirm the person and address. Staff changes take effect immediately.
+2. Firebase sends the artist a password setup link. Send the editor address separately once a hosted editor is available. The artist sets a password, verifies the address if prompted, and signs in. Until their first successful sign-in, the row shows **Pending**. Use **Resend setup email** if necessary.
+3. Each artist sees their profile, schedule, work and flash. They can position their portrait, choose an existing portfolio image, edit captions and update daily availability. Zoie also manages her piercing introduction and photos. She remains on the tattoo roster. Artist accounts cannot change checkout, client requests, booking destinations, the roster or other artists' work.
+4. Use **Remove** to revoke an artist's access before changing their address, replacing a person or removing their profile. Their public work stays in place. Remove the old login and invite the new address to transfer access. A duplicate, unassigned or disabled Firebase identity may need review by the project administrator.
+5. Only a project administrator can reserve owners. Keep those roles separate from artist invitations. Each owner can manage the whole studio, including staff, booking destinations, checkout links, history and the private inbox.
 
 ## For the owner
 
@@ -22,9 +40,10 @@ npm ci --prefix functions
 npm test
 npm run test:emulators
 npm run test:owner
+npm run test:hosting
 ```
 
-The first-owner test uses only emulator identities. It checks a wrong ID, a wrong email, an unverified account, a stale token, the first sign-in, subsequent edits and removal of the original owner.
+The Hosting emulator checks the editor, scripts, public preview flags, images, caching and framing headers. The owner test uses only emulator identities. It covers password retirement, reset through the Auth emulator and the second owner's activation without a second import. It checks a wrong ID, a wrong email, an unverified account, a stale token, the first sign-in, subsequent edits and removal of the original owner.
 
 The automated integration suite runs the exported HTTPS function on a local Express server with the official Authentication, Firestore and Storage emulators. It tests the security rules, roles, uploads, publication, stale edits, restore, request lifecycle, activity and scheduled deletion. It does not exercise the hosted rewrite or real Google login. The existing Worker tests can be run separately from the repository root with `npm --prefix worker test`.
 
@@ -41,43 +60,25 @@ The [Firebase project](https://console.firebase.google.com/project/ilytattoo-sta
 1. Install dependencies using the two `npm ci` commands above. From this directory, sign into the Firebase CLI with `npx -y firebase-tools@latest login`. Use an account that has access to this staging project.
 2. Configure [Application Default Credentials for local Firebase Auth](https://firebase.google.com/docs/admin/setup#test_with_gcloud_end_user_credentials). The default gcloud OAuth client does not support Firebase Auth user management. For end-user credentials use an authorized Desktop OAuth client with `gcloud auth application-default login --client-id-file=PATH_TO_DESKTOP_OAUTH_CLIENT_JSON`, or use an approved identity restricted to staging. Never put credentials in the checkout, a chat, or the web application.
 3. Run `npm run staging:check`. It checks the registered app ID, project, database, location, Auth access, content and owner status. It does not import data, add users or deploy infrastructure.
-4. This project has a first-owner assignment. When the check reports a pending or ready first owner, run `npm run staging` and open [Studio Manager](http://127.0.0.1:5080/admin/). Use the email and password registered with Firebase Authentication. **Reset password** sends an account setup link. If prompted, choose **Send verification email**, follow that email's link, and sign in again. Do not share passwords or links.
+4. Both owners have separate reservations. When the check reports a pending owner, run `npm run staging` and open [Studio Manager](http://127.0.0.1:5080/admin/). For the shop owner, follow the first sign-in steps above. For the developer owner, use the Firebase email and password. **Reset password** sends an account setup link. If prompted, choose **Send verification email**, follow that email's link, and sign in again. Do not share passwords or links.
 5. The first successful verified sign-in imports the website content and creates the owner record together. Confirm **Connections** shows the staging project. Save a small change and check it in [the local visitor view](http://127.0.0.1:5080/). Use **Update history** to undo it. Stop the server with Ctrl+C. Saved records stay in staging.
 
-### First-owner assignment
+### Owner assignments
 
-Firebase Console access and Studio Manager access are separate. For a fresh installation, a trusted Firebase administrator creates the intended user in Authentication and stores the exact UID and email as strings named `uid` and `email` on the private Firestore document `studioSetup/firstOwner`. The website never accepts an owner selection from a browser. Keep the document out of public files, Git and client-side rules.
+Firebase Console access and Studio Manager access are separate. The administrator creates the intended identities in Authentication and reserves them in private documents. Each has two string fields, `uid` and `email`, matching its Firebase user exactly. The developer uses `studioSetup/firstOwner` and the shop owner uses `studioSetup/shopOwner`. Neither the website nor the Staff access page can write these assignments.
 
-The server compares the signed-in identity, its current Auth record and the assignment. A verified email and an enabled user are required. Once the studio is initialized, the transaction marks the assignment with `activatedAt`. It cannot be used to restore a removed owner. Existing records block reinitialization. The server's initial content snapshot is generated from the validated website documents during the build.
+The first verified owner to finish setup imports the validated site content in one transaction. The other owner can activate independently without reimporting anything. The shop account must complete a fresh password sign-in after the temporary password has been invalidated. The server verifies the current Auth identity, token and reservation. Each consumed reservation is marked with `activatedAt` and cannot restore a removed account. Keep credentials and setup records out of public files, Git and browser-accessible database rules.
 
-For a separate installation without a reserved first sign-in, an administrator can run `npm run staging:init -- VERIFIED_OWNER_UID` against the staging project after confirming the user. An existing assignment must match. This is unnecessary for the reserved sign-in flow.
-
-The next section describes a separate, billed deployment option. Keep the project on Spark for the local workflow.
+For an unrelated empty installation, manual initialization can use a verified Firebase UID. Do not run a manual seed on this project. It already has its two reservations.
 
 ## Preparing a hosted rehearsal
 
-Use a dedicated staging project with its own default web app, Firestore database and Storage bucket. **These rules deny direct client access across the selected database and bucket.** Deploying them over another app’s rules could interrupt its service. Do not point this at an unrelated project or the live shop. The staging site at its default Hosting URL is public. Use only approved photos and public content.
-
-1. Confirm the project ID, region, account ownership and spending approval first. Functions use `us-east1`. The local suite exercises Firestore Standard edition. Check the edition of the target database before provisioning. Hosting with deployed [Cloud Functions](https://firebase.google.com/docs/functions/get-started) and [Cloud Storage](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024) requires Blaze. Set budget alerts and review quotas, logging and abuse controls. Alerts do not cap spending.
-2. Sign in with `npx -y firebase-tools@latest login` from a trusted local terminal. Use `npx -y firebase-tools@latest projects:list` to verify the target. The seed script uses the Admin SDK with [Application Default Credentials](https://cloud.google.com/docs/authentication/provide-credentials-adc). Configure those separately for the intended project. Prefer short-lived credentials. Keep secrets out of this checkout and chat.
-3. Register the Firebase web app and confirm the default database and bucket are ready. The browser loads its public configuration from [Hosting’s reserved URL](https://firebase.google.com/docs/hosting/reserved-urls) at `/__/firebase/init.json`. The backend uses the default bucket unless `STUDIO_BUCKET` is set in the function environment. Confirm its runtime identity has only the permissions needed for Auth user management, Firestore and bucket operations.
-4. After approval, replace PROJECT_ID with that dedicated project ID in each command. Deploy the email/password provider and the direct-access rules. Create the intended owner in Firebase Authentication, complete email verification, and check their exact UID and email in the console. Seed with that verified UID. The script validates the public content and refuses to overwrite an initialized studio. It does not import passwords or staff records.
-
-```sh
-npm run build
-npx -y firebase-tools@latest deploy --only auth,firestore:rules,storage --project PROJECT_ID
-node functions/seed.mjs --project=PROJECT_ID --owner=VERIFIED_OWNER_UID
-npx -y firebase-tools@latest deploy --only functions:studio,hosting --project PROJECT_ID
-```
-
-5. Confirm both the HTTPS function `studio` and scheduled function `cleanStudio` are deployed under the `studio` codebase. Confirm the daily cleanup job runs. Test the Hosting URL, admin sign-in, role boundaries, password reset, a photo upload, a second browser reading the update, private request deletion and a rollback. Verify the selected project shown in **Connections**. Keep sample inquiries free of personal information. External forms and checkout links on a hosted build can reach real providers.
-6. To offer Google sign-in, enable Google in Firebase Authentication, authorize the actual Hosting domain and link or verify the corresponding staff identity before showing the Google button. The owner switch changes the button only. A Firebase account by itself grants no studio access. Recreate artist logins and assign galleries. Verify the tattoo and piercing galleries separately for Zoie.
-7. Before any future cutover, back up the current site, reconcile edits made since the seed, verify provider destinations and choose a single place for staff to publish. Keep the current hosting endpoint available for rollback. Switching hosting back does not transfer changes made in Firebase.
+Run `npm run hosting:check` from this directory after installing dependencies. It builds the staging preview, checks the project alias, public files, rewrites and locked rules, and reports the static file size. It never deploys or changes billing. See [the cost review and release plan](BLAZE.md) for the separate steps after approval.
 
 ## What the backend stores
 
 - Hosting serves the allowlisted pages and existing images. The `studio` function handles `/api/**`, the public content at `/data/**`, and newly uploaded images. The generated `site/` and server copies in `functions/shared/` are build outputs.
-- The API checks Firebase ID tokens and current UID-based roles in `studioStaff`. Owners manage staff, settings, inbox and publication history. Artists edit permitted profile fields and assigned galleries. Removing an account revokes access and retains a disabled identity marker. The initial owner must be verified.
+- The API checks Firebase ID tokens and current UID-based roles in `studioStaff`. Owners manage staff, settings, inbox and publication history. Artists edit permitted profile fields and assigned galleries. Removing an account revokes access and retains a disabled identity marker. Every staff member must have a verified email.
 - `studioContent` holds public documents. Each publication compares the base version and writes changed documents, media references and history in one transaction. Storage objects are staged before the transaction. Uploading a photo does not by itself expose the file. A failed publication may leave unreferenced objects. Review those and retained versions when managing storage costs.
 - `studioMedia` tracks published uploads. A published image can remain available by its URL after removal from a gallery. `studioHistory` retains change snapshots. Studio Manager displays the most recent 30 publications. Removing sensitive material permanently requires reviewing snapshots, original files, the bucket and cached copies.
 - `studioRequests` holds name, email, description, request type, time and status. Requests expire from the inbox after 90 days. The scheduled job deletes expired records daily. Earlier deletion is available to owners. The public form asks for consent and discourages sensitive details.

@@ -42,14 +42,142 @@
 
   /* ── the list of accounts ── */
 
+  // In Firebase, a staff login is always bound to one published profile.
+  // Owner roles are reserved by the project administrator outside this form.
+  function showInvites(list,users) {
+    const people=D.get('artists')||[];
+    const ownerRows=users.filter(u=>u.role==='owner');
+    const members=users.filter(u=>u.role==='artist');
+    const waiting=members.filter(u=>u.pending).length;
+    const pick=$('user-add');
+    const status=el('p','adm-note');
+    status.setAttribute('role','status');
+    const note=text=>{status.textContent=text;};
+    const count=(n,label)=>n+' '+label+(n===1?'':'s');
+    const summary=el('p','adm-hint',count(ownerRows.length,'owner')+
+      '  ·  '+count(members.length-waiting,'active artist')+'  ·  '+waiting+' pending');
+    const free=people.filter(a=>a.gallery&&!users.some(u=>u.artist===a.slug));
+    pick.disabled=!free.length;
+    list.append(summary,status);
+    function row(title,detail,badge,person){
+      const card=el('div','staff-row');
+      if(person){
+        const src=Studio.portraitPath(person);
+        if(src){
+          const img=el('img','desk-avatar');img.src=D.media(src);img.alt='';
+          Studio.framePortrait(img,person);card.append(img);
+        }
+      }
+      const info=el('div','staff-info');
+      info.append(el('strong','',title),el('div','adm-hint',detail));
+      const actions=el('div','staff-actions');
+      actions.append(el('span','staff-state',badge));
+      card.append(info,actions);list.append(card);
+      return actions;
+    }
+    function action(host,title,fn,danger=false){
+      const btn=el('button','adm-mini-btn'+(danger?' danger':''),title);
+      btn.type='button';
+      btn.onclick=async()=>{
+        btn.disabled=true;
+        try{await fn();}
+        catch(err){note(err.message);toast(err.message,true);}
+        finally{btn.disabled=false;}
+      };
+      host.append(btn);
+    }
+    list.append(el('h3','','Owners'));
+    for(const u of ownerRows)row(u.name,u.email,u.email===A.user().email?'You · Full access':'Full access');
+    if(members.length)list.append(el('h3','','Artists'));
+    for(const u of members){
+      const person=people.find(a=>a.slug===u.artist);
+      const current=person&&Object.hasOwn(u.galleries,person.gallery||person.slug);
+      const buttons=row(person?.name||u.name,u.email,current?(u.pending?'Pending':'Active'):'Profile changed',person);
+      if(u.pending&&current)action(buttons,'Resend setup email',async()=>{
+        try{await StudioSession.reset(u.email);}
+        catch{throw Error('Could not request a new link. Check the address and try again later.');}
+        note('Setup email requested for '+u.email+'. Ask them to check their spam folder.');
+      });
+      action(buttons,'Remove',async()=>{
+        if(!confirm('Remove access for '+u.email+'? Their profile and published work will stay on the site.'))return;
+        await A.removeUser(u.email);toast('Artist access removed');renderUsers();
+      },true);
+    }
+    if(free.length)list.append(el('h3','','Available to invite'));
+    for(const a of free){
+      const buttons=row(a.name,a.slug==='zoie'?'Tattoo and piercing portfolios':'Profile, hours, work and flash','',a);
+      action(buttons,'Invite '+a.name,()=>inviteForm(a.slug,free));
+    }
+    pick.onclick=()=>inviteForm('',free);
+  }
+
+  function inviteForm(selected,free){
+    if(D.dirtyKeys().includes('artists'))return toast('Publish or discard team edits before inviting an artist.',true);
+    const host=$('user-form');host.replaceChildren();host.hidden=false;
+    const form=el('form');
+    const select=el('select');select.id='invite-artist';select.required=true;
+    select.add(new Option('Choose an artist',''));
+    for(const a of free)select.add(new Option(a.name,a.slug));
+    select.value=selected;
+    const wrap=el('div','adm-f'),label=el('label','','Artist profile');label.htmlFor=select.id;
+    const scope=el('p','adm-hint');
+    select.onchange=()=>{scope.textContent=select.value==='zoie'?
+      'Includes Zoie’s tattoo and piercing portfolios.':'Access includes only this profile, hours, work and flash.';};
+    select.onchange();
+    wrap.append(label,select,scope);
+    form.append(el('h3','','Invite an artist'),wrap);
+    const email=labelledInput(form,'Artist email','email','','Use a private address. Firebase sends a link so the artist can set their own password.');
+    email.required=true;email.autocomplete='off';
+    const send=el('button','adm-btn primary','Send invitation');
+    send.type='submit';
+    const cancel=el('button','adm-btn','Cancel');cancel.type='button';
+    const msg=el('p','adm-note');msg.setAttribute('role','status');
+    const actions=el('div','staff-actions');actions.append(send,cancel);
+    form.append(actions,msg);host.append(form);
+    const close=()=>{host.hidden=true;host.replaceChildren();};
+    cancel.onclick=close;
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(D.dirtyKeys().includes('artists')){msg.textContent='Publish your team edits first.';return;}
+      const target=email.value.trim().toLowerCase();
+      const artist=select.value;
+      if(!confirm('Give '+target+' access to '+select.selectedOptions[0].text+' and send a password setup link?'))return;
+      cancel.disabled=send.disabled=select.disabled=email.disabled=true;
+      try{
+        await A.saveUser({email:target,artist,role:'artist'});
+        let result=window.ILY_SPARK_LOCAL?
+          'Setup email requested. The artist can choose a password from the link. This staging editor only opens on the computer running it.':
+          'Setup email requested. Ask the artist to choose a password from the link and sign in at '+location.origin+'/admin/.';
+        try{await StudioSession.reset(target);}
+        catch{result='Access is pending. The email request failed. Use Resend setup email below.';}
+        close();renderUsers();
+        const notice=el('p','adm-note',result);notice.setAttribute('role','status');
+        host.replaceChildren(notice);host.hidden=false;
+      }catch(err){
+        msg.textContent=err.message;
+        cancel.disabled=send.disabled=select.disabled=email.disabled=false;
+      }
+    };
+    (selected?email:select).focus();
+  }
+
   function renderUsers() {
     var list = $('user-list');
     if (!list) return;
     list.innerHTML = '';
+    if(window.ILY_FIREBASE){
+      $('user-add').textContent='+ Invite artist';
+      $('user-add').disabled=true;
+      $('user-form').hidden=true;
+      $('user-form').replaceChildren();
+      $('p-users').querySelector('h2').textContent='Staff access';
+      $('p-users').querySelector('.adm-sub').textContent='Choose an artist and enter their email. Only owners can manage staff, payments and client requests.';
+    }
     list.appendChild(el('p', 'adm-note', 'Loading…'));
 
     A.listUsers().then(function (users) {
       list.innerHTML = '';
+      if (window.ILY_FIREBASE) return showInvites(list,users);
       if (!users.length) {
         list.appendChild(el('p', 'adm-note', 'No logins yet.'));
         return;
@@ -112,6 +240,7 @@
 
   /* ── create or update one account ── */
 
+  // The existing Worker deployment uses its own password and gallery form.
   function openForm(existing) {
     var host = $('user-form');
     if (!host) return;
@@ -256,6 +385,7 @@
     }
 
     var cur = labelledInput(host, 'Current password', 'password', '');
+    cur.autocomplete = 'current-password';
     var next = labelledInput(host, 'New password', 'password', '', 'At least 10 characters.');
     var again = labelledInput(host, 'New password again', 'password', '');
 
@@ -280,6 +410,6 @@
   window.ILYPeople = {
     renderUsers: renderUsers,
     renderAccount: renderAccount,
-    openNewUser: function () { openForm(null); }
+    openNewUser: function () { if (!window.ILY_FIREBASE) openForm(null); }
   };
 })();

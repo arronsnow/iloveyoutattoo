@@ -30,3 +30,22 @@ test('staging blocks foreign requests, uploads and public submissions before rea
   for(const p of ['/api/upload','/api/requests','/api/activity'])assert.equal((await post(p,{})).status,409);
   assert.equal((await fetch(host+'/api/me',{headers:{Origin:'https://example.test'}})).status,403);
 });
+test('hosted staging blocks public writes before reading or writing customer data',async t=>{
+  // The project name is used for the staging policy only. The Auth and
+  // database clients are restricted to unbound loopback emulator ports.
+  const env={GCLOUD_PROJECT:projectId,GOOGLE_CLOUD_PROJECT:projectId,
+    FIRESTORE_EMULATOR_HOST:'127.0.0.1:1',FIREBASE_AUTH_EMULATOR_HOST:'127.0.0.1:1'};
+  const prior=Object.fromEntries(Object.keys(env).map(k=>[k,process.env[k]]));
+  Object.assign(process.env,env);
+  t.after(()=>{for(const [k,v] of Object.entries(prior))if(v==null)delete process.env[k];else process.env[k]=v;});
+  const {studio}=await import('../index.js');
+  const express=(await import('express')).default;
+  const server=express().use(express.json()).use(studio).listen(0,'127.0.0.1');
+  await new Promise((ok,err)=>server.once('listening',ok).once('error',err));
+  t.after(()=>server.close());
+  const host='http://127.0.0.1:'+server.address().port;
+  for(const path of ['requests','activity/','upload','publish','users','session']){
+    const res=await fetch(host+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    assert.equal(res.status,['requests','activity/'].includes(path)?409:401);
+  }
+});

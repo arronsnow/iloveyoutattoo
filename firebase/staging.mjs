@@ -50,18 +50,19 @@ async function main(){
   process.env.GCLOUD_PROJECT=process.env.GOOGLE_CLOUD_PROJECT=project;
   process.env.STUDIO_SPARK_LOCAL='1';
   const {refs,auth}=await import('./functions/services.js');
-  const {reservation,matches}=await import('./functions/onboarding.js');
-  const [content,staff,assignment]=await Promise.all([refs.content.limit(1).get(),
-    refs.staff.where('role','==','owner').limit(1).get(),reservation.get(),auth.listUsers(1)])
+  const {reservations,matches}=await import('./functions/onboarding.js');
+  const [content,staff,assignments]=await Promise.all([refs.content.limit(1).get(),
+    refs.staff.where('role','==','owner').limit(1).get(),Promise.all(reservations.map(ref=>ref.get())),auth.listUsers(1)])
     .catch(()=>{throw Error('Application Default Credentials need Firestore and Auth access in staging. Check local Google Cloud sign-in.');});
   console.log('Verified staging web app, Auth and Firestore in '+metadata.locationId+'.');
   console.log('Content '+(content.empty?'empty':'present')+' · Owner '+(staff.empty?'missing':'assigned'));
-  const pending=assignment.data();
-  const firstLogin=content.empty&&staff.empty&&pending&&!Object.hasOwn(pending,'activatedAt');
-  if(firstLogin){
+  const waiting=assignments.filter(s=>s.exists&&!Object.hasOwn(s.data(),'activatedAt'));
+  const firstLogin=content.empty&&staff.empty&&waiting.length>0;
+  for(const assignment of waiting){
+    const pending=assignment.data();
     const owner=await auth.getUser(pending.uid);
     if(!matches(pending,owner)||owner.disabled)throw Error('Check the pending owner assignment against Firebase Authentication.');
-    console.log(owner.emailVerified?'First owner ready to sign in.':'First owner email verification pending. Sign in to request a verification link.');
+    console.log(assignment.id+' pending. Complete account setup at /admin/.');
   }
   if(mode==='check')return;
   if(mode==='init'){

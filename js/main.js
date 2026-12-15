@@ -69,7 +69,7 @@ if (document.querySelector('.front-cover, #studio-scene') && window.Studio) {
       if (!img) return;
       img.onerror = () => { img.onerror = null; img.src = fallback.src; img.alt = fallback.caption; };
       if(img.id==='studio-scene')window.StudioThumb(img,photo);
-      else img.src = photo.src;
+      else if(img.getAttribute('src')!==photo.src)img.src = photo.src;
       img.alt = photo.caption || 'Inside I Love You Tattoo';
     }
     show(document.querySelector('.team-picture img'), cover);

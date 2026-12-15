@@ -22,6 +22,12 @@ globalThis.StudioCatalog = (() => {
     if (typeof url !== 'string' || !/^https:\/\//i.test(url) || /[\s\\]/.test(url)) return '';
     try {
       const target = new URL(url);
+      // Customer links are public. Reject common credential parameters,
+      // including encoded field names and secrets in URL fragments.
+      const privateField=/^(?:password|token|access_?token|refresh_?token|id_?token|secret|client_?secret|api_?key|private_?key|auth_?token|authorization)$/i;
+      const fragment=new URLSearchParams(target.hash.slice(1).split('?').pop());
+      if ([...target.searchParams.keys(),...fragment.keys()].some(k=>privateField.test(k))) return '';
+      if (/(?:sk|rk)_(?:live|test)_|_secret_/i.test(decodeURIComponent(target.href))) return '';
       return target.protocol === 'https:' && !target.username && !target.password ? target.href : '';
     } catch { return ''; }
   }

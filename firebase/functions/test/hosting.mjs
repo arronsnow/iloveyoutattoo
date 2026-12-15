@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+assert.equal(process.env.GCLOUD_PROJECT,'demo-ily-studio');
+const host='http://127.0.0.1:5000';
+const [login,config,photo,front,robots]=await Promise.all(['/admin/','/js/admin-config.js','/images/hero-team.jpg','/','/robots.txt'].map(path=>fetch(host+path)));
+assert.equal(login.status,200);
+assert.match(await login.text(),/firebase-session.js[^]*admin-auth.js/);
+assert.equal(login.headers.get('x-frame-options'),'DENY');
+assert.match(login.headers.get('cache-control'),/no-store/);
+assert.match(await config.text(),/ILY_STAGING=true/);
+assert.equal(photo.status,200);
+assert.match(photo.headers.get('cache-control'),/max-age=86400/);
+assert.match(await front.text(),/ILYTPreview=true/);
+assert.match(await robots.text(),/Disallow: \//);
+console.log('Hosting emulator served the correct editor, scripts, staging preview, robots file, cache and framing headers.');

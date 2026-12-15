@@ -180,7 +180,8 @@ window.StudioDesk = function (ui) {
   function portraitPicker(a) {
     const group = el('div', 'desk-actions');
     const image = portrait(a);
-    group.append(image, button('Change portrait', () => {
+    group.append(image);
+    if (A.isOwner() && !window.ILY_SPARK_LOCAL) group.append(button('Change portrait', () => {
       if (!canStage()) return toast('Connect the admin service to upload photos.', true);
       if (ensurePortfolio(a)) pick(a.gallery, 'portrait', a, false);
     }));
@@ -526,7 +527,7 @@ window.StudioDesk = function (ui) {
   }
   async function start() {
     panel = A.isOwner() ? 'overview' : 'artists';
-    $('menu').textContent = (A.isOwner() ? 'Overview' : 'The team') + '  ▾';
+    $('menu').textContent = (A.isOwner() ? 'Overview' : window.ILY_FIREBASE ? 'My profile' : 'The team') + '  ▾';
     $('mobile-preview').hidden=$('view-draft').hidden=!A.isOwner();
     if(!A.isOwner()) return;
     $('upload-hint').textContent='Photos stay in your draft until you confirm the update. Only upload work approved for public display.';
@@ -678,7 +679,7 @@ window.StudioDesk = function (ui) {
     $('confirm-save').textContent=A.isOffline()?(D.backend?'Apply in preview':'Download changes'):'Publish changes';
     $('publish-note').textContent=A.isOffline()
       ? (D.backend?'Changes will only appear in this preview tab. Reset clears them.':'Downloads edited content to your device.')
-      : window.ILY_SPARK_LOCAL ? 'Save to the staging database only. The live website stays unchanged.'
+      : window.ILY_STAGING ? 'Save to the staging database only. The live website stays unchanged.'
       : window.ILY_FIREBASE ? 'Visitors will see these changes the next time they load the website.'
       : 'This publishes the listed changes to the public website. Allow a few minutes for the site to rebuild.';
     $('publish-dialog').showModal();
@@ -695,7 +696,7 @@ window.StudioDesk = function (ui) {
       dlg.close();
       ui.renderAll();
       const text=result.mode==='download'?'Changes downloaded.':A.isOffline()?'Changes applied in the preview only.':
-        window.ILY_SPARK_LOCAL?'Saved to staging only.':window.ILY_FIREBASE?'Published. Refresh the public page to see your changes.':
+        window.ILY_STAGING?'Saved to staging only.':window.ILY_FIREBASE?'Published. Refresh the public page to see your changes.':
         'Changes submitted. The website will update after publishing finishes.';
       notice(text);toast(text);
     } catch(e) {

@@ -1,5 +1,6 @@
 // Only the isolated demo project may create test identities.
 import assert from 'node:assert/strict';
+import {reset} from './reset.mjs';
 import {randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 assert.equal(process.env.GCLOUD_PROJECT,'demo-ily-studio');
@@ -7,17 +8,17 @@ for(const key of ['FIRESTORE_EMULATOR_HOST','FIREBASE_AUTH_EMULATOR_HOST']){
   assert.match(process.env[key]||'',/^127\.0\.0\.1:\d+$/);
 }
 const {auth,refs}=await import('../services.js');
-const {initializeOwner,reservation}=await import('../onboarding.js');
+const {initializeOwner,reservation,shopOwner}=await import('../onboarding.js');
 const {key}=await import('../model.js');
 const password=randomUUID();
 const intended=await auth.createUser({email:'first@studio.test',password});
 const other=await auth.createUser({email:'other@studio.test',password,emailVerified:true});
 const initial=JSON.parse(await readFile(new URL('../shared/initial.json',import.meta.url),'utf8'));
 const url='http://127.0.0.1:5000';
-async function login(account){
+async function login(account,pass=password,expected=200){
   const r=await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-only',
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:account.email,password,returnSecureToken:true})});
-  assert.equal(r.status,200);
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:account.email,password:pass,returnSecureToken:true})});
+  assert.equal(r.status,expected);
   return (await r.json()).idToken;
 }
 async function attempt(token,expected,method='POST'){
@@ -28,6 +29,8 @@ async function attempt(token,expected,method='POST'){
   if(expected===200)assert.equal(data.user.role,'owner');
   else assert.ok(!data.user);
 }
+const shop=await auth.createUser({email:'shop@studio.test',password});
+await shopOwner.create({uid:shop.uid,email:shop.email});
 const unverified=await login(intended),stranger=await login(other);
 await attempt(stranger,403);
 await reservation.create({uid:intended.uid,email:other.email});
@@ -47,6 +50,17 @@ for(const method of ['GET','PATCH']){
    body:method==='PATCH'?JSON.stringify({fields:{uid:{stringValue:other.uid}}}):undefined});
  assert.equal(response.status,403);
 }
+const temporary=await login(shop);
+await attempt(temporary,412);
+assert.ok((await shopOwner.get()).get('retiredAt'));
+assert.ok(!(await refs.staff.doc(shop.uid).get()).exists);
+await login(shop,password,400);
+const replacement=randomUUID();
+await reset(shop.email,replacement);
+const live=await auth.getUser(shop.uid);
+if(!live.emailVerified)await auth.updateUser(shop.uid,{emailVerified:true});
+await assert.rejects(initializeOwner(await auth.getUser(shop.uid),{manual:true}),{status:403});
+console.log('Temporary shop password invalidated, email reset completed, command-line bypass denied');
 const verifiedOwner=await auth.updateUser(intended.uid,{emailVerified:true});
 await attempt(unverified,428);
 const verified=await login(intended);
@@ -72,6 +86,15 @@ await attempt(verified,200,'GET');
 await attempt(stranger,403);
 await assert.rejects(initializeOwner(verifiedOwner,{manual:true}),{status:409});
 assert.deepEqual(JSON.parse((await site.get()).get('payload')),edited);
+const shopToken=await login(shop,replacement);
+await attempt(shopToken,200);
+await attempt(shopToken,200,'GET');
+assert.ok((await shopOwner.get()).get('activatedAt'));
+assert.equal((await refs.staff.get()).size,2);
+assert.equal((await refs.content.get()).size,docs.size);
+assert.deepEqual(JSON.parse((await site.get()).get('payload')),edited);
+assert.equal((await refs.staff.doc(shop.uid).get()).get('role'),'owner');
+console.log('Second owner activated separately without overwriting content');
 await refs.staff.doc(intended.uid).set({role:'removed',email:intended.email});
 await attempt(verified,403);
 console.log('A subsequent login kept all edits, and a removed account stayed blocked');

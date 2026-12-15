@@ -226,19 +226,20 @@
       two.appendChild(field(a, 'name', 'Name', {
         onInput: function () { nameEl.textContent = a.name || '(unnamed)'; desk.nameArtist(a); }
       }));
-      if (owner) two.appendChild(desk.portraitPicker(a));
+      if (owner || window.ILY_FIREBASE) two.appendChild(desk.portraitPicker(a));
       body.appendChild(two);
 
       var two2 = el('div', 'adm-f2');
-      two2.appendChild(field(a, 'role', 'Job title', { placeholder: 'Resident Artist' }));
+      if (owner || !window.ILY_FIREBASE) two2.appendChild(field(a, 'role', 'Job title', { placeholder: 'Resident Artist' }));
       two2.appendChild(field(a, 'ig', 'Instagram', { hint: 'username only, no @' }));
       body.appendChild(two2);
 
       body.appendChild(field(a, 'style', 'Styles', {
         placeholder: 'American Traditional · Fine Line'
       }));
-      body.appendChild(field(a, 'hours', 'Artist hours', { placeholder: 'Specific days and hours, or by appointment' }));
+      body.appendChild(field(a, 'hours', 'Artist hours', { placeholder: 'Days, hours or by appointment' }));
       body.appendChild(field(a, 'walkIns', 'Walk-ins', { placeholder: 'Availability or appointment policy' }));
+      if (!owner && window.ILY_FIREBASE) body.append(StudioTools.schedule(a,field,choices));
       body.appendChild(field(a, 'bio', 'Bio', {
         textarea: true, rows: 6, join: true, hint: 'One paragraph per line.'
       }));
@@ -248,8 +249,8 @@
           textarea:true, rows:3, hint:'Appears on the Body piercing page.'
         }));
       }
-      if (owner) body.append(desk.portfolioLink(a));
-      if (owner && a.slug === 'zoie') body.append(desk.piercingLink());
+      if (owner || (window.ILY_FIREBASE && a.gallery)) body.append(desk.portfolioLink(a));
+      if ((owner || window.ILY_FIREBASE) && a.slug === 'zoie') body.append(desk.piercingLink());
 
       row.appendChild(body);
       list.appendChild(row);
@@ -411,7 +412,7 @@
       if (tools) tools.hidden = true;
       return;
     }
-    if (tools) tools.hidden = A.isOffline() && !desk.canStage();
+    if (tools) tools.hidden = !!window.ILY_SPARK_LOCAL || (A.isOffline() && !desk.canStage());
     const target = $('upload-to');
     const old = target.value;
     target.replaceChildren();
@@ -422,7 +423,7 @@
         if (item.name) target.add(new Option(item.name + (item.start ? ' · ' + item.start : ''), item.id));
       });
     } else if (currentGallery === 'zoie-piercing') {
-      if (desk.canStage()) {
+      if (desk.canStage() || window.ILY_FIREBASE) {
         target.add(new Option('All work only', ''));
         for (const [key,name] of Object.entries(Studio.piercingGroups)) target.add(new Option(name, key));
       }
@@ -1039,6 +1040,15 @@
       sep.hidden = !any;
     });
 
+    if (!owner && window.ILY_FIREBASE) {
+      const title=(name,label,help)=>{
+        document.querySelector('#nav [data-panel="'+name+'"]').lastChild.textContent=label;
+        $('p-'+name).querySelector('h2').textContent=label;
+        $('p-'+name).querySelector('.adm-sub').textContent=help;
+      };
+      title('artists','My profile','Update your bio, hours and walk-in availability. Use Position photo to adjust your portrait.');
+      title('photos','My work & flash','Choose where each piece appears. Select Profile portrait to use a gallery photo on your profile.');
+    }
     var addBtn = $('artist-add');
     if (addBtn) addBtn.hidden = !owner;
 

@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {refs,db,bucket} from './services.js';
-import {digest,validPath,mediaPath,requireOk,requireOwner,key,validate,assertWrite,map,image,slug} from './model.js';
+import {artistScope,digest,validPath,mediaPath,requireOk,requireOwner,key,validate,assertWrite,map,image,slug} from './model.js';
 export const content=path=>refs.content.doc(key(path));
 const unpack=s=>s.exists?JSON.parse(s.data().payload):null;
 export async function read(path){
@@ -52,7 +52,7 @@ export async function publish(actor,{files,expected,images={}},artistUpload=fals
     let doc;
     try{doc=JSON.parse(raw);}catch{requireOk(false,'Invalid content.');}
     docs.push([path,validate(path,doc)]);
-    if(actor.role!=='owner')assertWrite(actor,path,expected[path],doc);
+    if(artistUpload)assertWrite(actor,path,expected[path],doc,{uploaded:Object.keys(images)});
   }
   requireOk(docs.length<=70,'Split this update into smaller batches.');
   if(Object.keys(images).length&&!artistUpload)requireOwner(actor);
@@ -61,13 +61,23 @@ export async function publish(actor,{files,expected,images={}},artistUpload=fals
   await db.runTransaction(async tx=>{
     const current=await tx.get(refs.staff.doc(actor.uid));
     requireOk(current.exists&&isDeepStrictEqual(current.data(),actor.record),'Staff permissions changed. Sign in again.',403);
+    let portfolio;
+    if(actor.role==='artist'){
+      const roster=unpack(await tx.get(content('data/artists.json')));
+      const scope=artistScope(roster,actor.artist);
+      requireOk(isDeepStrictEqual(scope,actor.galleries),'Your portfolio assignment changed. Sign in again.',403);
+      if(docs.some(([path])=>path==='data/artists.json')){
+        const member=roster.find(a=>a.slug===actor.artist);
+        portfolio=unpack(await tx.get(content('data/galleries/'+(member.gallery||member.slug)+'.json')));
+      }
+    }
     const before=await tx.getAll(...docs.map(([path])=>content(path)));
     const existing=stored.length?await tx.getAll(...stored.map(f=>refs.media.doc(key(f.path)))):[];
     for(const entry of existing)requireOk(!entry.exists,'An image already exists at this address.',409);
     docs.forEach(([path,after],i)=>{
       const old=unpack(before[i]);
       requireOk(old!==null||path.startsWith('data/galleries/'),'Set up the initial studio content first.',409);
-      assertWrite(actor,path,old,after);
+      assertWrite(actor,path,old,after,{portfolio,uploaded:stored.map(f=>'/'+f.path)});
       requireOk(isDeepStrictEqual(old,expected[path]),'Another editor changed this content. Reload and review the latest version.',409);
     });
     docs.forEach(([path,after],i)=>{

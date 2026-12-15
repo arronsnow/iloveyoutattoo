@@ -18,27 +18,61 @@ export function requireOwner(user){
 export function validPath(path) {
   return documentPath.test(path) && !path.includes('..');
 }
-export function assertWrite(actor,path,old,doc){
+const sharedGalleries=new Set(['shop','guests','store','events','zoie-piercing']);
+export function artistScope(team,id){
+  const artist=team.find(a=>a.slug===id);
+  const gallery=artist?.gallery||artist?.slug;
+  requireOk(slug(id)&&slug(gallery)&&!sharedGalleries.has(gallery)&&
+    team.filter(a=>(a.gallery||a.slug)===gallery).length===1,
+    'Ask the owner to check this artist’s portfolio assignment.',403);
+  const scope={[gallery]:null};
+  if(id==='zoie')scope['zoie-piercing']=null;
+  return scope;
+}
+const photoRecord=p=>typeof p==='string'?{src:p}:p;
+const editableProfile=new Set(['name','photo','portraitFocus','pos','ig','style','hours','walkIns','bio','walkToday','walkDate','opening']);
+const photoFields=new Set(['kind','freshSrc','title','status','size','price','tags','spotlight','instagram','caption','collection']);
+const omit=(record,keys)=>Object.fromEntries(Object.entries(record).filter(([k])=>!keys.has(k)));
+export function assertWrite(actor,path,old,doc,{uploaded=[],portfolio}={}){
   if(actor.role==='owner')return;
-  const allowed=actor.role==='artist' && !!actor.artist;
   const deny=ok=>requireOk(ok,'This login cannot edit that content.',403);
-  deny(allowed);
+  deny(actor.role==='artist'&&slug(actor.artist));
   if(path==='data/artists.json'){
     deny(Array.isArray(old)&&Array.isArray(doc)&&doc.length===old.length);
     let found=false;
+    const allowed=new Set(editableProfile);
+    if(actor.artist==='zoie')allowed.add('piercingIntro');
     for(let i=0;i<old.length;i++){
       const a=old[i],b=doc[i];
       if(a.slug!==actor.artist)deny(isDeepStrictEqual(a,b));
       else{
         found=true;
-        const locked=record=>Object.fromEntries(Object.entries(record).filter(([k])=>
-          !['name','photo','portraitFocus','pos','ig','style','role','hours','walkIns','bio','piercingIntro'].includes(k)));
-        deny(isDeepStrictEqual(locked(a),locked(b)));
+        deny(isDeepStrictEqual(omit(a,allowed),omit(b,allowed)));
+        if(b.photo&&a.photo!==b.photo)deny(portfolio?.photos.some(p=>photoRecord(p).src===b.photo));
+        for(const k of allowed){
+          if(isDeepStrictEqual(a[k],b[k])||b[k]===undefined)continue;
+          if(k==='bio')deny(Array.isArray(b[k])&&b[k].every(s=>typeof s==='string'));
+          else if(k==='portraitFocus'&&map(b[k]))deny(Number.isFinite(b[k].x)&&Number.isFinite(b[k].y));
+          else deny(typeof b[k]==='string');
+        }
+        if(b.ig&&b.ig!==a.ig)deny(/^@?[a-z0-9._]{1,30}$/i.test(b.ig));
       }
     }
     deny(found);return;
   }
-  deny(!!old && Object.keys(actor.galleries||{}).some(id=>path==='data/galleries/'+id+'.json'));
+  deny(!!old&&Object.keys(actor.galleries||{}).some(id=>path==='data/galleries/'+id+'.json'));
+  const {photos:before,...meta}=old,{photos:after,...next}=doc;
+  deny(isDeepStrictEqual(meta,next)&&Array.isArray(before)&&Array.isArray(after));
+  const sources=new Map(before.map(photoRecord).map(p=>[p.src,p]));
+  const originals=new Set(sources.keys());
+  for(const entry of after){
+    const p=photoRecord(entry),prior=sources.get(p.src);
+    if(!prior){deny(uploaded.includes(p.src));continue;}
+    deny(isDeepStrictEqual(omit(prior,photoFields),omit(p,photoFields)));
+    if(p.freshSrc)deny(originals.has(p.freshSrc));
+    for(const k of photoFields)if(p[k]!==undefined&&!isDeepStrictEqual(p[k],prior[k]))deny(typeof p[k]==='string');
+    sources.delete(p.src);
+  }
 }
 function checkInput(value){
   if(value && typeof value==='object'){

@@ -1,8 +1,14 @@
-import {auth,refs} from './services.js';
-import {map,requireOwner,requireOk,slug} from './model.js';
-import {read} from './content.js';
-import {activateReservedOwner} from './onboarding.js';
+import {isDeepStrictEqual} from 'node:util';
+import {auth,refs,db} from './services.js';
+import {map,requireOwner,requireOk,artistScope} from './model.js';
+import {read,content} from './content.js';
+import {activateReservedOwner,unusedPassword} from './onboarding.js';
+
 const emailId=email=>String(email||'').trim().toLowerCase();
+const denied='This account does not have studio access.';
+const teamPath='data/artists.json';
+const verify='Verify your email and sign in again to finish setting up Studio Manager.';
+
 export async function session(req,activate=false) {
   const bearer=/^Bearer (.+)$/.exec(req.get('Authorization')||'')?.[1];
   let id;
@@ -10,54 +16,86 @@ export async function session(req,activate=false) {
     try{id=await auth.verifyIdToken(bearer,true);}catch{}
   }
   requireOk(id?.uid,'Sign in to Studio Manager.',401);
-  const doc=await refs.staff.doc(id.uid).get();
-  const record=!doc.exists&&activate?await activateReservedOwner(id):doc.data();
-  requireOk(record&&['artist','owner'].includes(record.role)&&record.email===emailId(id.email),'This account does not have studio access.',403);
-  return {uid:id.uid,record,...record};
+  const ref=refs.staff.doc(id.uid);
+  const doc=await ref.get();
+  let record=!doc.exists&&activate?await activateReservedOwner(id):doc.data();
+  requireOk(record&&['artist','owner'].includes(record.role)&&record.email===emailId(id.email),denied,403);
+  requireOk(id.email_verified===true,verify,428);
+  if(record.role==='artist'){
+    const scope=artistScope(await read(teamPath),record.artist);
+    requireOk(isDeepStrictEqual(record.galleries,scope),'Your portfolio assignment changed. Contact the owner.',403);
+  }
+  if(record.pending){
+    requireOk(activate,denied,403);
+    const live=await auth.getUser(id.uid);
+    requireOk(!live.disabled&&live.emailVerified&&record.email===emailId(live.email),denied,403);
+    // A concurrent removal or reassignment must never be overwritten.
+    await db.runTransaction(async tx=>{
+      requireOk(isDeepStrictEqual((await tx.get(ref)).data(),record),denied,403);
+      tx.update(ref,{pending:false});
+    });
+    record={...record,pending:false};
+  }
+  return {...record,record,uid:id.uid};
 }
+
 export function publicUser(actor){
   const {name,email,role,artist,galleries}=actor;
-  return {name,email,role,artist:artist||null,galleries:galleries||{}};
+  return {name,email,role,artist:artist||null,galleries:galleries||{},pending:!!actor.pending};
 }
+
 export async function staff(actor,method,body,email){
   requireOwner(actor);
   if(method==='GET'&&!email)return {users:(await refs.staff.get()).docs.filter(d=>d.get('role')!=='removed').map(d=>publicUser(d.data()))};
-  const target=emailId(email||body.email);
+  const target=emailId(email||body?.email);
   requireOk(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(target),'Enter a valid staff email.');
   let existing;
   try{existing=await auth.getUserByEmail(target);}catch(e){if(e.code!=='auth/user-not-found')throw e;}
   const stored=existing&&(await refs.staff.doc(existing.uid).get()).data();
-  const removed=stored?.role==='removed'&&stored.email===target;
-  const previous=removed?undefined:stored;
   if(method==='DELETE'&&email){
-    requireOk(previous&&actor.uid!==existing.uid,'You cannot remove this login.',403);
-    // Remove access before revoking sessions. Never delete an unrelated identity.
+    requireOk(stored?.role==='artist'&&stored.email===target&&actor.uid!==existing.uid,'Only artist access can be removed here.',403);
+    // Remove permissions first. Disabled identities retain a private marker.
     await refs.staff.doc(existing.uid).set({role:'removed',email:target});
     await auth.revokeRefreshTokens(existing.uid);
     await auth.updateUser(existing.uid,{disabled:true});
     return {ok:true};
   }
   requireOk(method==='POST'&&!email,'Unknown staff operation.',404);
-  requireOk(['owner','artist'].includes(body.role),'Choose an access level.');
-  requireOk(!existing||actor.uid!==existing.uid||body.role==='owner','You cannot demote yourself.',403);
-  requireOk(!existing||!!previous&&!existing.disabled||removed&&existing.disabled,'This identity is disabled or unassigned. Check its access in Firebase before proceeding.',409);
-  if(!previous||body.password)requireOk(typeof body.password==='string'&&body.password.length>=10,'Set a password of at least 10 characters.');
-  const record={name:String(body.name||target).slice(0,100),email:target,role:body.role,artist:null,galleries:{}};
-  if(body.role==='artist'){
-    const team=await read('data/artists.json');
-    requireOk(team.some(a=>a.slug===body.artist),'Choose a current artist.');
-    record.artist=body.artist;
-    const allowed=new Set([...team.map(a=>a.gallery||a.slug),'zoie-piercing','shop','guests','store','events']);
-    requireOk(map(body.galleries),'Check gallery assignments.');
-    for(const g of Object.keys(body.galleries)){
-      requireOk(slug(g)&&allowed.has(g),'Unknown gallery assignment.');
-      record.galleries[g]=null;
-    }
-  }
-  const args={displayName:record.name,disabled:false};
-  if(body.password)args.password=body.password;
+  requireOk(body.role==='artist','Owner access is managed separately.',403);
+  requireOk(!Object.hasOwn(body,'password'),'Artists choose their own password using the email link.');
+  const removed=stored?.role==='removed'&&stored.email===target&&existing.disabled;
+  requireOk(!existing||removed,'That email is already registered. Check Staff access or contact the project administrator.',409);
+  const team=await read(teamPath);
+  const galleries=artistScope(team,body.artist);
+  requireOk(!Object.hasOwn(body,'galleries')||(map(body.galleries)&&Object.keys(body.galleries).every(g=>Object.hasOwn(galleries,g))),
+    'Only this artist’s own galleries can be assigned.',403);
+  const artist=team.find(a=>a.slug===body.artist);
+  const record={name:artist.name,email:target,role:'artist',artist:artist.slug,galleries,pending:true};
+  // Provision disabled first. The generated secret is discarded. A Firebase
+  // reset link lets the recipient choose a private password after assignment.
+  const args={displayName:record.name,disabled:true,emailVerified:false,password:unusedPassword()};
   const identity=existing?await auth.updateUser(existing.uid,args):await auth.createUser({...args,email:target});
-  await refs.staff.doc(identity.uid).set(record);
-  if(existing&&existing.uid!==actor.uid)await auth.revokeRefreshTokens(identity.uid);
-  return {ok:true,created:!previous};
+  const ref=refs.staff.doc(identity.uid);
+  try{
+    await db.runTransaction(async tx=>{
+      const [admin,member,roster,duplicates]=await Promise.all([
+        tx.get(refs.staff.doc(actor.uid)),tx.get(ref),tx.get(content(teamPath)),
+        tx.get(refs.staff.where('artist','==',artist.slug).limit(1))
+      ]);
+      requireOk(isDeepStrictEqual(admin.data(),actor.record),denied,403);
+      requireOk(duplicates.empty&&isDeepStrictEqual(member.data(),stored),'This artist already has access. Refresh Staff access.',409);
+      requireOk(isDeepStrictEqual(team,JSON.parse(roster.get('payload'))),'The team changed. Refresh and try again.',409);
+      tx.set(ref,record);
+    });
+  }catch(error){
+    // Only clean up a disabled identity created by this failed request.
+    if(!existing&&!(await ref.get()).exists)await auth.deleteUser(identity.uid);
+    throw error;
+  }
+  try{await auth.updateUser(identity.uid,{disabled:false});}
+  catch(error){
+    await ref.set({role:'removed',email:target});
+    throw error;
+  }
+  return {ok:true,created:true};
 }

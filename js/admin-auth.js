@@ -108,9 +108,10 @@ window.ILYAuth = (function () {
     if (shell) shell.hidden = false;
   }
 
-  function setError(msg) {
+  function setError(msg,notice=false) {
     var box = $('gate-error');
     if (!box) return;
+    box.classList.toggle('setup-notice',notice);
     box.textContent = msg || '';
     box.hidden = !msg;
   }
@@ -130,11 +131,18 @@ window.ILYAuth = (function () {
         return user;
       }catch(error){
         await identity.end().catch(()=>{});
+        if(error.status===412){
+          const reset=$('gate-reset');
+          $('gate-password').value='';
+          reset.className='adm-btn primary';
+          reset.textContent='Send setup email';
+          reset.focus();
+        }
         if(error.status===428&&!google){
           const verify=$('gate-verify');
           if(verify)verify.hidden=false;
         }
-        if([403,409,428].includes(error.status))throw error;
+        if([403,409,412,428].includes(error.status))throw error;
         if(error.status>=500)throw Error('Studio Manager could not load your account. Please try again.');
         throw Error(google?'Google sign-in was not completed. Try the email option.':'Sign-in failed. Check your details or reset your password.');
       }
@@ -285,25 +293,33 @@ window.ILYAuth = (function () {
     var form = $('gate-form');
     if (!form) return;
     if(firebase && identity){
+      document.querySelector('#gate .adm-sub').textContent='Use your studio email and password. If you received an invitation, set your password from the email first.';
+      $('gate-error').setAttribute('role','status');
       const reset=document.createElement('button');
+      reset.id='gate-reset';
+      function resetLabel(){reset.className='desk-link';reset.textContent='Reset password';}
       reset.className='desk-link';reset.type='button';reset.textContent='Reset password';
       reset.onclick=async()=>{
         const email=$('gate-email');
         if(!email.value||!email.checkValidity())return setError('Enter your staff email first.');
         reset.disabled=true;
-        try{await identity.reset(email.value.trim());setError('Check your inbox if the email has a studio account.');}
+        try{
+          await identity.reset(email.value.trim());
+          setError('Check your inbox and spam folder. Use the Firebase link to choose a new password, then sign in here.',true);
+          resetLabel();
+        }
         catch{setError('Check the email or contact the studio owner.');}
         finally{reset.disabled=false;}
       };
       const verify=document.createElement('button');
       verify.type='button';verify.className='adm-btn';verify.id='gate-verify';
       verify.textContent='Send verification email';verify.hidden=true;
-      $('gate-email').addEventListener('input',()=>{verify.hidden=true;});
+      $('gate-email').addEventListener('input',()=>{verify.hidden=true;resetLabel();});
       verify.onclick=async()=>{
         verify.disabled=reset.disabled=true;setBusy(true);
         try{
           const sent=await identity.verifyEmail($('gate-email').value.trim(),$('gate-password').value);
-          setError(sent?'Open the verification email and sign in again.':'Your email is verified. Sign in again.');
+          setError(sent?'Open the verification email and sign in again.':'Your email is verified. Sign in again.',true);
           verify.hidden=true;
         }catch{setError('Unable to send the link. Check your sign-in details and try again.');}
         finally{verify.disabled=reset.disabled=false;setBusy(false);}
@@ -338,7 +354,7 @@ window.ILYAuth = (function () {
         resolveReady(u);
       }).catch(function (err) {
         setBusy(false);
-        setError(err.message);
+        setError(err.message,[412,428].includes(err.status));
       });
     });
   }

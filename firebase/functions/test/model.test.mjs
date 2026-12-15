@@ -69,3 +69,19 @@ test('Hosting uses the Firebase adapter and does not serve raw source data',asyn
     assert.match(html,/firebase-session\.js[^]*admin-auth\.js/);
   }
 });
+test('an artist cannot relabel a gallery or add another portfolio’s sources',()=>{
+  const path='data/galleries/zoie-piercing.json';
+  const before={title:'Ears',photos:[{src:'/images/zoie/ear.jpg'}]};
+  const change=patch=>assertWrite(artist,path,before,{...before,...patch});
+  change({photos:[{...before.photos[0],collection:'ears',caption:'Lobe'}]});
+  assert.throws(()=>change({title:'Another title'}));
+  for(const key of ['src','thumb','freshSrc'])assert.throws(()=>change({photos:[{...before.photos[0],[key]:'/images/other/photo.jpg'}]}));
+  assert.throws(()=>change({photos:[{...before.photos[0],paymentLinks:{}}]}));
+});
+test('payments reject credentials in both custom and provider URLs',()=>{
+  for(const suffix of ['?access_token=example','?Client%5Fsecret=example','#password=example','?key=sk_live_example']){
+    assert.equal(StudioCatalog.paymentLink('stripe','https://buy.stripe.com/example'+suffix),'');
+    assert.equal(StudioCatalog.paymentLink('other','https://merchant.example/item'+suffix),'');
+  }
+  assert.ok(StudioCatalog.paymentLink('venmo','https://venmo.com/biz/test-studio'));
+});
