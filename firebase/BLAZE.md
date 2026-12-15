@@ -1,6 +1,6 @@
 # Firebase Hosting review for I Love You Tattoo
 
-**Prepared December 14, 2026.** The target is `ilytattoo-staging` on the free Spark plan. This release plan does not enable billing. The proposed setup uses standard Firebase Hosting, Cloud Functions, Authentication, Firestore and a new Cloud Storage bucket. No change to the existing site, DNS, Porygon or payment accounts is included.
+**Prepared December 14, 2026.** The target is `ilytattoo-staging`. The deployment scripts do not enable or modify billing. The staging setup uses standard Firebase Hosting, Cloud Functions, Authentication, Firestore and a new Cloud Storage bucket. No change to the existing site, DNS, Porygon or payment accounts is included.
 
 ## Expected monthly spend
 
@@ -29,13 +29,15 @@ The [Hosting usage guide](https://firebase.google.com/docs/hosting/usage-quotas-
 
 Other projects on the same billing account can use shared allowances. Provider transaction fees, taxes, billing currency changes and unusual traffic are outside the estimate.
 
-## Before releasing
+## First release checklist
+
+Skip steps that are already complete. Never recreate an existing bucket, budget or billing account.
 
 1. Review the estimate with the account holder. Wait for explicit approval to link billing to **ilytattoo-staging**. Confirm who receives alerts. No billing identifiers or credentials belong in Git.
 2. After approval, select Blaze for this project only. Set [alerts](https://firebase.google.com/docs/projects/billing/avoid-surprise-bills) at 50%, 80% and 100% of $5. Alerts alone do not stop spending. Review a separate Functions spend cap if offered and acceptable. A service pause will interrupt the editor. There is no whole-project stop in this plan.
 3. Create the default Standard Storage bucket in us-east1 with locked rules. Confirm the existing Standard Firestore database in us-east1, the registered staging web app, email/password provider and hosted auth domain. Check the function runtime identity can manage Firebase Auth users, read and write Firestore and access the staging bucket. Keep deploy credentials outside the checkout.
 4. Confirm the public staging URL is acceptable. The public pages and published photos will be readable by anyone with the URL. Search indexing is discouraged. Use only approved content. The admin API requires staff credentials. Customer checkout and booking are previews, and visitor requests and activity posts are blocked. Staff invitation emails, uploads and saved edits are real.
-5. From the Firebase directory, run the tests in the [setup guide](README.md) and `npm run hosting:check`. Sign in to the Firebase CLI from a trusted workstation and confirm access to staging. After release approval, deploy rules, functions and Hosting in order. The existing Auth provider and two owner reservations do not need to be recreated.
+5. From the Firebase directory, run the tests in the [setup guide](README.md) and `npm run hosting:check`. Sign in to the Firebase CLI from a trusted workstation and confirm access to staging. After release approval, follow the [Windows launcher instructions](README.md#deploy-from-windows) or deploy rules, functions and Hosting in order with the commands below. The existing Auth provider and two owner reservations do not need to be recreated.
 
 ```sh
 npx -y firebase-tools@latest deploy --project ilytattoo-staging --only firestore:rules,storage

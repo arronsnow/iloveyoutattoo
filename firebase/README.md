@@ -2,6 +2,14 @@
 
 This is a separate deployment of the public site and Studio Manager. Publishing here updates Firestore and Storage. A visitor sees the change on the next page load. The existing Worker and GitHub workflow remain available for the current site. Changes do not sync between the two.
 
+## Deploy from Windows
+
+With the full review branch extracted and Node.js 24.12 or newer in the 24.x series installed, open **Deploy-Staging.cmd** in this folder. Run it only on a trusted computer when staging publication is approved. Read the target on screen and press **Y** to start. Allow the Firebase CLI to open the browser, then sign in as a project administrator. Keep passwords and authorization codes on your computer. No service account file is needed.
+
+The launcher installs the locked dependencies and checks the Firebase app, Firestore location and Hosting site. It deploys the locked rules and both functions before publishing the staging pages. It checks the hosted sign-in page, app configuration and unauthorized API response. It makes no changes to DNS, the live site, billing or staff accounts. If deployment stops, read the last step in the window. Earlier steps may already have succeeded.
+
+From this directory on other platforms, install dependencies with the two npm commands under Developer rehearsal and run `node release.mjs --publish`. Use `node release.mjs --check` to build locally, or `node release.mjs --verify` to check a published staging site without signing in or changing it. After the first release, a verified owner must sign in once to initialize the website content.
+
 ## Sign in and invite staff
 
 The staging build is ready for review. Its server must be running before anyone can sign in. The public shop website still uses its existing service. Read [Hosting and cost review](BLAZE.md) before enabling billing.
