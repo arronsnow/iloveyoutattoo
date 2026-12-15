@@ -147,7 +147,7 @@ if (window.Studio) {
   });
 }
 
-// Only show testimonials after the studio adds them.
+// Show studio-approved quotes when the Google display is paused or unavailable.
 (function () {
   var root  = document.getElementById('reviews-slider');
   var track = document.getElementById('reviews-track');
@@ -184,7 +184,7 @@ if (window.Studio) {
 
   /* ── build slides from JSON ── */
   function render(data) {
-    var list = (data.reviews || []).filter(r => r && typeof r.text === 'string' && r.text.trim());
+    var list = (Array.isArray(data) ? data : data.reviews || data.items || []).filter(r => r && typeof r.text === 'string' && r.text.trim());
     if (!list.length) return false;
 
     root.hidden = false;
@@ -203,7 +203,7 @@ if (window.Studio) {
           }).join('') + '</div>'
         : '';
 
-      var srcLabel = esc(r.source || data.source || 'Google') + ' review';
+      var srcLabel = esc(r.source || data.source || 'Client') + ' review';
       var link = Studio.link(r.url)
         ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + srcLabel + '</a>'
         : srcLabel;
@@ -224,19 +224,6 @@ if (window.Studio) {
     Array.prototype.forEach.call(track.querySelectorAll('.review-avatar'), function (img) {
       img.addEventListener('error', function () { img.style.display = 'none'; });
     });
-
-    const profile = Studio.link(data.profileUrl);
-    if (profile) {
-      const foot = document.createElement('div');
-      const link = document.createElement('a');
-      link.href = profile;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Read more on Google →';
-      foot.className = 'reviews-foot';
-      foot.append(link);
-      root.append(foot);
-    }
 
     wirePhotos();
     return true;
@@ -347,8 +334,14 @@ if (window.Studio) {
   function stop()  { clearInterval(timer); timer = null; }
   function restart() { stop(); start(); }
 
-  fetch('/data/reviews.json', {cache:'no-cache'})
-    .then(r => r.ok ? r.json() : null)
-    .then(data => { if (data && render(data)) setup(); })
-    .catch(() => { root.hidden = true; });
+  const settings = fetch('/data/reviews.json', {cache:'no-cache'})
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  Promise.all([settings, window.studioSectionsReady]).then(([data]) => {
+    if (!root.isConnected) return;
+    const fallback = () => {
+      if (data && render(data)) setup();
+    };
+    if (data?.autoGoogle !== false && window.StudioReviews) window.StudioReviews(fallback);
+    else fallback();
+  }).catch(() => { root.hidden = true; });
 })();

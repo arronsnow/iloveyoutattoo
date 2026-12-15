@@ -82,57 +82,20 @@ Any JPG, PNG, or WebP works. Recommended sizes:
 
 ## Google reviews
 
-The homepage slider reads **`data/reviews.json`**. Add entries there and they
-cycle automatically - no markup to touch. Past 8 reviews the dots are replaced
-by an `n / 68` counter.
+The public homepage loads Google’s Places UI Kit when Client Love approaches the viewport.
+The standard Place Details component displays the Maryville listing’s rating and selected
+reviews with Google’s attribution. Review text and reviewer photos stay with Google.
 
-```json
-{
-  "author": "Sarah M.",
-  "rating": 5,
-  "text": "Incredible experience…",
-  "date": "2025-03-14",
-  "avatar": "images/reviews/sarah.jpg",
-  "photos": ["images/reviews/sarah-1.jpg"],
-  "url": "https://…"
-}
-```
+In Studio Manager, open **Reviews** to pause or resume the display, then review and publish.
+Optional approved quotes appear in previews and if Google is paused or unavailable. The
+invitation to leave a review is managed separately under **Connections**. Hide Client Love
+in the homepage section list to remove the whole block.
 
-Only `author`, `rating` and `text` are required. If the file fails to load,
-the cards hardcoded in `index.html` are used instead, so the section never
-renders empty.
-
-### Why it isn't wired straight to Google
-
-Two hard limits, not implementation shortcuts:
-
-1. **Google's Places API returns a maximum of 5 reviews.** There is no
-   pagination - it has been an open feature request since 2015. There is no
-   way to reach 68 through it.
-2. **Reviewer-uploaded photos are not attached to reviews** in any Google API.
-   Place photos come back as a separate, unattributed list; nothing links a
-   photo to the review it was posted with.
-
-Scraping the Maps page would get both, and is against Google's Terms of
-Service - it would also break without warning whenever they change their
-markup. Not worth building on.
-
-### Getting the real 68 in
-
-| Route | Reviews | Reviewer photos | Effort |
-|---|---|---|---|
-| **Business Profile API → export to JSON** | all 68 | no | approval takes 2-4 weeks; then a script |
-| **Review widget** (Featurable, Trustindex, Elfsight…) | all | usually yes | ~an hour; third-party script + their branding on free tiers |
-| **Paste them in by hand** | all 68 | yes, if you save the images | a couple of hours, once |
-| **Places API** | 5 only | no | small, but doesn't meet the brief |
-
-The Business Profile API route is the clean one: a script fetches your reviews
-(50 per page, paginated), writes `data/reviews.json`, and you re-run it
-occasionally. It needs Google's approval - a written and video application.
-
-Whichever you pick, keep the "N reviews · Read them all on Google" link in the
-footer of the slider: Google requires attribution when displaying their review
-content.
+Only the public homepage requests the widget. The browser configuration comes from
+Firebase Hosting at `/client-love.txt`. Preserve that public asset and its origin header
+on hosting releases. Keep the Maps browser key restricted to `https://iloveyou.tattoo/*`,
+Maps JavaScript API and Places UI Kit. Never use a server key. Verify changes on
+`https://iloveyou.tattoo/#reviews` and with Google requests blocked.
 
 ## Admin panel
 

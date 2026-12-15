@@ -4,7 +4,7 @@ window.StudioChanges = (() => {
   'use strict';
   const D = window.ILYData;
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const labels = {piercingIntro:'Piercing introduction', collection:'Piercing group', ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
+  const labels = {autoGoogle:'Automatic Google reviews', piercingIntro:'Piercing introduction', collection:'Piercing group', ig:'Instagram', walkIns:'Walk-ins', freshOrder:'Fresh Ink order',
     guestForm:'Guest request form', tattooForm:'Tattoo form', piercingForm:'Piercing form', social:'Social links', analytics:'Google Analytics', featuredPhoto:'Featured photo', hidden:'Visibility',
     appointmentNote:'Appointment note', home:'Homepage sections', photo:'Portrait', portraitFocus:'Portrait position', url:'Link', stock:'Quantity', variants:'Options', category:'Product type', paymentLinks:'Payment links', pausedPayments:'Paused providers', emailOnly:'Email only'};
   function changedFields(before, after) {
@@ -44,6 +44,10 @@ window.StudioChanges = (() => {
       if ((was ?? '') !== (now ?? '')) {
         details.push({label, was: String(was === 0 ? 0 : was || 'Not set'), now: String(now === 0 ? 0 : now || 'Not set')});
       }
+    }
+    if (key === 'reviews') {
+      const state = doc => doc.autoGoogle === false ? 'Paused' : 'On';
+      compare('Automatic Google reviews',state(before),state(after));
     }
     const catalog=window.StudioCatalog;
     if(key==='aftercare')after.forEach((guide,i)=>{

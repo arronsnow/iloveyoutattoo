@@ -800,6 +800,14 @@
 
   function renderReviews() {
     var list = $('review-list');
+    var doc = D.get('reviews');
+    var toggle = $('review-google');
+    toggle.disabled = !doc || Array.isArray(doc);
+    toggle.checked = !!doc && doc.autoGoogle !== false;
+    toggle.onchange = function () {
+      doc.autoGoogle = toggle.checked;
+      D.touch('reviews');
+    };
     list.innerHTML = '';
     var arr = reviewsArray();
     if (!arr) {

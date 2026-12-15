@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="/css/main.css?v=20261215a">
   <script src="/js/theme.js?v=20261215a"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/public.css?v=20261215a">
+  <link rel="stylesheet" href="/css/public.css?v=20261215d">
   <link rel="stylesheet" href="/css/visit.css?v=20261215a">
 </head>
 <body class="public-site page-home">
@@ -109,9 +109,28 @@
       <p data-site="tagline">CRAFT + CARE<br>made for forever</p>
     </div>
     <section data-section="reviews" class="visitor-reviews" id="reviews">
-      <div class="shelf-heading">
-        <h2>Client <em>love</em></h2>
-        <a data-site-href="social.googleReview" href="https://g.page/r/CYzF0tUok-OBEB0/review" rel="noopener" target="_blank" class="text-link">Leave a Google review <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      <div class="review-layout">
+        <div class="shelf-heading">
+          <h2>Client <em>love</em></h2>
+          <div class="review-links">
+            <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=I+Love+You+Tattoo+Maryville+TN&amp;query_place_id=ChIJ3Ykn002fXogRjMXS1SiT44E" target="_blank" rel="noopener">Read reviews on Google <span aria-hidden="true">↗</span></a>
+            <a data-site-href="social.googleReview" href="https://g.page/r/CYzF0tUok-OBEB0/review" rel="noopener" target="_blank" class="text-link">Leave a Google review <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          </div>
+        </div>
+        <div id="google-reviews" hidden>
+          <p role="status">Loading Google reviews…</p>
+          <template>
+            <gmp-place-details>
+              <gmp-place-details-place-request place="ChIJ3Ykn002fXogRjMXS1SiT44E"></gmp-place-details-place-request>
+              <gmp-place-rating></gmp-place-rating>
+              <gmp-place-reviews></gmp-place-reviews>
+            </gmp-place-details>
+          </template>
+          <div class="review-terms">
+            <a href="https://www.google.com/help/terms_maps/" target="_blank" rel="noopener">Google Maps terms</a>
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy policy</a>
+          </div>
+        </div>
       </div>
     <div hidden class="reviews-slider" id="reviews-slider" aria-roledescription="carousel" aria-label="Client reviews">
       <div class="reviews-viewport">
@@ -166,7 +185,7 @@
     </div>
   </footer>
 
-  <script src="/js/sections.js?v=20261215a"></script>
+  <script src="/js/sections.js?v=20261215d"></script>
   <script src="/js/connections.js?v=20261215a"></script>
   <script src="/js/site.js?v=20261215a"></script>
   <script src="/js/admin-config.js?v=20261215a"></script>
@@ -175,6 +194,7 @@
   <script src="/js/discovery.js?v=20261215a"></script>
   <script src="/js/thumbs.js?v=20261215c"></script>
   <script src="/js/visit.js?v=20261215a"></script>
-  <script src="/js/main.js?v=20261215c"></script>
+  <script src="/js/google-reviews.js?v=20261215d"></script>
+  <script src="/js/main.js?v=20261215d"></script>
 </body>
 </html>

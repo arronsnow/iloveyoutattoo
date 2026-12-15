@@ -61,15 +61,13 @@
   }
 
   function start() {
-    fetch('/data/sections.json', { cache: 'no-cache' })
+    return fetch('/data/sections.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(apply)
       .catch(function () { /* authored order stands */ });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', start);
-  } else {
-    start();
-  }
+  window.studioSectionsReady = document.readyState === 'loading'
+    ? new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once:true })).then(start)
+    : start();
 })();

@@ -143,7 +143,7 @@ window.StudioConnections = (() => {
     const hint={
       instagram:'This controls the studio profile and Follow links. Individual artists and Fresh Ink posts keep their own links.',
       facebook:'This controls the studio’s Facebook links in the navigation and footer.',
-      googleReview:'Visitors use this link to leave a review. Edit the testimonials shown on the homepage in Reviews.'
+      googleReview:'Visitors use this link to leave a review. The automatic display and optional client quotes are managed in Reviews.'
     };
     body.append(group,node('p','adm-hint',hint[key]+' Clear the field to hide this link.'));
     return ()=>{
@@ -246,8 +246,10 @@ window.StudioConnections = (() => {
     card('facebook',linked('facebook')?'Page link':'Hidden',linked('facebook')?'green':'',
       linked('facebook')?new URL(linked('facebook')).hostname+new URL(linked('facebook')).pathname:'Add a studio page to the navigation and footer.',
       manage('facebook','Edit page'),linked('facebook')?external('Open page ↗︎',linked('facebook')):null);
-    card('googleReview',linked('googleReview')?'Review link':'Hidden',linked('googleReview')?'green':'',
-      linked('googleReview')?'The homepage invites clients to leave a Google review.':'Add a link where clients can leave a Google review.',
+    const autoGoogle=D.get('reviews')?.autoGoogle!==false;
+    card('googleReview',autoGoogle?'Automatic':'Paused',autoGoogle?'green':'',
+      (autoGoogle?'Google selects reviews for Client Love. ':'Automatic display is paused. ')+
+      (linked('googleReview')?'The invitation to leave a review is on.':'Add a link to invite clients to leave a review.'),
       manage('googleReview','Edit link'),button('Manage reviews →',()=>actions.go('reviews'),'desk-link'));
     $('connection-contact').textContent=site.email || 'Add the studio email';
     $('connection-contact').onclick=()=>actions.go('shop');
