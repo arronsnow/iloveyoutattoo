@@ -185,6 +185,7 @@
       if (!owner && a.slug !== mine) return;
 
       var row = el('div', 'adm-item' + (owner ? '' : ' open'));
+      row.dataset.artist = a.slug;
       row.draggable = owner;
 
       var head = el('div', 'adm-item-head');
@@ -624,7 +625,7 @@
         head.append(remove);
       }
       const body = el('div', 'adm-item-body');
-      build(body, item, label);
+      build(body, item, label, head, i);
       if(key==='aftercare')body.append(careCard(i,item.title));
       row.append(head, body);
       list.append(row);
@@ -657,12 +658,63 @@
       body.append(people, desk.album('events', event));
     });
     storeEditor.render();
-    collection('aftercare', 'guide-list', (body, guide, label) => {
-      body.append(desk.visibility(guide, 'Show this guide'), field(guide, 'title', 'Guide title', { onInput: label }),
-        field(guide, 'subtitle', 'Short description'),
-        field(guide, 'steps', 'Instructions', { join: true, textarea: true, rows: 10 }),
-        field(guide, 'source', 'Reference link (HTTPS)'));
+    renderGuides();
+  }
+
+  function renderGuides() {
+    const guides=D.get('aftercare')||[];
+    const owner=A.isOwner()&&(!window.ILY_FIREBASE||A.user()?.canApproveCare===true);
+    function progress(){
+      const count=guides.filter(g=>g.approvedAt).length;
+      $('guide-progress').textContent=count+' of '+guides.length+' approved · '+
+        (owner?'Only approved guides marked for display appear on the website.':'Only the shop owner can edit and approve guides.');
+    }
+    collection('aftercare','guide-list',(body,g,label,head,i)=>{
+      const badge=el('small','guide-state');
+      head.insertBefore(badge,head.querySelector('button'));
+      const action=el('button','adm-btn');
+      action.type='button';
+      const tools=el('div','desk-actions');
+      const preview=el('button','desk-link','Preview guide →');
+      preview.type='button';
+      preview.onclick=()=>desk.preview(i===3?'/piercing/#aftercare':'/aftercare/#guide-'+(i+1));
+      const visible=desk.visibility(g,'Show on the '+(i===3?'piercing':'aftercare')+' page');
+      const fields=el('fieldset','guide-fields');
+      fields.disabled=!owner;
+      const refresh=()=>{
+        const approved=!!g.approvedAt;
+        badge.dataset.approved=String(approved);
+        badge.textContent=approved?(g.hidden?'Approved · hidden':'Approved'):'Needs review';
+        action.textContent=approved?'Withdraw approval':'Approve guide';
+        action.classList.toggle('primary',!approved);
+        action.setAttribute('aria-label',action.textContent+' · '+g.title);
+        progress();
+      };
+      const edit=()=>{delete g.approvedAt;label();refresh();D.touch();};
+      fields.append(field(g,'title','Guide title',{onInput:edit}),
+        field(g,'subtitle','Short description',{onInput:edit}),
+        field(g,'steps','Instructions',{join:true,textarea:true,rows:8,onInput:edit,hint:'One step per line.'}),
+        field(g,'source','Reference link (HTTPS)',{onInput:edit}),visible);
+      visible.addEventListener('change',refresh);
+      action.onclick=()=>{
+        if(!owner)return;
+        if(g.approvedAt){
+          if(!confirm('Withdraw approval for '+g.title+'? The guide will be removed from visitor pages when you publish.'))return;
+          delete g.approvedAt;
+        }else{
+          if(!g.title.trim()||!g.steps.length||(g.source&&!Studio.link(g.source)))
+            return toast('Check the title, instructions and reference link first.',true);
+          if(!confirm('I have reviewed the instructions for '+g.title+' with the studio and approve this version. Continue?'))return;
+          g.approvedAt=new Date().toISOString();
+        }
+        refresh();D.touch();
+      };
+      if(owner)tools.append(action);
+      tools.append(preview);
+      body.append(fields,tools);
+      refresh();
     });
+    progress();
   }
 
   function addEntry(key, listId, item) {
@@ -697,8 +749,10 @@
         if (!item.start || !item.end || item.end < item.start) return 'Check both dates for ' + item.name;
       }
     }
-    if (dirty.has('aftercare') && D.get('aftercare').some(g =>
-      !g.title.trim() || !g.steps.length || (g.source && !Studio.link(g.source)))) return 'Check the title, instructions and reference link on each guide.';
+    if(dirty.has('aftercare')){
+      const issue=StudioLinks.careIssue(D.get('aftercare'),D.baseline('aftercare'));
+      if(issue)return issue;
+    }
     if (dirty.has('site')) {
       const s = D.get('site');
       const issue = StudioLinks.check(s);

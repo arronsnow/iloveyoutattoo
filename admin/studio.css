@@ -66,6 +66,18 @@ html[data-admin-page] { scroll-behavior: auto; }
 .quick:hover,.quick:focus-visible { background:#32281e; border-color:#b39567; }
 .desk-grid { display:grid; grid-template-columns:1.27fr 1fr; gap:24px; align-items:start; }
 .desk-card { padding:22px 24px; }
+.profile-shortcuts { flex-wrap:wrap; margin:-3px 0 16px 38px; gap:7px; }
+.flash-quick select { width:100%; margin-bottom:12px; padding:10px; border-radius:6px; background:var(--paper); border:1px solid var(--edge); color:var(--cream); }
+.guide-progress { margin:0 0 16px; color:var(--brass); font-size:14px; line-height:1.5; }
+.guide-fields { border:0; padding:0; margin:0 0 18px; min-width:0; }
+.guide-state { color:var(--brass); font-size:12px; }
+.guide-state[data-approved=true] { color:#a6c7a4; }
+#guide-list .adm-item-head,#guide-list .desk-actions { flex-wrap:wrap; gap:12px; }
+#guide-list .adm-name { flex:1 1 145px; }
+#artist-list .adm-item { scroll-margin-top:80px; }
+@media (max-width:540px) {
+  #guide-list .guide-state { order:3; flex-basis:100%; }
+}
 .desk-card h3 { font:500 25px/1.3 var(--font-display); color:var(--cream); margin-bottom:14px; }
 .check-row { border:0; border-top:1px solid var(--edge); background:transparent; width:100%; text-align:left; font:14px/1.4 var(--font-body); color:var(--text); padding:14px 0; cursor:pointer; }
 .check-row:last-child { padding-bottom:0; }

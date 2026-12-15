@@ -9,6 +9,7 @@
     snapshot = parent.ILYPreview;
   } catch { return; }
   if (!snapshot) return;
+  window.ILYDraftView=true;
   const nativeFetch = window.fetch.bind(window);
   window.fetch = (input, init) => {
     const url = new URL(typeof input === 'string' ? input : input.url, location.href);

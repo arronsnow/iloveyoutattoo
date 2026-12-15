@@ -40,13 +40,17 @@ export async function session(req,activate=false) {
   const assignments=record.role==='owner'?await db.getAll(shopOwner,reservation):[];
   const revenue=revenueRole(id,record,...assignments.map(d=>d.data()));
   requireOk(record.role!=='viewer'||revenue==='view',denied,403);
-  return {...record,record,uid:id.uid,revenue};
+  const shop=assignments[0]?.data();
+  const canApproveCare=record.role==='owner'&&!!(
+    (shop?.activatedAt&&shop.uid===id.uid&&emailId(shop.email)===record.email)||
+    (assignments.every(d=>!d.exists)&&record.initialManager===true));
+  return {...record,record,uid:id.uid,revenue,canApproveCare};
 }
 
 export function publicUser(actor){
   const {name,email,role,artist,galleries}=actor;
   return {name,email,role,artist:artist||null,galleries:galleries||{},pending:!!actor.pending,
-    revenue:actor.revenue||'none',revenueView:actor.revenueView===true};
+    revenue:actor.revenue||'none',revenueView:actor.revenueView===true,canApproveCare:actor.canApproveCare===true};
 }
 
 export async function staff(actor,method,body,email){

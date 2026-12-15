@@ -46,6 +46,11 @@ window.StudioChanges = (() => {
       }
     }
     const catalog=window.StudioCatalog;
+    if(key==='aftercare')after.forEach((guide,i)=>{
+      const state=g=>g?.approvedAt?(g.hidden?'Approved, hidden':'Approved for display'):'Awaiting approval';
+      compare(guide.title,state(before[i]),state(guide));
+      if(!equal(guide.steps,before[i]?.steps))compare(guide.title+' · Instructions',before[i]?.steps?.join(' '),guide.steps.join(' '));
+    });
     const providerName=k=>catalog?.methods?.(D?.get?.('site'))?.[k]||catalog?.providers?.[k]||k;
     if (key === 'site') {
       const records=data=>Object.fromEntries((data.checkoutProviders||[]).map(p=>[p.id,p]));

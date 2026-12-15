@@ -130,7 +130,7 @@
     const root = byId('care-guides');
     const piercing = root.hasAttribute('data-piercing');
     const guides = await Studio.read('aftercare');
-    const visible = guides.filter((g, i) => g.hidden !== true && (piercing ? i === 3 : i < 3));
+    const visible = guides.filter((g, i) => (window.ILYDraftView || (g.approvedAt && !g.hidden)) && (piercing ? i === 3 : i < 3));
     if (!visible.length) return;
     root.replaceChildren();
     visible.forEach((g, i) => {
@@ -138,7 +138,8 @@
       panel.id='guide-'+(guides.indexOf(g)+1);
       panel.open = location.hash.startsWith('#guide-') ? location.hash==='#'+panel.id : i===0;
       const heading = element('summary');
-      heading.append(element('span', '', g.title), element('small', '', g.subtitle));
+      const status=window.ILYDraftView?(!g.approvedAt?'Needs approval · ':g.hidden?'Hidden · ':''):'';
+      heading.append(element('span', '', g.title), element('small', '', status+(g.subtitle||'')));
       const steps = element('ol');
       g.steps.forEach(step => steps.append(element('li', '', step)));
       const url = Studio.link(g.source);

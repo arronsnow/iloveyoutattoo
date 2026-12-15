@@ -34,6 +34,12 @@ const editableProfile=new Set(['name','photo','portraitFocus','pos','ig','style'
 const photoFields=new Set(['kind','freshSrc','title','status','size','price','tags','spotlight','instagram','caption','collection']);
 const omit=(record,keys)=>Object.fromEntries(Object.entries(record).filter(([k])=>!keys.has(k)));
 export function assertWrite(actor,path,old,doc,{uploaded=[],portfolio}={}){
+  if(path==='data/aftercare.json'){
+    requireOk(actor.role==='owner'&&actor.canApproveCare===true,'Only the shop owner can approve aftercare.',403);
+    const issue=StudioLinks.careIssue(doc,old);
+    requireOk(!issue,issue);
+    return;
+  }
   if(actor.role==='owner')return;
   const deny=ok=>requireOk(ok,'This login cannot edit that content.',403);
   deny(actor.role==='artist'&&slug(actor.artist));
@@ -89,6 +95,10 @@ export function validate(path,doc){
   checkInput(doc);
   const list=/^data\/(artists|events|aftercare|store)\.json$/.test(path);
   requireOk(list?Array.isArray(doc)&&doc.every(map):map(doc),'Unexpected document structure.');
+  if(path==='data/aftercare.json'){
+    const issue=StudioLinks.careIssue(doc);
+    requireOk(!issue,issue);
+  }
   if(path==='data/site.json'){
     const problem=StudioLinks.check(doc);
     requireOk(!problem,problem);

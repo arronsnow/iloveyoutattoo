@@ -105,6 +105,27 @@ assert.equal((await ownerCheck(verified,'me',200)).user.revenue,'view');
 await ownerCheck(verified,'finance',403);
 await ownerCheck(shopToken,'finance',200);
 assert.equal((await ownerCheck(verified,'revenue',200)).gross,0);
+assert.equal((await ownerCheck(shopToken,'me',200)).user.canApproveCare,true);
+assert.equal((await ownerCheck(verified,'me',200)).user.canApproveCare,false);
+const carePath='data/aftercare.json';
+const sendCare=async(token,before,after,code)=>{
+  const response=await fetch(url+'/api/publish',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({expected:{[carePath]:before},files:{[carePath]:JSON.stringify(after)}})});
+  assert.equal(response.status,code,'aftercare update');
+};
+const guides=initial[carePath],approved=structuredClone(guides);
+approved[0].approvedAt=new Date().toISOString();
+await sendCare(verified,guides,approved,403);
+await sendCare(shopToken,guides,approved,200);
+const revised=structuredClone(approved);
+revised[0].subtitle='Studio review';
+await sendCare(shopToken,approved,revised,400);
+delete revised[0].approvedAt;
+await sendCare(shopToken,approved,revised,400);
+revised[0].approvedAt=new Date().toISOString();
+await sendCare(shopToken,approved,revised,200);
+assert.deepEqual(await (await fetch(url+'/'+carePath)).json(),revised);
+console.log('Only the shop owner approved a guide. A new edit required renewed approval.');
 console.log('Manager and developer access verified');
 await refs.staff.doc(intended.uid).set({role:'removed',email:intended.email});
 await attempt(verified,403);

@@ -46,6 +46,10 @@ export async function publish(env,user,body) {
     if (!jsonKey.test(p) || typeof text !== 'string' || !Object.hasOwn(expected,p)) return bad('Unexpected content type.');
     let doc;
     try { doc=JSON.parse(text); } catch { return bad('Check your edited content.'); }
+    if(p==='data/aftercare.json'){
+      const problem=globalThis.StudioLinks.careIssue(doc,expected[p]);
+      if(problem)return bad(problem);
+    }
     if (p === 'data/site.json') {
       const problem = globalThis.StudioLinks.check(doc);
       if (problem) return bad(problem);

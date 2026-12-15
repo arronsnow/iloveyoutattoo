@@ -235,29 +235,55 @@ window.StudioDesk = function (ui) {
     list.append(node('h3','','Studio checklist'));
     const guestCount = photos('guests').filter(p => !Studio.photo(p).ig && !Studio.photo(p).skipLink).length;
     const noSchedule = team().filter(a => !a.hours || !a.walkIns).length;
-    const noPortrait = team().filter(a => !a.photo).length;
+    const incomplete = team().filter(a=>!a.photo||!a.bio?.length||!a.style?.trim()||
+      !photos(a.gallery||a.slug).some(p=>Discovery.isWork(Studio.photo(p))));
+    const pendingCare=items('aftercare').filter(g=>!g.approvedAt).length;
+    const pricing=items('store').filter(p=>!p.hidden&&!p.price?.trim()&&
+      !(p.variants?.length&&p.variants.every(v=>v.price?.trim()))).length;
     const products = items('store').filter(p => !p.hidden && !StudioCatalog.soldOut(p) &&
       StudioCatalog.rows(p).some(row => StudioCatalog.available(row) && !StudioCatalog.destination(p,row,D.get('site'))?.url)).length;
     const archived = items('events').filter(e => !e.hidden && !photos('events').some(p => p.eventId === e.id)).length;
-    const formMissing = !!studio && StudioLinks.shared(studio);
+    const formMissing = studio && (!StudioLinks.form(studio,'guestForm')||StudioLinks.shared(studio)||
+      StudioLinks.route(studio,'guestForm').mode!=='jotform');
     const tasks = [
-      ['schedule', 'Artist availability', noSchedule, 'profiles need hours or a walk-in policy'],
-      ['artists', 'Profile photos', noPortrait, 'artists need a portrait'],
       ['guests', 'Guest Instagram links', guestCount, 'guest photos have no link'],
-      ['connections', 'Guest request form', formMissing ? 1 : 0, 'shared tattoo form in use'],
-      ['store','Checkout links', products,'items have an email-only option'],
-      ['events','Event albums', archived, 'events have no photos']
+      ['connections', 'Guest request form', formMissing ? 1 : 0, 'dedicated Jotform to connect'],
+      ['schedule', 'Artist availability', noSchedule, 'profiles need hours or a walk-in policy'],
+      ['artists', 'Artist profiles', incomplete.length, 'profiles need a portrait, bio, styles or work'],
+      ['events','Event albums', archived, 'events have no photos'],
+      ['store','Store products', pricing,'listings need prices'],
+      ['payments','Checkout links', products,'items have an email-only option'],
+      ['aftercare','Aftercare approval',pendingCare,'guides need review']
     ];
+    function editArtist(person){
+      go('artists');
+      const row=[...$('artist-list').children].find(r=>r.dataset.artist===person.slug);
+      if(row){
+        row.classList.add('open');
+        row.querySelector('.adm-item-body input')?.focus({preventScroll:true});
+        row.scrollIntoView({block:'start'});
+      }
+    }
     for (const [key, title, count, detail] of tasks) {
       const b = button('', () => {
         if (title==='Guest Instagram links') { $('guest-filter').value='missing'; $('guest-search').value=''; }
-        go(title==='Checkout links'?'payments':key);
-        if (title==='Guest request form') $('connection-forms')?.querySelector('button').click();
+        if(key==='artists'&&incomplete.length)return editArtist(incomplete[0]);
+        go(key);
+        if (title==='Guest request form') {
+          const route=StudioLinks.route(studio,'guestForm');
+          if(route.mode!=='jotform'&&$('hub-routes'))$('hub-routes').click();
+          else $('connection-forms')?.querySelector('button').click();
+        }
       }, 'check-row');
       const block=el('span');
       block.append(node('strong','',title),node('small','',count ? count + ' ' + detail : 'Up to date'));
-      b.append(symbol(key),block,node('span','go-arrow','→'));
+      b.append(symbol(key),block,node('span','go-arrow',count?'→':'✓'));
       list.append(b);
+      if(key==='artists'&&incomplete.length){
+        const shortcuts=el('div','desk-actions profile-shortcuts');
+        incomplete.forEach(a=>shortcuts.append(button('Edit '+a.name,()=>editArtist(a))));
+        list.append(shortcuts);
+      }
     }
     const side = el('div','desk-side');
     const wall = el('section','desk-card wall');
@@ -269,7 +295,19 @@ window.StudioDesk = function (ui) {
     const month=el('section','desk-card month');
     month.append(node('h3','','Monthly review'),node('p','','Check hours, guest spots and new work on the first of each month.'),
       button('Add to calendar ↓',reminder,'desk-link'));
-    side.append(wall,month);
+    const flash=el('section','desk-card flash-quick');
+    const select=el('select');
+    select.setAttribute('aria-label','Flash artist');
+    team().filter(a=>a.gallery).forEach(a=>select.add(new Option(a.name,a.gallery)));
+    const choose=button('Manage available flash →',()=>{
+      if(!select.value)return;
+      openGallery(select.value);
+      $('upload-to').value='flash';
+      $('upload-to').focus();
+    },'desk-link');
+    choose.disabled=!select.options.length;
+    flash.append(node('h3','','Flash & art'),select,choose);
+    side.append(flash,wall,month);
     area.append(list,side);
     if(window.ILY_FIREBASE||window.ilySampleBox){
       const b=button('Open client requests →',()=>go('requests'),'desk-link');
@@ -277,8 +315,8 @@ window.StudioDesk = function (ui) {
       root.append(b);
     }
     root.append(top);
-    StudioTools.dashboard(root,team(),photos,go,openGallery);
     root.append(area);
+    StudioTools.dashboard(root,team(),photos,go,openGallery);
   }
   let lastSchedule;
   function schedules() {
@@ -730,6 +768,7 @@ window.StudioDesk = function (ui) {
         '/team/#'+(team().find(a=>a.gallery===id)?.slug||'');
     }
     if(panel==='photos' && team().some(a=>a.gallery===ui.gallery()) && photos(ui.gallery()).some(p=>p.kind==='flash'))target='/flash/';
+    if(panel==='aftercare'&&typeof requested==='string')target=requested;
     const sel=$('preview-route');
     sel.replaceChildren();
     const names={'/':'Home','/#work':'Fresh Ink','/#hours':'Hours','/#reviews':'Reviews','/team/':'Team',
@@ -737,6 +776,7 @@ window.StudioDesk = function (ui) {
       '/booking/':'Tattoo consult','/piercingbooking/':'Piercing consult'};
     names['/portfolio/']='Find your artist';
     names['/flash/']='Studio flash';
+    items('aftercare').slice(0,3).forEach((g,i)=>{names['/aftercare/#guide-'+(i+1)]=g.title;});
     team().forEach(a=>{if(a.slug){
       names['/team/#'+a.slug]=a.name;
       names['/artist/?id='+a.slug]=a.name+' · Individual page';
@@ -858,7 +898,7 @@ window.StudioDesk = function (ui) {
       $('preview-frame').src='about:blank';
     };
   }
-  return {start,bind,refresh,navigate,dirty,canStage,stageFiles,portrait,portraitPicker,
+  return {start,bind,refresh,navigate,dirty,canStage,stageFiles,portrait,portraitPicker,preview,
     piercingLink:()=>button('Manage piercing photos →',()=>openGallery('zoie-piercing')),
     portfolioLink,visibility,album,nameArtist,setReminder:fn=>{reminder=fn;}};
 };

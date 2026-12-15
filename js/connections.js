@@ -129,5 +129,27 @@ globalThis.StudioLinks = (() => {
     }
     return '';
   }
-  return {methods,hosts,route,routeLink,publicURL,channels,connectionIssue,defaults,names,link,form,embedded,shared,social,instagramName,measurement,check};
+  function careIssue(guides,previous){
+    if(!Array.isArray(guides)||guides.length!==4)return 'Keep all four guides. Hide the ones you do not use.';
+    for(const [i,g] of guides.entries()){
+      if(!g||typeof g.title!=='string'||!g.title.trim()||typeof g.subtitle!=='string'||
+        !Array.isArray(g.steps)||!g.steps.length||!g.steps.every(s=>typeof s==='string'&&s.trim())||
+        (g.hidden!==undefined&&typeof g.hidden!=='boolean'))return 'Check the title and instructions on each guide.';
+      if(g.source){
+        try{
+          const url=new URL(g.source);
+          if(url.protocol!=='https:'||url.username||url.password)throw Error();
+        }catch{return 'Use a public HTTPS link for each guide.';}
+      }
+      if(g.approvedAt!==undefined&&(typeof g.approvedAt!=='string'||!Number.isFinite(Date.parse(g.approvedAt))||
+        new Date(g.approvedAt).toISOString()!==g.approvedAt))return 'Review the approval date on '+g.title+'.';
+      if(previous!==undefined){
+        const old=previous?.[i];
+        const edited=['title','subtitle','steps','source'].some(k=>JSON.stringify(g[k])!==JSON.stringify(old?.[k]));
+        if(edited&&(!g.approvedAt||old?.approvedAt===g.approvedAt))return 'Approve the edited guide before publishing · '+g.title;
+      }
+    }
+    return '';
+  }
+  return {careIssue,methods,hosts,route,routeLink,publicURL,channels,connectionIssue,defaults,names,link,form,embedded,shared,social,instagramName,measurement,check};
 })();
