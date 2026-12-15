@@ -8,4 +8,6 @@ Run `git diff --check`, the Worker tests and the Firebase tests. Install the pub
 
 Inspect binary metadata and rendered pages separately. Local hooks do not run on web edits or direct API updates. For those, check the candidate tree and commit metadata before moving the branch. Review changes on a separate branch before release.
 
+The read-only Publication review workflow checks pushes and same-repository pull requests on branches that include it. It reads the private `STUDIO_PUBLICATION_PATTERN` setting, scans outgoing snapshots and flags a failed review without echoing matched text. Check the workflow result before merging. Inspect fork submissions locally. A hosted check runs after a push and cannot prevent the initial upload. The local hook is the first check.
+
 Published studio content belongs in Studio Manager. Keep account details, credentials, financial records, private client requests, and local configuration outside the website and repository.

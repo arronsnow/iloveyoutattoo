@@ -1,0 +1,80 @@
+name: Publication review
+on:
+  push:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Inspect outgoing text, filenames and commit details
+        env:
+          FILTER: ${{ secrets.STUDIO_PUBLICATION_PATTERN }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, sys
+
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+
+          def fail(scope):
+              sys.exit('Check publication guidelines for ' + scope + '.')
+
+          value = os.environ.get('FILTER')
+          if not value:
+              fail('repository configuration')
+          try:
+              pattern = re.compile(value, re.I)
+          except re.error:
+              fail('repository configuration')
+
+          def check(text, scope):
+              if pattern.search(text):
+                  fail(scope)
+
+          with open(os.environ['GITHUB_EVENT_PATH']) as f:
+              event = json.load(f)
+          pr = event.get('pull_request') or {}
+          check(os.environ['GITHUB_REF'], 'branch or tag name')
+          check(os.environ.get('GITHUB_HEAD_REF', ''), 'source branch name')
+          check((pr.get('title') or '') + '\n' + (pr.get('body') or ''), 'review text')
+          tip, base = os.environ['TIP'], os.environ.get('BASE')
+          if event.get('deleted'):
+              sys.exit(0)
+          if base and base != '0' * 40 and subprocess.call(
+              ['git','cat-file','-e',base+'^{commit}'],stderr=subprocess.DEVNULL) == 0:
+              commits = git('rev-list', base+'..'+tip).decode().split()
+          else:
+              commits = [row['id'] for row in event.get('commits', [])]
+          commits = list(dict.fromkeys([tip, *commits]))
+          seen = set()
+          for sha in commits:
+              check(git('show','-s','--format=fuller',sha).decode('utf-8','replace'), 'commit details')
+              tree = git('ls-tree','-r','-z',sha).split(b'\0')
+              for entry in filter(None,tree):
+                  info, path = entry.split(b'\t',1)
+                  check(path.decode('utf-8','replace'), 'a filename')
+                  _, kind, oid = info.split()
+                  if kind != b'blob' or oid in seen:
+                      continue
+                  seen.add(oid)
+                  data = git('cat-file','blob',oid)
+                  if b'\0' in data[:8192]:
+                      # Limit binary checks to readable embedded strings.
+                      data = b'\n'.join(re.findall(rb'[ -~]{12,}', data))
+                  else:
+                      data = re.sub(rb'data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+',b'',data)
+                  if pattern.search(data.decode('utf-8','replace')):
+                      fail('content in '+sha[:10]+' object '+oid[:10].decode())
+          print('Reviewed',len(commits),'commit(s) and',len(seen),'distinct files.')
+          PY
