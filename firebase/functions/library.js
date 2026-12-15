@@ -42,17 +42,16 @@ export async function serveOriginal(path,res){
 
 async function verifyOne(row){
   const dest=object(row);
-  let current;
-  try{[current]=await dest.download();}
-  catch(e){
-    if(Number(e.code)!==404)throw e;
+  // Check for a first import without opening a failed download stream.
+  const [exists]=await dest.exists();
+  if(!exists){
     const bytes=await backup(row);
     requireOk(matches(row,bytes),'The release and the original photo list differ. Check the release.',409);
     try{
       await dest.save(bytes,{contentType:row.mime,resumable:false,preconditionOpts:{ifGenerationMatch:0}});
     }catch(err){if(Number(err.code)!==412)throw err;}
-    [current]=await dest.download();
   }
+  const [current]=await dest.download();
   requireOk(matches(row,current),'Storage differs at '+row.file+'. No file was overwritten.',409);
   return row;
 }

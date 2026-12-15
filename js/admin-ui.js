@@ -1070,7 +1070,9 @@
     if (!current || current.hidden) {
       var first = Array.prototype.filter.call(
         document.querySelectorAll('#nav button'), function (b) { return !b.hidden; })[0];
-      if (first) first.click();
+      const profile=document.querySelector('#nav [data-panel="artists"]');
+      if(A.user()?.role==='artist'&&profile&&!profile.hidden)profile.click();
+      else if(first)first.click();
     }
   }
 

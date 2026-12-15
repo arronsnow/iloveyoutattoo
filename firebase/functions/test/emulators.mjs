@@ -107,6 +107,10 @@ assert.equal((await api('/api/session',viewer,{})).user.revenue,'view');
 assert.deepEqual(await api('/api/revenue',viewer),revenue);
 for(const path of ['finance','users','requests','history','activity','media'])await api('/api/'+path,viewer,null,403);
 for(const path of ['publish','save','finance','upload'])await api('/api/'+path,viewer,{},403);
+if(process.env.STUDIO_BROWSER_CHECKS){
+  const {checkScreens}=await import('./screens.mjs');
+  await checkScreens({email:owner.email,artist:address,viewer:viewerEmail,password});
+}
 await api('/api/users/'+encodeURIComponent(viewerEmail),token,null,200,'DELETE');
 await api('/api/revenue',viewer,null,401);
 console.log('Summary-only access, viewer isolation and revocation passed');

@@ -27,10 +27,12 @@ jobs:
         run: |
           npm ci --prefix firebase
           npm ci --prefix firebase/functions
+      - name: Install isolated browser test dependency
+        run: npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/studio-checks" playwright-core@1.56.1
       - name: Check server and private access
         working-directory: firebase
         run: |
           npm test
-          npm run test:emulators
+          STUDIO_BROWSER_CHECKS="$RUNNER_TEMP/studio-checks" npm run test:emulators
           npm run test:owner
           npm run test:hosting
