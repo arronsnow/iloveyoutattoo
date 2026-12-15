@@ -6,6 +6,9 @@ import {localGateway} from '../local.mjs';
 const projectId='ilytattoo-staging',appId='1:1094853088435:web:7a5f32563c9b58241d0cc6';
 const web={projectId,appId,authDomain:projectId+'.firebaseapp.com',apiKey:'local-test'};
 const db={name:'projects/'+projectId+'/databases/(default)',locationId:'us-east1',databaseEdition:'STANDARD',type:'FIRESTORE_NATIVE'};
+// The two preview modes bind the same loopback port in sequence.
+// Do not reuse a keep-alive socket belonging to the previous server.
+const request=(url,options={})=>fetch(url,{...options,headers:{...options.headers,Connection:'close'}});
 const read=async p=>JSON.parse(await readFile(new URL('../../'+p,import.meta.url),'utf8'));
 const [alias,settings]=await Promise.all([read('.firebaserc'),read('firebase.json')]);
 test('staging points only to the registered app, default database and selected region',()=>{
@@ -22,13 +25,13 @@ test('staging blocks foreign requests, uploads and public submissions before rea
   const server=localGateway(web,(_,res)=>res.json({ok:true})).listen(5080,'127.0.0.1');
   await new Promise((ok,err)=>server.once('listening',ok).once('error',err));
   t.after(()=>server.close());
-  const post=(path,data,origin=host)=>fetch(host+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(data)});
-  assert.deepEqual(await (await fetch(host+'/__/firebase/init.json')).json(),web);
+  const post=(path,data,origin=host)=>request(host+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:JSON.stringify(data)});
+  assert.deepEqual(await (await request(host+'/__/firebase/init.json')).json(),web);
   assert.equal((await post('/api/publish',{},'https://example.test')).status,403);
   assert.equal((await post('/api/publish',{images:{}})).status,200);
   assert.equal((await post('/api/publish',{images:{a:'photo'}})).status,409);
   for(const p of ['/api/upload','/api/requests','/api/activity'])assert.equal((await post(p,{})).status,409);
-  assert.equal((await fetch(host+'/api/me',{headers:{Origin:'https://example.test'}})).status,403);
+  assert.equal((await request(host+'/api/me',{headers:{Origin:'https://example.test'}})).status,403);
 });
 test('the private photo editor requires its exact bucket and keeps visitor writes off',async t=>{
   const bucket={name:projectId+'.firebasestorage.app',location:'US-EAST1',projectNumber:appId.split(':')[1]};
@@ -39,7 +42,7 @@ test('the private photo editor requires its exact bucket and keeps visitor write
   const server=localGateway(web,(_,res)=>res.json({ok:true}),{storage:true}).listen(5080,'127.0.0.1');
   await new Promise((ok,err)=>server.once('listening',ok).once('error',err));
   t.after(()=>server.close());
-  const send=(path,origin=host)=>fetch(host+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:'{"images":{"sample":"test"}}'});
+  const send=(path,origin=host)=>request(host+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:'{"images":{"sample":"test"}}'});
   for(const p of ['/api/media','/api/upload','/api/publish']){
     assert.equal((await send(p,'https://example.test')).status,403);
     assert.equal((await send(p)).status,200);
@@ -61,7 +64,7 @@ test('hosted staging blocks public writes before reading or writing customer dat
   t.after(()=>server.close());
   const host='http://127.0.0.1:'+server.address().port;
   for(const path of ['requests','activity/','upload','publish','users','session']){
-    const res=await fetch(host+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+    const res=await request(host+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     assert.equal(res.status,['requests','activity/'].includes(path)?409:401);
   }
 });
