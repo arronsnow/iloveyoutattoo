@@ -69,7 +69,7 @@ if (document.querySelector('.front-cover, #studio-scene') && window.Studio) {
       if (!img) return;
       img.onerror = () => { img.onerror = null; img.src = fallback.src; img.alt = fallback.caption; };
       if(img.id==='studio-scene')window.StudioThumb(img,photo);
-      else if(img.getAttribute('src')!==photo.src)img.src = photo.src;
+      else StudioMedia.set(img,photo.src);
       img.alt = photo.caption || 'Inside I Love You Tattoo';
     }
     show(document.querySelector('.team-picture img'), cover);
@@ -251,7 +251,7 @@ if (window.Studio) {
     track.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || t.tagName !== 'IMG' || !t.dataset.full) return;
-      img.src = t.dataset.full;
+      StudioMedia.set(img,t.dataset.full);
       img.alt = t.alt || '';
       lb.classList.add('active');
       stop();

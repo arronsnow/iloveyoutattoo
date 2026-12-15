@@ -32,7 +32,7 @@ const human=w=>people.find(p=>p.slug===w.slug);
 const price=w=>[w.status,w.price?'$'+w.price:'',w.size].filter(Boolean).join(' · ');
 function by(w,text){
  const box=node('div','by'),img=new Image(),person=human(w);
- img.alt='';img.src=Studio.portraitPath(person)||'/images/logo-transparent.png';
+ img.alt='';StudioMedia.set(img,Studio.portraitPath(person)||'/images/logo-transparent.png');
  Studio.framePortrait(img,person);
  const label=node('div');
  label.append(node('strong','',w.artist),node('span','',text));box.append(img,label);
@@ -118,7 +118,7 @@ function updatePick(){
 function show(i){
  current=(i+view.length)%view.length
  const w=view[current]
- $('big').src=w.image;$('big').alt=w.title+' by '+w.artist
+ StudioMedia.set($('big'),w.image);$('big').alt=w.title+' by '+w.artist
  $('category').textContent=w.kind+' · '+(w.image.startsWith('/images/demo-')?'Sample':w.number)
  $('pieceTitle').textContent=w.title
  const person=human(w);
@@ -134,7 +134,7 @@ function show(i){
    w.kind==='Illustration'?'This is a drawing. Ask about a custom design inspired by it.':'Use this piece as a reference. Tell the artist which details you love.';
  $('healed').hidden=$('compare').hidden=!w.healed;
  if(w.healed){
-   $('healed').src=w.healed;$('healed').alt='Healed '+w.title;
+   StudioMedia.set($('healed'),w.healed);$('healed').alt='Healed '+w.title;
    const slider=$('compare').querySelector('input');slider.value='50';
    slider.oninput=()=>$('healed').parentElement.style.setProperty('--split',slider.value+'%');
    slider.oninput();
@@ -167,7 +167,7 @@ function references(){
  saved.forEach((w,i)=>{
   const box=document.createElement('div')
   box.className='ref'
-  const img=new Image();img.src=w.image;img.alt='';
+  const img=new Image();StudioMedia.set(img,w.image);img.alt='';
   const b=node('button');b.setAttribute('aria-label','Remove '+w.title);b.innerHTML=x;
   box.append(img,b,node('strong','',w.artist),node('small','',w.title));
   box.querySelector('button').onclick=()=>{toggle(w);edit();(refs.querySelectorAll('button')[i]||refs.querySelector('button'))?.focus()}

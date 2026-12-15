@@ -49,7 +49,8 @@ window.StudioTiles = (() => {
       const photo = el('div', 'acc-photo');
       const img = new Image();
       img.alt = '';
-      img.src = Studio.portraitPath(a) || '/images/logo-transparent.png';
+      const path=Studio.portraitPath(a)||'/images/logo-transparent.png';
+      StudioMedia.set(img,path);
       if (!a.photo) photo.classList.add('no-photo');
       Studio.framePortrait(img,a);
       img.onerror = () => { img.onerror = null; photo.classList.add('no-photo'); img.src = '/images/logo-transparent.png'; };
@@ -61,7 +62,7 @@ window.StudioTiles = (() => {
         const thumb = new Image();
         thumb.alt = '';
         thumb.onerror = () => thumb.replaceWith(initial(a));
-        thumb.src = img.src;
+        StudioMedia.set(thumb,path);
         Studio.framePortrait(thumb,a);
         name.append(thumb);
       } else name.append(initial(a));

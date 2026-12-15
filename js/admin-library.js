@@ -14,17 +14,34 @@ window.StudioLibrary=(()=>{
   };
   let running=false,stop=false;
   async function open(gallery,render){
-    if(!window.ILY_FIREBASE||window.ILY_SPARK_LOCAL||!A.isOwner()||running)return;
+    const pages=window.ILY_PAGES_EDITS&&!window.ILY_FIREBASE;
+    if((!pages&&!window.ILY_FIREBASE)||window.ILY_SPARK_LOCAL||!A.isOwner()||running)return;
     root.hidden=false;
     const status=node('p','adm-hint','Checking Firebase Storage…');
     status.setAttribute('role','status');
     const tools=node('div','desk-actions');
     const indicator=node('progress','media-progress');
-    root.replaceChildren(node('h3','','Original photo library'),status,indicator,tools);
+    root.replaceChildren(node('h3','',pages?'Photo library':'Original photo library'),status,indicator,tools);
     try{
-      const {files}=await A.backend.originals();
+      let files;
+      if(pages){
+        const index=await fetch('/data/original-photos.json',{cache:'no-cache'});
+        if(!index.ok)throw Error('The photo list could not load.');
+        const paths=new Set(await index.json());
+        for(const id of D.GALLERIES){
+          for(const row of D.baseline('gallery:'+id)?.photos||[]){
+            const src=Studio.photo(row)?.src;
+            if(src?.startsWith('/images/'))paths.add(src.slice(1));
+          }
+        }
+        files=[...paths].map(path=>({path}));
+      }else ({files}=await A.backend.originals());
+      const photos=files.filter(r=>/\.(jpg|jpeg|png|webp)$/i.test(r.path));
+      if(pages){
+        indicator.hidden=true;
+        status.textContent=photos.length+' pictures available. Pick one below or upload a new one. Published photos appear on the website immediately after it rebuilds. Firebase checks for new uploads daily.';
+      }else{
       const remaining=files.filter(r=>!r.ready);
-      const photos=files.filter(r=>/\.(jpg|jpeg|png)$/i.test(r.path));
       indicator.max=files.length;
       const update=()=>{
         indicator.value=files.length-remaining.length;
@@ -53,13 +70,14 @@ window.StudioLibrary=(()=>{
         }
       });
       tools.append(transfer);
+      }
       const details=node('details','original-picker');
       const find=node('input','');find.type='search';find.placeholder='Search filenames or folders';
       find.setAttribute('aria-label','Search original photos');
       const grid=node('div','original-grid');
       const note=node('p','adm-hint','Choose a photo to add it to the selected gallery as a draft.');
       note.setAttribute('role','status');
-      details.append(node('summary','','Reuse an original photo'),find,note,grid);
+      details.append(node('summary','',pages?'Reuse a photo':'Reuse an original photo'),find,note,grid);
       root.append(details);
       let limit=24;
       function draw(){

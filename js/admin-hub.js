@@ -133,8 +133,8 @@ window.StudioHub=(()=>{
       if (window.ILY_PAGES_EDITS && !window.ILY_FIREBASE && !A.isOffline()) {
         mode.className='connection-state green';
         mode.textContent='Live website';
-        paint({'Staff sign-in':'Signed in','Website':'GitHub Pages','Photo storage':'GitHub','Bookings':'See below'});
-        status.textContent='Review changes, then choose Publish changes to update iloveyou.tattoo. Allow a few minutes for the update. The separate Firebase test site does not sync with this website.';
+        paint({'Staff sign-in':'Signed in','Website':'GitHub Pages','Photo storage':'Firebase + GitHub','Bookings':'See below'});
+        status.textContent='Review changes, then choose Publish changes to update iloveyou.tattoo. Allow a few minutes for the update. Galleries use Firebase with a backup on GitHub. New uploads are copied daily. Edit the live website here.';
         return;
       }
       if(!window.ILY_FIREBASE){

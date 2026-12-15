@@ -35,7 +35,7 @@
     function show(delta) {
       i = (i + delta + photos.length) % photos.length;
       const p = photos[i];
-      img.src = p.src;
+      StudioMedia.set(img,p.src);
       img.alt = p.caption || name;
       count.textContent = (i + 1) + ' / ' + photos.length + (p.caption ? ' · ' + p.caption : '');
     }

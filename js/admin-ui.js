@@ -470,7 +470,7 @@
       frame.draggable = true;
 
       var img = el('img');
-      img.src = D.media(src);
+      StudioMedia.set(img,D.media(src));
       img.loading = 'lazy';
       img.alt = '';
       frame.appendChild(img);
@@ -927,7 +927,7 @@
     status.setAttribute('role','status');
     const reset = el('button','adm-mini-btn','Use team photo');
     function update(photo) {
-      image.src = D.media(photo.src);
+      StudioMedia.set(image,D.media(photo.src));
       status.textContent = !site.coverPhoto ? 'Team photo' : site.coverPhoto !== photo.src ?
         'Selected photo unavailable. Showing the team photo.' : photo.caption || 'Selected shop photo';
       reset.hidden = !site.coverPhoto;
@@ -958,7 +958,7 @@
         const img = new Image();
         img.loading = 'lazy';
         img.alt = '';
-        img.src = D.media(photo.src);
+        StudioMedia.set(img,D.media(photo.src));
         b.append(img);
         b.onclick = () => {
           site.coverPhoto = photo.src;

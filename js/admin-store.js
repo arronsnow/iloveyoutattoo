@@ -72,7 +72,7 @@ window.StudioStoreEditor = function (ui) {
       const src = D.get('gallery:store')?.photos.find(photo=>photo.productId===p.id)?.src;
       img.hidden = !src;
       if (src && img.dataset.src !== src) {
-        img.src = D.media(src);
+        StudioMedia.set(img,D.media(src));
         img.dataset.src = src;
       }
       const mark = row.querySelector('.stock-mark');

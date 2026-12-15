@@ -65,7 +65,7 @@
       if(person){
         const src=Studio.portraitPath(person);
         if(src){
-          const img=el('img','desk-avatar');img.src=D.media(src);img.alt='';
+          const img=el('img','desk-avatar');StudioMedia.set(img,D.media(src));img.alt='';
           Studio.framePortrait(img,person);card.append(img);
         }
       }

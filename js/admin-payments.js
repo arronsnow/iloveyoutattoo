@@ -436,7 +436,7 @@ window.StudioPayments = (() => {
     const src=D.get('gallery:store')?.photos.find(p=>p.productId===item.id)?.src;
     if(src){
       const image=node('img','stock-thumb');
-      image.alt='';image.src=D.media(src);
+      image.alt='';StudioMedia.set(image,D.media(src));
       row.append(image);
     }else{
       const thumb=node('span','stock-mark');

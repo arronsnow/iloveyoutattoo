@@ -31,7 +31,7 @@ window.StudioDesk = function (ui) {
     const img = node('img', cls);
     img.alt = alt || '';
     img.loading = 'lazy';
-    img.src = D.media(src);
+    StudioMedia.set(img,D.media(src));
     return img;
   }
   function portrait(a) {
