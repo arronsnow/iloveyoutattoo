@@ -68,6 +68,7 @@
 `;
   document.body.append(template.content);
   window.studioArtwork = function (category) {
+    if(category==='service')category='art';
     const wrap = document.createElement('div');
     wrap.className = 'goods-art ' + category;
     const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');

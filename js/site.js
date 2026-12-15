@@ -240,6 +240,6 @@
       document.querySelectorAll('[data-studio-form]').forEach(frame => {
         window.mountStudioForm(frame,links.form({},frame.dataset.studioForm));
       });
-      return {};
+      return {pauseCheckout:true};
     });
 })();

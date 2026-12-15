@@ -180,19 +180,24 @@
         <div class="pay-intro">
           <div>
             <h2>Payments</h2>
-            <p class="adm-sub">Choose a provider and add its public checkout links. You can offer more than one way to pay.</p>
+            <p class="adm-sub">Offer several ways to pay for products, deposits and balances. Customers choose at checkout.</p>
           </div>
           <div class="pay-coverage" role="status">
             <strong id="pay-count"></strong>
             <span id="pay-scope"></span>
           </div>
         </div>
+        <div class="pay-actions">
+          <button type="button" class="adm-btn primary" id="new-payment">+ New payment</button>
+          <button type="button" class="adm-btn" id="add-provider">+ Add provider</button>
+        </div>
+        <p class="desk-warning" id="payment-paused" hidden>Online checkout is paused. All available listings use email inquiries.</p>
         <div id="payment-providers" role="group" aria-label="Payment providers"></div>
         <div class="desk-card pay-card">
           <div id="payment-guide"></div>
           <div id="payment-items"></div>
         </div>
-        <p class="adm-hint pay-foot">Use Other for custom checkout domains. These links are public, even when paused. Never paste passwords, API keys or private dashboard links. Manage orders and inventory with your provider.</p>
+        <p class="adm-hint pay-foot">Use public checkout links only. Paused links remain in the public data. Keep personal details, private invoices, passwords and keys out. Verify payments with each provider before fulfilling orders or confirming bookings.</p>
       </section>
       <section class="adm-panel" id="p-store">
         <div class="stock-title">

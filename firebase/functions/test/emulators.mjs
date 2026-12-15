@@ -92,6 +92,29 @@ await api('/api/publish',token,update(shopPath,shop,checkout));
 assert.deepEqual(await get(shopPath),checkout);
 await api('/api/publish',token,update(shopPath,checkout,shop));
 console.log('Profile scope, gallery isolation, roster removal and owner-only checkout passed');
+const localPay={id:'custom-123456789abcdef0',name:'Local Pay',host:'pay.example.org'};
+const withProvider={...site,checkoutProviders:[localPay],pausedProviders:['stripe']};
+const deposit={id:'deposit',name:'Studio deposit',category:'service',paymentLinks:{
+  [localPay.id]:'https://pay.example.org/deposit',square:'https://square.link/u/example'}};
+const withDeposit=[deposit,...shop];
+const both=(fromSite,toSite,fromStore,toStore)=>({
+  files:{[sitePath]:JSON.stringify(toSite),[shopPath]:JSON.stringify(toStore)},
+  expected:{[sitePath]:fromSite,[shopPath]:fromStore}
+});
+const additions=both(site,withProvider,shop,withDeposit);
+await api('/api/publish',artist,additions,403);
+await api('/api/publish',token,update(shopPath,shop,withDeposit),400);
+await api('/api/publish',token,additions);
+assert.deepEqual(await get(shopPath),withDeposit);
+assert.deepEqual(await get(sitePath),withProvider);
+const mismatch=[{...deposit,paymentLinks:{[localPay.id]:'https://different.example.org/pay'}},...shop];
+await api('/api/publish',token,update(shopPath,withDeposit,mismatch),400);
+await api('/api/publish',token,update(sitePath,withProvider,site),400);
+await api('/api/publish',token,both(withProvider,{...withProvider,pausedProviders:['venmo']},withDeposit,mismatch),400);
+assert.deepEqual(await get(shopPath),withDeposit);
+assert.deepEqual(await get(sitePath),withProvider);
+await api('/api/publish',token,both(withProvider,site,withDeposit,shop));
+console.log('Custom providers, rejected changes and atomic multi-provider publication passed');
 const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 await api('/api/upload',artist,{gallery:'jenni',dataUrl:photo},403);
 const media=await api('/api/upload',artist,{gallery:'zoie-piercing',dataUrl:photo});

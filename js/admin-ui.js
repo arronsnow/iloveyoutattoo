@@ -686,8 +686,8 @@
         if (a.gallery && !Studio.id(a.gallery)) return 'Check the gallery ID for ' + a.name;
       }
     }
-    if (dirty.has('store')) {
-      const issue = StudioCatalog.check(D.get('store'));
+    if (dirty.has('store') || (dirty.has('site') && D.get('store'))) {
+      const issue = StudioCatalog.check(D.get('store'),D.get('site'));
       if (issue) return issue;
     }
     if (dirty.has('events')) {

@@ -57,8 +57,8 @@ window.StudioStoreEditor = function (ui) {
       row.hidden = !match && !row.classList.contains('open');
       if (!row.hidden) count++;
       const badge = row.querySelector('.stock-state');
-      const issue = C.check([p]);
-      badge.textContent = p.hidden ? 'Hidden' : issue ? 'Check details' : C.soldOut(p) ? 'Sold out' : C.low(p) ? 'Low stock' : C.channels(p);
+      const issue = C.check([p],D.get('site'));
+      badge.textContent = p.hidden ? 'Hidden' : issue ? 'Check details' : C.soldOut(p) ? 'Sold out' : C.low(p) ? 'Low stock' : C.channels(p,D.get('site'));
       badge.classList.toggle('attention', !p.hidden && !!(issue || C.soldOut(p) || C.low(p)));
       row.querySelector('.item-name').textContent = p.name || 'New item';
       const qty = C.rows(p).map(r=>C.stock(r.stock));
@@ -162,9 +162,10 @@ window.StudioStoreEditor = function (ui) {
     const checkout = field(item,'url','Main checkout link (HTTPS)',{
       placeholder:'https://', hint:'This is the Other provider in Payments. A separate link below overrides it. Items without an active link use email.'});
     const providers = node('div','pay-shortcut');
-    const linked = Object.keys(C.providers).filter(key=>C.linked(item,key));
+    const site=D.get('site'),names=C.methods(site);
+    const linked = Object.keys(names).filter(key=>C.linked(item,key));
     providers.append(node('span','adm-hint',linked.length ?
-      linked.map(key=>C.providers[key]+(C.paused(item,key)?' (paused)':'')).join(' · ') :
+      linked.map(key=>names[key]+(site?.pauseCheckout||C.suspended(site,key)||C.paused(item,key)?' (paused)':'')).join(' · ') :
       'Set up Square, Stripe, PayPal, Venmo, Shopify or another provider.'),
       button('Manage payments →',()=>document.querySelector('[data-panel="payments"]').click(),'desk-link'));
     body.append(visible,field(item,'name','Item name'),info,

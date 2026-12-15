@@ -11,7 +11,9 @@
   function showDetails(item, selection) {
     const dialog = element('dialog','checkout-preview');
     const venmo = selection.provider === 'venmo';
-    const title = venmo ? (window.ILYTPreview ? 'Venmo · Payment preview' : 'Pay with Venmo') : selection.url ? (selection.provider==='other'?'':C.providers[selection.provider]+' · ')+'Checkout preview' : 'Email preview';
+    const custom = C.customId(selection.provider) || selection.provider==='other';
+    const title = !selection.url ? 'Email preview' : window.ILYTPreview ?
+      selection.brand+' · '+(venmo?'Payment':'Checkout')+' preview' : 'Pay with '+selection.brand;
     dialog.setAttribute('aria-label',title);
     const close = element('button','btn-gold','Back to store');
     close.onclick = ()=>dialog.close();
@@ -19,15 +21,16 @@
     dialog.append(element('small','goods-type',title),element('h2','',item.name),
       element('strong','',[...new Set(detail)].join(' · ')));
     if (item.fulfillment) dialog.append(element('p','',item.fulfillment));
-    if (venmo) {
+    if (venmo || custom) {
       const target = new URL(selection.url);
       const profile = target.pathname.split('/').filter(Boolean);
-      dialog.append(element('p','',profile.length === 2 ? 'Venmo profile · @'+profile[1] : 'Venmo business QR link'),
-        element('p','','Confirm the total and availability with the studio before paying. Check the business name and amount in Venmo. The shop confirms payments manually.'));
+      if(venmo) dialog.append(element('p','',profile.length === 2 ? 'Venmo profile · @'+profile[1] : 'Venmo business QR link'));
+      dialog.append(element('p','','You’ll continue to '+target.hostname+'. Check the business name and amount before paying. The shop confirms payments manually.'));
+      if(selection.shared) dialog.append(element('p','','Confirm your choice of '+selection.option+' with the studio.'));
       if (window.ILYTPreview) {
         dialog.append(element('p','preview-only','Preview only. No payment or order was sent to '+target.hostname+'.'));
       } else {
-        const proceed = element('a','btn-gold','Open Venmo ↗︎');
+        const proceed = element('a','btn-gold','Open '+selection.brand+' →');
         proceed.href = selection.url;
         proceed.target = '_blank';
         proceed.rel = 'noopener noreferrer';
@@ -47,16 +50,19 @@
     dialog.showModal();
   }
   function product(item, photos, site) {
-    if(site.pauseCheckout)item={...item,emailOnly:true};
-    const card = element('article','store-item');
-    const issue = C.check([item]);
+    const service = C.type(item)==='service';
+    const card = element('article',service?'store-item service':'store-item');
+    if (service) card.id='pay-'+item.id;
+    const issue = C.check([item],site);
     const album = photos.filter(p=>p.productId===item.id);
     const media = album.length ? window.studioThumbnail(album,0,item.name,'goods-photo') : window.studioArtwork(C.type(item));
     if (album.length>1) media.append(element('span','goods-count','1 / '+album.length));
     const header = element('div','goods-head');
     const price = element('strong','goods-price');
     header.append(element('h2','',item.name),price);
-    card.append(media,header,element('p','goods-copy',item.description));
+    if(album.length || !service) card.append(media);
+    card.append(header);
+    if(item.description) card.append(element('p','goods-copy',item.description));
     for (const line of [item.options,item.fulfillment]) {
       if (line) card.append(element('p','goods-note',line));
     }
@@ -82,7 +88,7 @@
       wrap.append(title,message,button,element('p','','Paste this into checkout if the seller accepts messages, or share it directly. Email inquiries include the message.'));
       card.append(wrap);
     }
-    let selected;
+    let selected, preferred;
     if (choices.length) {
       const fieldset = element('fieldset','goods-choices');
       fieldset.append(element('legend','',C.unit(item)),buttons);
@@ -106,7 +112,7 @@
     }
     function update() {
       result.replaceChildren();
-      const methods = C.destinations(item,selected);
+      const methods = C.destinations(item,selected,site);
       const selection = methods[0];
       price.textContent = selection?.price || (C.gift(item) && choices.length ? '' : item.price || '');
       if (!selection) {
@@ -117,19 +123,23 @@
       }
       const qty = C.stock((selected || item).stock);
       if (qty !== null && qty <= 3) result.append(element('span','goods-limited','Only '+qty+' left'));
-      for (const method of methods) {
-        const brand = method.provider === 'other' ? new URL(method.url).hostname : C.providers[method.provider];
+      const names=C.methods(site);
+      const labelFor=m=>m.provider==='other'?new URL(m.url).hostname:names[m.provider];
+      const controls=element('div','goods-actions');
+      function show(method) {
+        const brand=labelFor(method);
         const label = !method.url ? 'Ask the shop →' :
           method.provider === 'other' && methods.length===1 ?
-          (method.shared?'Choose at checkout ↗︎':C.gift(item)?'Buy gift card ↗︎':'Checkout ↗︎') :
-          'Pay with '+brand+' ↗︎';
+          (method.shared?'Choose at checkout →':C.gift(item)?'Buy gift card →':'Checkout →') :
+          'Pay with '+brand+' →';
         const venmo = method.provider === 'venmo';
-        const action = element(window.ILYTPreview || venmo ? 'button' : 'a','goods-buy',venmo ? 'Pay with Venmo' : label);
+        const review = window.ILYTPreview || venmo || C.customId(method.provider) || method.provider==='other';
+        const action = element(review ? 'button' : 'a','goods-buy',label);
         action.dataset.provider = method.provider;
-        if (method.shared && !venmo) result.append(element('span','goods-note','Select '+method.option+' again at checkout.'));
-        if (window.ILYTPreview || venmo) {
+        if (method.shared && !venmo) controls.append(element('span','goods-note','Select '+method.option+' again at checkout.'));
+        if (review) {
           action.setAttribute('aria-haspopup','dialog');
-          action.onclick = ()=>showDetails(item,{...method,note:message?.value});
+          action.onclick = ()=>showDetails(item,{...method,brand,note:message?.value});
         } else if (method.url) {
           action.href = method.url;
           action.target = '_blank';
@@ -146,8 +156,23 @@
             action.href=url.href.replaceAll('+','%20');
           }
         });
-        result.append(action);
+        controls.append(action);
       }
+      if(methods.length>1){
+        const label=element('label','goods-method','Payment method · '+methods.length+' options');
+        const select=element('select','');
+        for(const method of methods)select.add(new Option(labelFor(method),method.provider));
+        if(methods.some(m=>m.provider===preferred))select.value=preferred;
+        select.onchange=()=>{
+          preferred=select.value;
+          controls.replaceChildren();
+          show(methods[select.selectedIndex]);
+        };
+        label.append(select);
+        result.append(label);
+        show(methods[select.selectedIndex]);
+      }else methods.forEach(show);
+      result.append(controls);
     }
     update();
     card.append(result);
@@ -162,7 +187,17 @@
       root.textContent = 'Nothing is listed right now. Contact the shop for availability.';
       return;
     }
-    root.replaceChildren(...visible.map(item=>product(item,photos,site)));
+    const services = visible.filter(p=>C.type(p)==='service');
+    const goods = visible.filter(p=>C.type(p)!=='service');
+    root.replaceChildren(...goods.map(item=>product(item,photos,site)));
+    if(services.length){
+      const title=document.querySelector('.shop-intro h1');
+      title.replaceChildren(document.createTextNode('Shop & '),element('em','','pay'));
+      document.getElementById('service-list').replaceChildren(...services.map(item=>product(item,photos,site)));
+      document.getElementById('studio-payments').hidden=false;
+      if(!goods.length) root.hidden=true;
+      if(/^#pay-[a-z0-9-]+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
   }
   load().catch(()=>{root.textContent='The store could not load. Please try again or contact the shop.';});
 })();

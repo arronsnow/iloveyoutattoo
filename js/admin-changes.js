@@ -45,7 +45,18 @@ window.StudioChanges = (() => {
         details.push({label, was: String(was === 0 ? 0 : was || 'Not set'), now: String(now === 0 ? 0 : now || 'Not set')});
       }
     }
+    const catalog=window.StudioCatalog;
+    const providerName=k=>catalog?.methods?.(D?.get?.('site'))?.[k]||catalog?.providers?.[k]||k;
     if (key === 'site') {
+      const records=data=>Object.fromEntries((data.checkoutProviders||[]).map(p=>[p.id,p]));
+      const old=records(before),next=records(after);
+      const describe=p=>p&&p.name+' · '+p.host;
+      for (const id of new Set([...Object.keys(old),...Object.keys(next)]))
+        compare('Checkout provider',describe(old[id]),describe(next[id]));
+      for (const id of new Set([...(before.pausedProviders||[]),...(after.pausedProviders||[])])){
+        const state=d=>d.pausedProviders?.includes(id)?'Paused':'Enabled';
+        compare((next[id]?.name||old[id]?.name||providerName(id))+' · All listings',state(before),state(after));
+      }
       for (const [field, label] of Object.entries({phone:'Phone', email:'Email', tagline:'Tagline', headline:'First line',
         secondLine:'Second line', coverPhoto:'Cover photo', shopStory:'Shop story', guestForm:'Guest form', tattooForm:'Tattoo form', piercingForm:'Piercing form'})) {
         compare(label, before[field], after[field]);
@@ -75,7 +86,14 @@ window.StudioChanges = (() => {
     if (key === 'store') {
       const describe = p => [p.name, p.price, p.hidden ? 'Hidden' : 'Visible', p.url].filter(Boolean).join(' · ');
       const oldIds = new Set(before.map(p=>p.id)), newIds = new Set(after.map(p=>p.id));
-      for (const item of after) if (!oldIds.has(item.id)) compare('New item','Unlisted',describe(item));
+      for (const item of after) if (!oldIds.has(item.id)){
+        compare('New item','Unlisted',describe(item));
+        for(const row of [item,...(item.variants||[])]){
+          const urls={...row.paymentLinks};
+          if(row!==item&&row.url)urls.other=row.url;
+          for(const [id,url] of Object.entries(urls)) compare([item.name,row.label,providerName(id)].filter(Boolean).join(' · '),'',url);
+        }
+      }
       for (const item of before) if (!newIds.has(item.id)) compare('Removed item',describe(item),'Unlisted');
     }
     const fields = {
@@ -99,14 +117,14 @@ window.StudioChanges = (() => {
           const changes = (source, target, option) => {
             const methods = new Set([...Object.keys(source?.paymentLinks || {}),...Object.keys(target?.paymentLinks || {})]);
             for (const method of methods) {
-              const provider = window.StudioCatalog?.providers[method] || method;
+              const provider = providerName(method);
               compare([name,option,provider].filter(Boolean).join(' · '),source?.paymentLinks?.[method],target?.paymentLinks?.[method]);
             }
           };
           changes(old,row);
           for (const key of new Set([...(old.pausedPayments || []),...(row.pausedPayments || [])])) {
             const state = p => p.pausedPayments?.includes(key) ? 'Paused' : 'Enabled';
-            compare(name + ' · ' + (window.StudioCatalog?.providers[key] || key),state(old),state(row));
+            compare(name + ' · ' + providerName(key),state(old),state(row));
           }
           const variant = v => [v.label, v.stock === '' || v.stock == null ? 'Untracked' : v.stock + ' in stock', v.url].filter(Boolean).join(' · ');
           const previousOptions = new Map((old.variants || []).map(v => [v.id,v]));

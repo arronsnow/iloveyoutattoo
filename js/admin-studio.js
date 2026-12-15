@@ -237,7 +237,7 @@ window.StudioDesk = function (ui) {
     const noSchedule = team().filter(a => !a.hours || !a.walkIns).length;
     const noPortrait = team().filter(a => !a.photo).length;
     const products = items('store').filter(p => !p.hidden && !StudioCatalog.soldOut(p) &&
-      StudioCatalog.rows(p).some(row => StudioCatalog.available(row) && !StudioCatalog.destination(p,row)?.url)).length;
+      StudioCatalog.rows(p).some(row => StudioCatalog.available(row) && !StudioCatalog.destination(p,row,D.get('site'))?.url)).length;
     const archived = items('events').filter(e => !e.hidden && !photos('events').some(p => p.eventId === e.id)).length;
     const formMissing = !!studio && StudioLinks.shared(studio);
     const tasks = [

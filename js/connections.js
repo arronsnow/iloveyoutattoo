@@ -104,6 +104,10 @@ globalThis.StudioLinks = (() => {
   }
   function check(site) {
     if (!site || typeof site !== 'object' || Array.isArray(site)) return 'Check the studio settings.';
+    if(globalThis.StudioCatalog){
+      const problem=globalThis.StudioCatalog.checkSettings(site);
+      if(problem)return problem;
+    }
     const integration=connectionIssue(site);
     if(integration)return integration;
     for (const [key,title] of Object.entries(names)) {

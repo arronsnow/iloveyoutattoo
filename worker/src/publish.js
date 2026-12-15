@@ -22,6 +22,19 @@ function parsePhoto(src, url) {
   return { content: payload, encoding:'base64' };
 }
 
+// Match host registrations and checkout links at the exact revision that
+// will be used as the commit parent, even if only one document was edited.
+export async function paymentIssue(env,files,revision,expected) {
+  const site='data/site.json',store='data/store.json';
+  if(!Object.hasOwn(files,site)&&!Object.hasOwn(files,store))return '';
+  if(!Object.hasOwn(files,store)&&expected&&
+    JSON.stringify(JSON.parse(files[site]).checkoutProviders)===JSON.stringify(expected[site]?.checkoutProviders))return '';
+  const load=async path=>JSON.parse(Object.hasOwn(files,path)?files[path]:await readFile(env,path,revision));
+  const [settings,items]=await Promise.all([load(site),load(store)]);
+  if(!settings||!items)return 'Reload the catalog and studio settings before publishing.';
+  return globalThis.StudioCatalog.check(items,settings);
+}
+
 export async function publish(env,user,body) {
   if (user?.role !== 'owner') return bad('Owner access required.',403);
   const {files,expected,images={}} = body || {};
@@ -72,6 +85,8 @@ export async function publish(env,user,body) {
       JSON.stringify(JSON.parse(raw)) === JSON.stringify(expected[p]);
   }));
   if(checks.includes(false))return bad(conflict,409);
+  const issue=await paymentIssue(env,files,revision,expected);
+  if(issue)return bad(issue);
   try {
     const result=await commitFiles(env,batch,'Studio update by ' + user.name,
       {name:user.name,email:user.email},revision);

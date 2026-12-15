@@ -80,6 +80,16 @@ export async function publish(actor,{files,expected,images={}},artistUpload=fals
       assertWrite(actor,path,old,after,{portfolio,uploaded:stored.map(f=>'/'+f.path)});
       requireOk(isDeepStrictEqual(old,expected[path]),'Another editor changed this content. Reload and review the latest version.',409);
     });
+    // A provider can be created and linked in the same publication. Verify
+    // against the final versions, including unchanged documents, before writes.
+    const edits=new Map(docs),siteKey='data/site.json',storeKey='data/store.json';
+    if(edits.has(siteKey)||edits.has(storeKey)){
+      const final=async path=>edits.has(path)?edits.get(path):unpack(await tx.get(content(path)));
+      const [settings,products]=await Promise.all([final(siteKey),final(storeKey)]);
+      requireOk(settings&&products,'Reload the catalog before publishing.',409);
+      const issue=StudioCatalog.check(products,settings);
+      requireOk(!issue,issue);
+    }
     docs.forEach(([path,after],i)=>{
       const payload=JSON.stringify(after);
       tx.set(content(path),{path,payload});

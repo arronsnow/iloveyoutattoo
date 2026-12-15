@@ -198,10 +198,10 @@ window.StudioConnections = (() => {
     const via=new Set();
     let online=0;
     for (const [p,row] of available) {
-      if (C.check([p])) continue;
-      const methods=C.destinations(p,row).filter(m=>m.url);
+      if (C.check([p],site)) continue;
+      const methods=C.destinations(p,row,site).filter(m=>m.url);
       if (methods.length) online++;
-      for(const m of methods) via.add(C.providers[m.provider]);
+      for(const m of methods) via.add(C.methods(site)[m.provider]);
     }
     const linked=key=>L.social(key,site.social?.[key]);
     const guests=(D.get('gallery:guests')?.photos||[]).filter(p=>!p.ig && !p.skipLink).length;

@@ -30,8 +30,8 @@
 import { hashPassword, verifyPassword, issueToken, readToken } from './auth.js';
 import { record, report } from './activity.js';
 import { history } from './history.js';
-import { publish } from './publish.js';
-import { commitFiles, readFile } from './github.js';
+import { publish, paymentIssue } from './publish.js';
+import { commitFiles, readFile, head } from './github.js';
 import { checkWrite, uploadPathFor, galleryFileFor, cleanGalleryDir, galleriesFor, dirFromPhotos } from './scope.js';
 
 const LOGIN_MAX_ATTEMPTS = 8;
@@ -194,10 +194,16 @@ export default {
         const verdict = await checkWrite(env, user, prepared);
         if (!verdict.ok) return json(env, { error: verdict.why }, 403);
 
+        let revision;
+        if(user.role==='owner'&&('data/site.json' in files||'data/store.json' in files)){
+          revision=await head(env);
+          const issue=await paymentIssue(env,files,revision);
+          if(issue)return json(env,{error:issue},400);
+        }
         const result = await commitFiles(
           env, prepared,
           `Site edit by ${user.name}`,
-          { name: user.name, email: user.email }
+          { name: user.name, email: user.email },revision
         );
         return json(env, { ok: true, ...result });
       }

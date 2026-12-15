@@ -113,6 +113,13 @@ Choose **Connections** in the sidebar. The cards describe your current settings,
 
 #### Choosing how customers pay
 
+Open **Payments → All methods** and select **Manage** beside a listing to edit all its checkout links together. For a shirt size or gift amount, use **Edit links for** to override individual methods. Customers can see how many methods you offer and pick one from a menu when several are available.
+
+- **New payment** creates a public listing for a tattoo deposit, piercing deposit, remaining balance or custom purpose. Enter the name, optional display amount and instructions, and paste one or more public customer checkout links. The provider controls the amount due. A payment does not book an appointment. Keep personal information and private invoices out of public listings.
+- **Add provider** saves a reusable name and exact checkout domain. Give each new provider a distinct name. Add individual links for the relevant products and services. A provider with a different checkout hostname needs its own entry. Select its tile to edit, pause or remove it. Removing a provider also removes its links from the draft.
+- **Pause checkout** switches available listings to email inquiries. Pausing one provider affects current and future listings until resumed. Individual listing preferences survive both kinds of pause.
+- Choose **Add to draft**, preview the store, then review and publish. On a live deployment, **Copy page link** shares a public studio payment page. Staging and offline previews keep checkout simulated.
+
 | Option | Setup |
 | --- | --- |
 | [Square](https://squareup.com/help/us/en/article/6692-get-started-with-square-checkout-links) | Copy the public Square link for the item. |
