@@ -1,3 +1,4 @@
+import {publicContent} from './preview.js';
 import {onRequest} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {Timestamp} from 'firebase-admin/firestore';
@@ -58,7 +59,8 @@ export const studio=onRequest({secrets:paymentSecrets,region:'us-east1',minInsta
       const path=decodeURIComponent(req.path.slice(1));
       if((path.startsWith('images/')||path.startsWith('thumbs/'))&&await serveOriginal(path,res))return;
       if(path.startsWith('images/'))return await picture(path,res);
-      if(path.startsWith('data/'))return res.json(await read(path));
+      if(path.startsWith('data/'))return res.json(await publicContent(path,studioProject,read,
+        async()=> (await refs.content.limit(1).get()).empty));
     }
     res.status(404).json({error:'Not found.'});
   }catch(e){
