@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="/css/main.css?v=20261215a">
   <script src="/js/theme.js?v=20261215a"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/public.css?v=20261215d">
+  <link rel="stylesheet" href="/css/public.css?v=20261215e">
   <link rel="stylesheet" href="/css/visit.css?v=20261215a">
 </head>
 <body class="public-site page-home">
@@ -108,14 +108,39 @@
       <img src="/images/bottom-logo.png" alt="" loading="lazy">
       <p data-site="tagline">CRAFT + CARE<br>made for forever</p>
     </div>
-    <section data-section="reviews" class="visitor-reviews" id="reviews">
+    <section data-section="reviews" class="visitor-reviews" id="reviews" aria-labelledby="reviews-title">
       <div class="review-layout">
-        <div class="shelf-heading">
-          <h2>Client <em>love</em></h2>
-          <div class="review-links">
-            <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=I+Love+You+Tattoo+Maryville+TN&amp;query_place_id=ChIJ3Ykn002fXogRjMXS1SiT44E" target="_blank" rel="noopener">Read reviews on Google <span aria-hidden="true">↗</span></a>
-            <a data-site-href="social.googleReview" href="https://g.page/r/CYzF0tUok-OBEB0/review" rel="noopener" target="_blank" class="text-link">Leave a Google review <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-          </div>
+        <div class="review-intro">
+          <svg class="love-letter" aria-hidden="true" width="228" height="126" viewBox="0 0 228 126" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <g id="letter-sprig">
+              <path d="M85 95Q47 91 27 53M57 86Q32 88 14 77M40 70Q35 57 41 43"/>
+              <path d="M33 62Q19 60 12 37Q30 43 33 62ZM41 74Q23 74 8 61Q29 59 41 74ZM44 75Q32 57 46 36Q51 56 44 75ZM57 86Q44 69 59 52Q63 69 57 86ZM60 87Q44 103 20 87Q40 92 60 87Z" fill="var(--ink)"/>
+              <path d="M33 62 21 48m20 26L21 65m23 10 1-23m12 34 1-22m2 23-21 6" stroke-width="1"/>
+              <path d="M39 27Q31 26 30 14Q29 26 21 27Q29 28 30 40Q31 28 39 27Z" fill="currentColor" stroke="none"/>
+              <path d="M57 30v-9m-4 4.5h8M68 41 56 36M79 31l-8-14m20 9-3-9m13 5-1-13"/>
+              <circle cx="13" cy="91" r="1.4" fill="currentColor"/>
+              <circle cx="53" cy="104" r="1.1" fill="currentColor"/>
+              <circle cx="15" cy="25" r="1" fill="currentColor"/>
+            </g>
+            <use href="#letter-sprig" transform="translate(228) scale(-1 1)"/>
+            <path d="M114 2c1 11 2 13 8 14-6 1-7 3-8 12-1-9-2-11-8-12 6-1 7-3 8-14ZM67 112l5 1m10 6 3-6m18 7 1-6m29-4 4 8m10-13 7 4"/>
+            <g transform="rotate(-9 114 69)" stroke="var(--ink)">
+              <rect x="62" y="36" width="104" height="68" rx="3" fill="var(--cream)" stroke-width="3.4"/>
+              <path d="M65 39 113 83 164 39 113 90Z" fill="currentColor" stroke="none"/>
+              <path d="m63 102 40-35m62 35-40-35M63 38l48 39q3 2 6 0l48-39" stroke-width="2.6"/>
+              <path d="m69 40 41 32q4 3 8 0l40-32M69 101l31-26m59 26-31-26M68 47v43m92-43v43M75 99h78" stroke-width="1"/>
+              <path d="m73 62 9-4m-9 9 14-6m-14 11 17-8m-17 13 16-8m-16 13 10-5m72-15-9-4m9 9-14-6m14 11-17-8m17 13-16-8m16 13-10-5" stroke-width="1" opacity=".6"/>
+              <path d="M114 92C109 85 96 80 96 69c0-12 13-15 18-6 6-9 18-6 18 6 0 11-13 16-18 23Z" stroke-width="3" fill="#b03a2e"/>
+              <path d="M114 88c5-9 12-9 15-20 1 10-10 14-15 20Z" fill="var(--ink)" stroke="none"/>
+              <path d="M101 69q0-6 6-6" stroke="var(--paper)" stroke-width="2.2"/>
+            </g>
+          </svg>
+          <h2 id="reviews-title">Client <em>love</em></h2>
+          <p>Been in our chair? Tell us about your visit.</p>
+        </div>
+        <div class="review-links">
+          <a data-site-href="social.googleReview" href="https://g.page/r/CYzF0tUok-OBEB0/review" rel="noopener" target="_blank" class="btn-gold">Leave a Google review <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+          <a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=I+Love+You+Tattoo+Maryville+TN&amp;query_place_id=ChIJ3Ykn002fXogRjMXS1SiT44E" target="_blank" rel="noopener">Read all reviews <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
         </div>
         <div id="google-reviews" hidden>
           <p role="status">Loading Google reviews…</p>

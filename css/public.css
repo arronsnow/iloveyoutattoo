@@ -123,46 +123,110 @@
 .bird-band img { width:clamp(145px,16vw,270px); }
 .bird-band p { font:italic clamp(25px,3.3vw,58px)/1.15 var(--font-accent); }
 .bird-band p::first-line { font:500 12px/2.5 var(--font-body); letter-spacing:.21em; }
-.visitor-reviews { padding-block:38px; border-bottom:1px solid var(--rule); }
-.visitor-reviews .shelf-heading { margin-bottom:0; align-items:center; }
-.review-links { display:flex; flex-wrap:wrap; gap:0 28px; }
-.review-layout.with-google {
-  display:grid; grid-template-columns:minmax(260px,1fr) minmax(300px,400px);
-  max-width:950px; margin-inline:auto; gap:clamp(38px,6vw,108px); align-items:center;
+/* Client Love */
+.visitor-reviews {
+  --review-line:color-mix(in srgb,var(--honey) 42%,transparent);
+  --review-surface:color-mix(in srgb,var(--ink-soft) 85%,var(--ink));
+  padding-block:var(--space);
+  background:radial-gradient(ellipse at 35% 48%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 63%);
+  border-bottom:1px solid var(--rule);
 }
-.review-layout.with-google .shelf-heading,.with-google .review-links {
-  flex-direction:column; align-items:flex-start; gap:0;
+.review-layout {
+  display:grid; justify-items:center; align-items:center; gap:26px;
+  max-width:1200px; margin-inline:auto;
 }
-.review-layout.with-google h2 { font-size:clamp(44px,5vw,76px); margin:0 0 22px; }
-.with-google .review-links .text-link:first-child { color:var(--paper); }
-#google-reviews { position:relative; min-width:0; }
+.review-intro { text-align:center; }
+.love-letter { display:block; margin:0 auto 16px; width:clamp(150px,14vw,202px); height:auto; color:var(--honey); }
+.review-intro h2 { font:400 clamp(52px,5.25vw,82px)/1.12 var(--font-display); color:var(--paper); }
+.review-intro p { font:400 17px/1.6 var(--font-body); color:var(--sand); margin:18px 0 0; text-wrap:balance; }
+.review-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 26px; }
+.review-links .text-link svg { transition:transform .2s ease; }
+.review-links .text-link:hover svg { transform:translateX(3px); }
+
+/* The outer rules frame the live Google panel without covering its controls or attribution. */
+#google-reviews {
+  --panel-height:clamp(408px,51vh,490px);
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:var(--panel-height) auto;
+  position:relative; min-width:0; width:100%;
+  padding:10px; border:1px solid var(--review-line); border-radius:6px;
+  box-shadow:0 14px 46px #0002; background:var(--review-surface);
+}
+#google-reviews::before,#google-reviews::after {
+  position:absolute; left:50%; top:0; width:8px; height:8px; content:'';
+  transform:translate(-50%,-55%) rotate(45deg);
+  background:var(--honey); box-shadow:0 0 0 5px var(--review-surface);
+  pointer-events:none;
+}
+#google-reviews::after { top:100%; }
 #google-reviews [role=status] {
-  display:grid; position:absolute; inset:0 0 36px; place-items:center;
-  color:var(--sand); font:14px var(--font-body); background:var(--ink-soft); border-radius:12px;
+  grid-area:1/1; display:grid; place-items:center;
+  color:var(--sand); font:15px var(--font-body); background:var(--review-surface);
 }
-#google-reviews[aria-busy=true] { min-height:376px; }
 #google-reviews[aria-busy=true] gmp-place-details { visibility:hidden; }
 #google-reviews gmp-place-details {
-  display:block; width:100%; height:clamp(350px,53vh,460px); color-scheme:dark;
+  grid-area:1/1; display:block; min-width:0; width:100%; height:var(--panel-height); color-scheme:dark;
+  border:1px solid var(--rule); border-radius:3px;
+  scrollbar-color:var(--accent-dim) var(--review-surface);
   --gmp-mat-font-family:var(--font-body);
-  --gmp-mat-color-surface:var(--ink-soft);
+  --gmp-mat-font-body-medium:400 16px/1.55 var(--font-body);
+  --gmp-mat-font-label-large:500 14px/1.4 var(--font-body);
+  --gmp-mat-color-surface:var(--review-surface);
   --gmp-mat-color-on-surface:var(--paper);
   --gmp-mat-color-on-surface-variant:var(--sand);
   --gmp-mat-color-primary:var(--honey);
+  --gmp-mat-color-secondary-container:color-mix(in srgb,var(--honey) 13%,var(--review-surface));
+  --gmp-mat-color-on-secondary-container:var(--honey);
   --gmp-mat-color-neutral-container:var(--ink);
   --gmp-mat-color-on-neutral-container:var(--sand);
   --gmp-mat-color-outline-decorative:var(--rule);
+  --gmp-button-border-color:var(--review-line);
+  --gmp-button-border-radius:3px;
   --gmp-star-rating-color:var(--honey);
 }
-.review-terms { display:flex; justify-content:center; gap:20px; color:var(--sand); font:12px/1.5 var(--font-body); }
-.review-terms a { padding:9px 0; text-decoration:underline; text-underline-offset:3px; }
-@media (max-width:760px) {
-  .visitor-reviews .shelf-heading { flex-direction:column; gap:12px; align-items:center; }
-  .visitor-reviews .shelf-heading h2 { margin:0; }
-  .review-layout.with-google { grid-template-columns:minmax(0,400px); justify-content:center; gap:16px; }
-  .review-layout.with-google .shelf-heading { align-items:center; gap:12px; }
-  .review-layout .review-links { align-items:center; justify-content:center; gap:0 18px; }
-  .review-layout .text-link { min-height:40px; }
+.review-terms {
+  grid-row:2; display:flex; justify-content:center; gap:20px;
+  color:color-mix(in srgb,var(--sand) 76%,var(--review-surface)); font:12px/1.5 var(--font-body);
+}
+.review-terms a { padding:11px 0 3px; text-decoration:underline; text-underline-offset:3px; }
+.review-terms a:hover { color:var(--paper); }
+/* Approved quotes are also available when the live display is paused. */
+.visitor-reviews .reviews-slider { max-width:840px; margin-inline:auto; text-align:center; }
+.visitor-reviews .review-card {
+  min-width:100%; padding:clamp(24px,4vw,46px); background:var(--review-surface);
+  border:1px solid var(--review-line); border-radius:5px;
+}
+.visitor-reviews .review-head:empty,.visitor-reviews .reviews-nav:has(#rev-next[hidden]) { display:none; }
+.visitor-reviews :is(.review-source,.review-date,.rev-counter) { color:var(--sand); }
+.visitor-reviews :is(.review-author,.stars) { color:var(--honey); }
+.visitor-reviews .review-text { color:var(--paper); font-size:clamp(21px,2vw,26px); }
+.visitor-reviews .rev-arrow { color:var(--paper); border-color:var(--review-line); }
+@media (min-width:821px) {
+  .review-layout.with-google {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+    grid-template-rows:auto auto; column-gap:clamp(32px,6vw,96px);
+  }
+  .with-google .review-intro { grid-area:1/1; align-self:end; }
+  .with-google .review-links { grid-area:2/1; align-self:start; }
+  #google-reviews { grid-area:1/2/3/3; }
+}
+@media (max-width:1020px) {
+  .review-links { flex-direction:column; row-gap:6px; }
+  .review-intro p { font-size:16px; }
+}
+@media (max-width:820px) {
+  .visitor-reviews .review-layout { grid-template-columns:minmax(0,560px); justify-content:center; gap:24px; }
+  .review-intro h2 { font-size:clamp(42px,10vw,58px); }
+  .review-intro p { margin-top:12px; }
+  .review-intro .love-letter { width:128px; margin-bottom:10px; }
+  #google-reviews { grid-row:2; --panel-height:clamp(348px,51svh,440px); padding:6px; }
+  #google-reviews gmp-place-details { --gmp-mat-font-body-medium:400 15px/1.5 var(--font-body); }
+  .review-links { flex-direction:row; gap:5px 22px; }
+}
+@media (max-width:450px) {
+  .visitor-reviews .review-layout { gap:20px; }
+  .review-intro p { font-size:15px; }
+  .review-links { flex-direction:column; }
+  .review-links .btn-gold { min-width:230px; }
 }
 .booking-end { padding:var(--space) var(--gutter); display:grid; gap:28px; justify-items:center; text-align:center; }
 .studio-footer { background:color-mix(in srgb,var(--ink) 75%,black); border-top:1px solid var(--rule); padding:0 var(--gutter); color:var(--sand); }
@@ -354,7 +418,7 @@
   .bird-band img { width:36%; }
   .bird-band p { font-size:6vw; }
   .bird-band p::first-line { font-size:10px; }
-  .visitor-reviews { padding-block:26px; }
+  .visitor-reviews { padding-block:38px; }
   .booking-end { gap:22px; }
   .footer-row { grid-template-columns:1fr; gap:25px; padding-block:32px; }
   .footer-row h2 { margin-bottom:4px; }
