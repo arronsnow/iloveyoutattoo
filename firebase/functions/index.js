@@ -2,6 +2,7 @@ import {onRequest} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {Timestamp} from 'firebase-admin/firestore';
 import {refs,db,bucket,studioProject} from './services.js';
+import {finance} from './finance.js';
 import {session,staff,publicUser} from './staff.js';
 import {inbox,receive,activity,stats} from './requests.js';
 import {read,publish,history,addPhoto,picture} from './content.js';
@@ -20,6 +21,7 @@ async function api(req){
   const actor=await session(req,login);
   if(login)return {user:publicUser(actor)};
   if(method==='GET'&&path==='/me')return {user:publicUser(actor)};
+  if(path==='/finance')return finance(actor,method,req.query,body);
   if(method==='GET'&&path==='/activity')return stats(actor);
   if(method==='GET'&&path==='/status'){
     requireOwner(actor);
@@ -41,7 +43,10 @@ async function api(req){
   requireOk(false,'Unknown studio operation.',404);
 }
 
-export const studio=onRequest({region:'us-east1',minInstances:0,maxInstances:2,concurrency:4,timeoutSeconds:60,memory:'512MiB'},async(req,res)=>{
+// Binding is optional so existing installations can continue using manual records.
+const paymentSecrets=process.env.ILY_PAYMENT_MODE==='sandbox'?['ILY_TEST_PAYMENTS']:
+  process.env.ILY_PAYMENT_MODE==='verify'?['ILY_RECEIPT_LOOKUP']:[];
+export const studio=onRequest({secrets:paymentSecrets,region:'us-east1',minInstances:0,maxInstances:2,concurrency:4,timeoutSeconds:60,memory:'512MiB'},async(req,res)=>{
   res.set('Cache-Control','private,no-store').set('X-Content-Type-Options','nosniff');
   try{
     if(req.path.startsWith('/api/'))return res.json(await api(req));

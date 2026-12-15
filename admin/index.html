@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/css/catalog-art.css">
 <link rel="stylesheet" href="/admin/studio.css">
 <link rel="stylesheet" href="/admin/payments.css">
+<link rel="stylesheet" href="/admin/finance.css">
 <link rel="stylesheet" href="/admin/connections.css">
 <link rel="stylesheet" href="/admin/discovery.css">
 <script src="/js/theme.js"></script>
@@ -63,6 +64,7 @@
         <button data-panel="overview" class="on">Overview</button>
         <button data-panel="connections">Connections</button>
         <button data-panel="requests">Requests</button>
+        <button data-panel="finance" hidden>Payment Center</button>
         <button data-panel="history">Update history</button>
         <div class="adm-nav-sep">Artists &amp; work</div>
         <button data-panel="artists">The team</button>
@@ -74,7 +76,7 @@
         <button data-panel="hours">Shop hours</button>
         <button data-panel="events">Events</button>
         <button data-panel="store">Store</button>
-        <button data-panel="payments">Payments</button>
+        <button data-panel="payments">Checkout options</button>
         <button data-panel="aftercare">Aftercare</button>
         <button data-panel="reviews">Reviews</button>
         <div class="adm-nav-sep">Website</div>
@@ -176,10 +178,21 @@
         <button class="adm-btn" id="event-add">+ Add event</button>
         <div class="adm-list" id="event-list"></div>
       </section>
+      <section class="adm-panel" id="p-finance">
+        <div class="fin-line fin-heading">
+          <h1>Payment <em>Center</em></h1>
+          <div class="fin-line">
+            <button class="adm-btn" id="fin-options">Checkout options</button>
+            <button class="adm-btn primary" id="fin-new" disabled>+ New ticket</button>
+          </div>
+        </div>
+        <p id="fin-mode" class="adm-sub"></p>
+        <div id="fin-body"></div>
+      </section>
       <section class="adm-panel" id="p-payments">
         <div class="pay-intro">
           <div>
-            <h2>Payments</h2>
+            <h2>Checkout options</h2>
             <p class="adm-sub">Offer several ways to pay for products, deposits and balances. Customers choose at checkout.</p>
           </div>
           <div class="pay-coverage" role="status">
@@ -343,6 +356,8 @@
 <script src="/js/catalog-art.js"></script>
 <script src="/js/admin-store.js"></script>
 <script src="/js/admin-payments.js"></script>
+<script src="/js/ledger.js"></script>
+<script src="/js/admin-finance.js"></script>
 <script src="/js/connections.js"></script>
 <script src="/js/admin-hub.js"></script>
 <script src="/js/admin-connections.js"></script>

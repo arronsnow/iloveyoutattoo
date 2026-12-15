@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import {finance} from '../finance.js';
+import {db,refs} from '../services.js';
+
+export async function checkLedger(api,token,artist,owner){
+  assert.equal(process.env.GCLOUD_PROJECT,'demo-ily-studio');
+  const call=(body,status=200)=>api('/api/finance',token,body,status);
+  const fresh={action:'create',id:'TEST-001',label:'Studio session',total:25000,deposit:5000};
+  const payment={action:'payment',id:fresh.id,version:1,mode:'manual',provider:'cash',amount:5000,ref:'DEMO-100',checked:true};
+  for(const [id,status] of [[null,401],[artist,403]]){
+    await api('/api/finance',id,null,status);
+    await api('/api/finance',id,fresh,status);
+  }
+  await api('/api/finance',token,null,405,'DELETE');
+  await call({...fresh,email:'private'},400);
+  await call({...fresh,deposit:25001},400);
+  await call(fresh);
+  await call(fresh,409);
+  await call({...payment,amount:1.5},400);
+  await call({...payment,checked:false},400);
+  await call({...payment,provider:'unknown'},400);
+  await call({...payment,source:'sandbox'},400);
+  await call({...payment,provider:'stripe',mode:'sandbox'},409);
+  const first=(await call(payment)).ticket;
+  assert.equal(first.events[0].source,'manual');
+  await call(payment,409);
+  await call({...fresh,id:'TEST-002'});
+  await call({...payment,id:'TEST-002'},409);
+  const over={...payment,version:2,ref:'DEMO-200',amount:20001};
+  await call(over,400);
+  const settled=(await call({...over,amount:20000,provider:'venmo'})).ticket;
+  assert.equal(StudioLedger.totals(settled).due,0);
+  const back={action:'refund',id:fresh.id,version:3,amount:3000,ref:'BACK-1',parent:first.events[0].id,checked:true};
+  await call({...back,amount:5001},400);
+  const refund=(await call(back)).ticket;
+  await call({...back,version:4,ref:'BACK-2',amount:2001},400);
+  assert.equal(StudioLedger.totals(refund).net,22000);
+  assert.equal(StudioLedger.totals(refund).due,0);
+  const view=await call(null);
+  assert.ok(view.testing&&view.tickets.length===2);
+  assert.deepEqual(view.connections,[]);
+  assert.equal((await api('/api/finance?cursor=TEST-001',token)).tickets[0].id,'TEST-002');
+  await api('/api/finance?cursor=../bad',token,null,400);
+  assert.equal((await db.collection('studioTickets').limit(1).get()).empty,true);
+  const actor={uid:owner.uid,record:(await refs.staff.doc(owner.uid).get()).data(),role:'owner',name:'Test owner'};
+  const run=(body,gateway)=>finance(actor,'POST',{},body,gateway);
+  const race=await Promise.allSettled(['A','B'].map(k=>run({...payment,id:'TEST-002',ref:'RACE-'+k})));
+  assert.equal(race.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(race.find(r=>r.status==='rejected').reason.status,409);
+  const calls=[];
+  const fake={enabled:['stripe'],verify:async(k,r,n)=>{assert.equal(k,'stripe');assert.equal(n,5000);},
+    refund:async(k,p,n,id,ref)=>{
+      calls.push({id,ref});
+      if(!ref)return {state:'pending',ref:'re_test123'};
+      return {state:'confirmed',ref};
+    }};
+  const id='TEST-003';
+  await run({...fresh,id});
+  const paid=(await run({...payment,id,mode:'sandbox',provider:'stripe',ref:'ch_test123'},fake)).ticket;
+  const request={id,action:'refund',amount:1250,version:2,parent:paid.events[0].id,checked:true};
+  await assert.rejects(run({...request,amount:5001},fake),{status:400});
+  const results=await Promise.allSettled([run(request,fake),run(request,fake)]);
+  assert.equal(calls.length,1);
+  const pending=results.find(r=>r.status==='fulfilled').value.ticket;
+  assert.equal(StudioLedger.totals(pending).refunds,0);
+  assert.equal(pending.pending.remote,'re_test123');
+  await assert.rejects(run({...request,version:pending.version},fake),{status:409});
+  const confirmed=(await run({action:'resolve',id,version:pending.version},fake)).ticket;
+  assert.equal(calls[1].ref,'re_test123');
+  assert.equal(StudioLedger.totals(confirmed).refunds,1250);
+  const unknown=(await run({...request,version:confirmed.version},{...fake,refund:async()=>{throw Error('timeout');}})).ticket;
+  assert.ok(unknown.pending);
+  await assert.rejects(run({...request,version:unknown.version},fake),{status:409});
+  await assert.rejects(run({action:'resolve',id,version:unknown.version},fake),{status:400});
+  const restored=await run({action:'resolve',id,version:unknown.version,ref:'re_test456'},fake);
+  assert.equal(calls.at(-1).ref,'re_test456');
+  assert.equal(StudioLedger.totals(restored.ticket).refunds,2500);
+  assert.equal(calls.filter(c=>!c.ref).length,1);
+  await assert.rejects(finance({...actor,record:{}},'POST',{}, {...fresh,id:'NO-ACCESS'}),{status:403});
+  console.log('Private receipts, artist denial, concurrency, mixed methods, partial and uncertain test refunds passed');
+}

@@ -1,6 +1,10 @@
-# Studio Manager V13
+# Studio Manager on Firebase
 
 This is a separate deployment of the public site and Studio Manager. Publishing here updates Firestore and Storage. A visitor sees the change on the next page load. The existing Worker and GitHub workflow remain available for the current site. Changes do not sync between the two.
+
+## Payment Center
+
+The [Payment Center guide](PAYMENTS.md) covers private tickets, deposits, refunds, revenue reporting and optional merchant verification. Use **Checkout options** for links shown to customers. Opening a ticket, recording a receipt or exporting a report never updates the website.
 
 ## Deploy from Windows
 
@@ -33,7 +37,7 @@ The staging build is ready for review. Its server must be running before anyone 
 1. Sign in at `/admin/`. Open **Connections** and check sign-in, Firestore and Storage. A preview label means the screen uses sample data.
 2. Use **Change destinations** to choose how tattoo, piercing and guest requests arrive. The existing tattoo Jotform also covers guest requests until you change it. The separate piercing form stays in place. A direct tattoo booking link for an artist takes priority on that artist’s button.
 3. To receive inquiries on the site, choose **Studio inbox**, then **Add to draft**. Review the changes and publish. Open **Requests** regularly to see new messages. Select the client's email to reply from your mail app. Change the status or delete the request when finished. This screen shows up to the 200 newest requests. It does not send automated messages or reserve appointments.
-4. Under **Connections**, edit public social, directions, shop and newsletter links. Under **Payments**, choose **Manage** for a listing, **New payment** for deposits or balances, and **Add provider** for another checkout domain. The [owner guide](../README.md#choosing-how-customers-pay) covers setup. Firestore stores public links and preferences. Only owners can publish them. The server checks each custom destination against its registered hostname within the same transaction. **Staff & checkout settings** lets you pause all online payments without deleting any links. Confirm every payment in the merchant account. A click does not establish payment or reduce stock.
+4. Under **Connections**, edit public social, directions, shop and newsletter links. Under **Checkout options**, choose **Manage** for a listing, **New payment** for deposits or balances, and **Add provider** for another checkout domain. The [owner guide](../README.md#choosing-how-customers-pay) covers setup. Firestore stores public links and preferences. Only owners can publish them. The server checks each custom destination against its registered hostname within the same transaction. **Staff & checkout settings** lets you pause all online payments without deleting any links. Confirm every payment in the merchant account. A click does not establish payment or reduce stock.
 5. Preview drafts before publishing. Review an earlier version in **Update history** to restore it as a draft. Publish after checking it. Drafts stay on the device. Requests and staff permissions are separate from public drafts and change immediately.
 
 Booking providers use public customer URLs. These include Jotform, Calendly, Acuity, Square Appointments, Booksy, Fresha, Vagaro, Google Calendar and other HTTPS destinations. They do not import appointments, merchant records, Instagram feeds or Jotform responses. Never paste a password, private dashboard link or API key into website fields. Use sample details during testing.

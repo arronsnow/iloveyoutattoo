@@ -1,10 +1,14 @@
 # I Love You Tattoo - Local Development
 
-## V13 Firebase backend
+## Firebase backend
 
 Read the [Blaze cost review and staging release plan](firebase/BLAZE.md) before changing billing. The Firebase editor uses separate verified owner accounts and email invitations for individual artists.
 
 See [Studio Manager on Firebase](firebase/README.md) for the owner guide, local emulator tests and staging instructions. The [free staging workflow](firebase/README.md#working-with-the-free-staging-project) uses the registered staging app with a local server and locked Firestore. This is a separate publishing target. The current site continues to use its existing backend until a deliberate cutover. The static preview and Worker instructions below apply to the original deployment.
+
+## Private Payment Center
+
+In Firebase Studio Manager, owners use **Payment Center** to open a ticket, collect a deposit and track the balance across multiple payment methods. The ticket history, refunds and CSV reports are separate from public **Checkout options**. Use the [owner guide and provider setup](firebase/PAYMENTS.md) for the distinction between manually recorded payments and provider checks. Merchant connections are off by default.
 
 ## Running Locally
 
@@ -51,7 +55,7 @@ Use a current Node.js version. From the repository root run `node worker/scripts
 | Print care codes | In **Aftercare**, edit a guide and expand **Aftercare QR code**. Get the studio’s approval of each guide first. Scan the printed sample on the deployed site before handing it out. Each code uses a fixed guide slot. |
 | Check interest | Enable analytics in **Connections** and add the optional activity database below to use aggregate reports. The standalone demo only counts interactions in its own tab. |
 
-Visitors can save three pieces across the portfolio and flash pages. Their picks and note stay in their tab. A consultation note must be copied and pasted into the existing Jotform before submission. This preserves the existing form without guessing field IDs. The preview blocks submissions. Gift amounts and hosted checkout links come from **Store** and **Payments**. A gift message can be copied or included in an inquiry. The merchant still handles payment confirmation, issuing and delivery. Venmo remains a manual handoff.
+Visitors can save three pieces across the portfolio and flash pages. Their picks and note stay in their tab. A consultation note must be copied and pasted into the existing Jotform before submission. This preserves the existing form without guessing field IDs. The preview blocks submissions. Gift amounts and hosted checkout links come from **Store** and **Checkout options**. A gift message can be copied or included in an inquiry. The merchant still handles payment confirmation, issuing and delivery. Venmo remains a manual handoff.
 
 ### Release checklist
 
@@ -87,7 +91,7 @@ The local developer preview downloads JSON. The separate offline demo applies ch
 | Shop and artist photos | In **Photo galleries**, tap **First** to bring a photo to the front or use the arrows to move it one place. Assign work to Current work or Available flash & art. The shop wall shows the latest uploads first in groups of 30. Off portfolio hides a file from the grid only. |
 | Events | Enter dates, location, links and attending artists in **Events**. Enter the same date twice for a one-day event. Add photos directly to the event and choose the cover. Visitors can open the whole album. Dates move to the archive on Maryville time. |
 | Products | Use **Store** to edit product details, photos, visibility, sizes, gift amounts and stock. |
-| Checkout | In **Payments**, add hosted links for one or more providers. Choose **Email** for inquiries without checkout. |
+| Checkout | In **Checkout options**, add hosted links for one or more providers. Choose **Email** for inquiries without checkout. |
 | Care guides | Review each draft with the studio, edit one step per line and choose whether it appears. The fourth guide is on **Piercing**. |
 | Reminders | Import the calendar file from **Overview** once. The review repeats on the first of each month. |
 
@@ -97,7 +101,7 @@ Choose **Connections** in the sidebar. The cards describe your current settings,
 
 1. **Jotform** controls tattoo and piercing consults, including their open-in-new-tab links. For guest artists, use the tattoo form until a dedicated request form is ready. In shared mode the guest link follows edits to the tattoo link. You can switch to a separate public Jotform or email only. The **Guest artists** panel edits the same guest link.
 2. **Instagram** accepts a studio profile link or handle. **Guest links** filters the guest list to profiles that need attention. Artist handles and Fresh Ink post links stay under their own editors. There is no automatic Instagram import.
-3. **Payments** counts in-stock choices that have at least one active checkout destination. Use **Manage payments** to edit links and **Preview store** to try a selection.
+3. **Checkout options** counts in-stock choices that have at least one active checkout destination. Use **Manage payments** to edit links and **Preview store** to try a selection.
 4. **Facebook** and **Google reviews** set the studio page and review invitation. Clear a social link to hide it. Manage displayed testimonials in **Reviews**.
 5. **Google Analytics** starts off. Enter the public GA4 [measurement ID](https://support.google.com/analytics/answer/9539598) and enable the visitor prompt only if the shop chooses to use Analytics. Check the studio's privacy disclosures and analytics settings first. Reports are viewed in the studio's Google account. You can turn analytics off without removing the ID.
 
@@ -107,13 +111,13 @@ Choose **Connections** in the sidebar. The cards describe your current settings,
 
 1. In **Store**, choose **Edit** or **Add item**. Choose a product type, enter a description and add pickup, delivery or redemption details. Use **Add photos** to replace the category illustration. The first photo is the cover. Visitors can open the cover to see the rest.
 2. For an individual item, enter a quantity or leave it blank. For apparel, **Add S through 2XL** creates five editable sizes. For gift cards, enter each dollar amount without the dollar sign. Set the quantities for each option separately. Zero marks an option sold out, 1 to 3 appears under **Low stock**, and blank means untracked.
-3. Open **Payments**, select a provider, choose **Add link** next to an item and paste a public HTTPS checkout page. Use a separate link for a specific size or amount. A shared product link must allow buyers to choose the option again. Select **Add to draft**.
+3. Open **Checkout options**, select a provider, choose **Add link** next to an item and paste a public HTTPS checkout page. Use a separate link for a specific size or amount. A shared product link must allow buyers to choose the option again. Select **Add to draft**.
 4. Check that every amount, item, price and size agrees with the payment page. A display price is text for the website. Changing it does not change the payment page. Gift card amounts use USD.
 5. Use **Preview site** and try the choices. Checkout and inquiry buttons in this preview show a simulation. After review and publishing, test the public destinations before advertising the store.
 
 #### Choosing how customers pay
 
-Open **Payments → All methods** and select **Manage** beside a listing to edit all its checkout links together. For a shirt size or gift amount, use **Edit links for** to override individual methods. Customers can see how many methods you offer and pick one from a menu when several are available.
+Open **Checkout options → All methods** and select **Manage** beside a listing to edit all its checkout links together. For a shirt size or gift amount, use **Edit links for** to override individual methods. Customers can see how many methods you offer and pick one from a menu when several are available.
 
 - **New payment** creates a public listing for a tattoo deposit, piercing deposit, remaining balance or custom purpose. Enter the name, optional display amount and instructions, and paste one or more public customer checkout links. The provider controls the amount due. A payment does not book an appointment. Keep personal information and private invoices out of public listings.
 - **Add provider** saves a reusable name and exact checkout domain. Give each new provider a distinct name. Add individual links for the relevant products and services. A provider with a different checkout hostname needs its own entry. Select its tile to edit, pause or remove it. Removing a provider also removes its links from the draft.
@@ -165,7 +169,7 @@ If enabled, use a fresh browser profile and check refusal, acceptance, and withd
 - In **Homepage**, choose a landscape image from the shop, preview the draft at desktop and phone widths, then restore the team photo. A removed gallery photo falls back to the original cover. The shop story uses the first available gallery photo different from the cover.
 - Search the team by name or style. Visit `/team/#zoie` and check her tattoo work and flash. Confirm Zoie appears once in Artists and that the Body piercing page has its own gallery. Older links to `/team/#body-piercing` and `/team/#zoie/piercing` open `/piercing/`. Open a photo and close it with Escape. At widths of 1,000 pixels and above, select a vertical tile by click or arrow key. Check the portrait chooser on a phone. Missing portraits show the shop logo in the tiles and an initial in the phone chooser. The original photos stay intact when repositioned.
 - Choose a tattoo consult from an artist profile. The request page reminds the visitor which name to include. The form receives no automatic artist selection. Confirm that the piercing link opens the separate piercing form.
-- Confirm that the walk-in hours, phone number and map destination match **Studio details** and **Shop hours**. Analytics and checkout behavior follow **Connections** and **Payments**.
+- Confirm that the walk-in hours, phone number and map destination match **Studio details** and **Shop hours**. Analytics and checkout behavior follow **Connections** and **Checkout options**.
 
 ## Content files
 

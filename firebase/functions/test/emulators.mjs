@@ -1,5 +1,6 @@
 // Run only under emulators:exec against an empty demo project.
 import assert from 'node:assert/strict';
+import {checkLedger} from './finance-emulator.mjs';
 import {reset} from './reset.mjs';
 import {randomUUID} from 'node:crypto';
 import {initializeStudio} from '../seed.mjs';
@@ -26,7 +27,7 @@ assert.equal((await api('/api/me',token)).user.role,'owner');
 assert.equal((await api('/api/status',token)).storage,true);
 console.log('Auth, content route and storage checks passed');
 const dbURL='http://127.0.0.1:8080/v1/projects/demo-ily-studio/databases/(default)/documents/';
-for(const path of ['studioContent/'+key('data/site.json'),'studioStaff/'+owner.uid,'studioRequests/hidden']){
+for(const path of ['studioContent/'+key('data/site.json'),'studioStaff/'+owner.uid,'studioRequests/hidden','testStudioTickets/TEST-001','studioTickets/hidden','studioReceipts/hidden']){
   for(const auth of [undefined,token]){
     assert.equal((await fetch(dbURL+path,{headers:auth?{Authorization:'Bearer '+auth}:{}})).status,403);
   }
@@ -84,6 +85,7 @@ await api('/api/publish',token,update(rosterPath,currentTeam,currentTeam.filter(
 await api('/api/me',artist,null,403);
 await api('/api/publish',artist,update(workPath,ownWork,gallery),403);
 await api('/api/publish',token,update(rosterPath,await get(rosterPath),currentTeam));
+await checkLedger(api,token,artist,owner);
 const shopPath='data/store.json',shop=await get(shopPath);
 const checkout=structuredClone(shop);
 checkout[0].paymentLinks={venmo:'https://venmo.com/biz/test-studio'};

@@ -1,7 +1,7 @@
 {
   "functions": [{
     "source":"functions", "codebase":"studio", "runtime":"nodejs24",
-    "ignore":["node_modules",".git",".env*","test","*.log","seed.mjs","local.mjs"],
+    "ignore":["node_modules",".git",".env*",".secret*","*.local","test","*.log","seed.mjs","local.mjs"],
     "predeploy":["npm --prefix \"$PROJECT_DIR\" run build"]
   }],
   "hosting": {

@@ -47,7 +47,7 @@ globalThis.StudioCatalog = (() => {
   function checkSettings(site) {
     if(site?.checkoutProviders!==undefined&&!Array.isArray(site.checkoutProviders))return 'Check the custom payment providers.';
     const ids=new Set(Object.keys(providers));
-    const names=new Set([...Object.values(providers),'Email','All methods'].map(n=>n.toLowerCase()));
+    const names=new Set([...Object.values(providers),'Email','All methods','Cash','Bank transfer'].map(n=>n.toLowerCase()));
     for(const p of custom(site)){
       if(!p||!customId(p.id)||ids.has(p.id)||Object.keys(p).some(k=>!['id','name','host'].includes(k)))
         return 'Check the custom provider ID.';

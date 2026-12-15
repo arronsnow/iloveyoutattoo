@@ -160,7 +160,7 @@ window.StudioStoreEditor = function (ui) {
     info.append(category, price);
     const visible = desk.visibility(item,'Show this item in the store');
     const checkout = field(item,'url','Main checkout link (HTTPS)',{
-      placeholder:'https://', hint:'This is the Other provider in Payments. A separate link below overrides it. Items without an active link use email.'});
+      placeholder:'https://', hint:'This is the Other provider in Checkout options. A separate link below overrides it. Items without an active link use email.'});
     const providers = node('div','pay-shortcut');
     const site=D.get('site'),names=C.methods(site);
     const linked = Object.keys(names).filter(key=>C.linked(item,key));

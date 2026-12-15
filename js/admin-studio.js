@@ -769,6 +769,7 @@ window.StudioDesk = function (ui) {
     if(key==='history')historyList();
     if(key==='connections')StudioConnections.render({go,preview});
     if(key==='requests')StudioHub.inbox();
+    if(key==='finance')StudioFinance.open();
     if(key==='payments')StudioPayments.render();
     if(key==='guests')guests();
     if(key==='schedule')schedules();
@@ -799,6 +800,7 @@ window.StudioDesk = function (ui) {
     photos:'M3 4h18v16H3zM3 16l5-5 4 4 4-5 5 6M10 8a1 1 0 11-2 0 1 1 0 012 0',
     schedule:'M12 21a9 9 0 110-18 9 9 0 010 18M12 7v5l4 2',
     events:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h2m4 0h2',
+    finance:'M3 20h18M6 16v-4m6 4V8m6 8V4',
     payments:'M3 5h18v14H3zM3 10h18M7 15h4',
     store:'M4 8h16l1 13H3zM8 10V6a4 4 0 018 0v4',
     aftercare:'M12 21S2 14 2 8a5 5 0 0110-1A5 5 0 0122 8c0 6-10 13-10 13z',

@@ -12,7 +12,7 @@ window.StudioConnections = (() => {
     facebook:'M14 22V13H17L17.6 9.4H14V7c0-1.6.6-2.2 2.4-2.2h1.4V1.6L14.7 1C11.6 1 10 3 10 6v3.4H7V13h3v9Z',
     googleReview:'M12 3l2.8 5.9 6.5.8-4.8 4.6 1.2 6.4-5.7-3.1-5.7 3.1 1.2-6.4-4.8-4.6 6.5-.8Z'
   };
-  const names={forms:'Jotform',instagram:'Instagram',payments:'Payments',analytics:'Google Analytics',
+  const names={forms:'Jotform',instagram:'Instagram',payments:'Checkout options',analytics:'Google Analytics',
     facebook:'Facebook',googleReview:'Google reviews'};
   const socialNames={instagram:'Studio Instagram',facebook:'Facebook page',googleReview:'Google review link'};
   const examples={instagram:'@studio or https://instagram.com/…',facebook:'https://www.facebook.com/…',googleReview:'https://g.page/r/…/review'};

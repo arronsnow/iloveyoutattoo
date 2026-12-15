@@ -178,6 +178,8 @@ window.ILYAuth = (function () {
 
   var backend = {
     status: () => call('/status'),
+    ledger: cursor => call('/finance'+(cursor?'?cursor='+encodeURIComponent(cursor):'')),
+    record: body => call('/finance',{method:'POST',body}),
     requests: () => call('/requests'),
     updateRequest: (id,status) => call('/requests/'+encodeURIComponent(id),{method:'PATCH',body:{status}}),
     removeRequest: id => call('/requests/'+encodeURIComponent(id),{method:'DELETE'}),

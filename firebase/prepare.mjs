@@ -16,7 +16,7 @@ const shared=join(here,'functions/shared');
 await rm(site,{recursive:true,force:true});
 await mkdir(site,{recursive:true});
 await mkdir(shared,{recursive:true});
-await Promise.all(['connections','catalog','discovery'].map(k=>cp(join(root,'js',k+'.js'),join(shared,k+'.js'))));
+await Promise.all(['connections','catalog','discovery','ledger'].map(k=>cp(join(root,'js',k+'.js'),join(shared,k+'.js'))));
 // The only files the server can import on first sign-in are the reviewed
 // public website documents. Do not copy setup records into the web root.
 const {validPath,validate}=await import('./functions/model.js');

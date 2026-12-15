@@ -208,7 +208,7 @@ window.StudioPayments = (() => {
     const actions=node('div','desk-actions');
     const apply=button('Add to draft','adm-btn primary',()=>{});
     actions.append(button('Cancel','adm-btn',()=>dlg.close()),apply);
-    body.append(node('div','eyebrow','Payments'),header,node('p','pay-help',help),fields,error,actions);
+    body.append(node('div','eyebrow','Checkout options'),header,node('p','pay-help',help),fields,error,actions);
     dlg.append(body);
     document.body.append(dlg);
     dlg.onclose=()=>dlg.remove();
