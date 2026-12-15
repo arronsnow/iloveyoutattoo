@@ -28,15 +28,32 @@ window.StudioFinance=(()=>{
   const sortTime=t=>t.pending?.at||t.closed?.at||t.events.at(-1)?.at||t.created;
   const viewOnly=()=>window.ILY_FIREBASE&&A.user()?.revenue==='view';
   const active=()=>A.isOwner()&&(window.ILY_FIREBASE?A.user()?.revenue==='manage':!!demo);
+  let refresh,accessTimer;
   function clear(){
-    clearTimeout(refresh);data=null;generation++;
+    clearTimeout(refresh);clearTimeout(accessTimer);data=null;generation++;
     $('fin-body').replaceChildren();
     document.querySelectorAll('.fin-modal').forEach(d=>d.remove());
     $('fin-new').disabled=true;
     term='';
   }
   A.onNeedsSignIn(clear);
-  let refresh;
+  function watchAccess(run){
+    // Check the current grant without scanning the ledger on every check.
+    accessTimer=setTimeout(async()=>{
+      if(run!==generation||!viewOnly()||document.hidden)return;
+      try{
+        const {user}=await A.backend.access(AbortSignal.timeout(8000));
+        if(run!==generation)return;
+        if(user?.revenue!=='view'||user.email!==A.user()?.email)
+          throw Error('Revenue access required.');
+        watchAccess(run);
+      }catch(e){
+        if(run!==generation)return;
+        clear();
+        $('fin-body').append(hint(e.message),button('Check access',summary,'desk-link'));
+      }
+    },30000);
+  }
   async function summary(){
     clear();
     const run=generation;
@@ -66,6 +83,7 @@ window.StudioFinance=(()=>{
         list.append(line);
       }
       if(r.methods.length)body.append(list);
+      watchAccess(run);
       refresh=setTimeout(()=>{if(run===generation&&!document.hidden)summary();},300000);
     }catch(e){
       if(run===generation)body.replaceChildren(hint(e.message));
@@ -74,6 +92,10 @@ window.StudioFinance=(()=>{
   document.addEventListener('visibilitychange',()=>{
     if(!viewOnly()||!$('p-finance').classList.contains('on'))return;
     if(document.hidden)clear();else summary();
+  });
+  window.addEventListener('pagehide',clear);
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted&&$('p-finance').classList.contains('on'))open();
   });
   async function open(){
     if(viewOnly())return summary();

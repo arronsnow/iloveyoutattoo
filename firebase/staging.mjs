@@ -1,5 +1,5 @@
-// The free rehearsal keeps the application server on the developer's computer.
-// Only Firebase Authentication and Firestore use the isolated cloud project.
+// Both private previews run on loopback. The storage preview also connects
+// the existing editor to the private staging bucket before a public release.
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile} from 'node:fs/promises';
@@ -9,6 +9,13 @@ const here=fileURLToPath(new URL('.',import.meta.url));
 const project='ilytattoo-staging';
 const appId='1:1094853088435:web:7a5f32563c9b58241d0cc6';
 const run=promisify(execFile);
+const bucketName=project+'.firebasestorage.app';
+
+export function checkStorageTarget(meta){
+  if(meta?.name!==bucketName||String(meta.projectNumber)!==appId.split(':')[1]||
+    meta.location?.toLowerCase()!=='us-east1')
+    throw Error('Expected the registered staging bucket in us-east1.');
+}
 
 export function checkTarget(config,db,alias,settings){
   const expected='projects/'+project+'/databases/(default)';
@@ -24,7 +31,7 @@ export function checkTarget(config,db,alias,settings){
 
 async function cli(args){
   // Only the hardcoded commands below go to the shell on Windows.
-  const params=['-y','firebase-tools@latest',...args,'--project',project,'--non-interactive','--json'];
+  const params=['-y','firebase-tools@15.40.0',...args,'--project',project,'--non-interactive','--json'];
   const win=process.platform==='win32';
   try{
     const {stdout}=await run(win?'cmd.exe':'npx',win?['/d','/s','/c','npx '+params.join(' ')]:params,
@@ -37,8 +44,9 @@ async function cli(args){
 
 async function main(){
   const [mode='check',uid,...rest]=process.argv.slice(2);
-  if(!['check','init','serve'].includes(mode)||rest.length||(mode==='init'?!/^[a-zA-Z0-9_-]{1,128}$/.test(uid||''):uid!==undefined))
-    throw Error('Use npm run staging:check, npm run staging:init -- VERIFIED_UID or npm run staging.');
+  if(!['check','init','serve','private'].includes(mode)||rest.length||(mode==='init'?!/^[a-zA-Z0-9_-]{1,128}$/.test(uid||''):uid!==undefined))
+    throw Error('Use npm run staging:check, staging:init -- VERIFIED_UID, staging or staging:private.');
+  const storage=mode==='private';
   if(Object.keys(process.env).some(k=>k.includes('EMULATOR_HOST'))||process.env.FUNCTIONS_EMULATOR)
     throw Error('Unset emulator variables before connecting to staging.');
   const json=async name=>JSON.parse(await readFile(resolve(here,name),'utf8'));
@@ -48,8 +56,22 @@ async function main(){
   const config=checkTarget(web.sdkConfig,metadata,alias,settings);
   process.env.FIREBASE_CONFIG=JSON.stringify({projectId:project});
   process.env.GCLOUD_PROJECT=process.env.GOOGLE_CLOUD_PROJECT=project;
-  process.env.STUDIO_SPARK_LOCAL='1';
-  const {refs,auth}=await import('./functions/services.js');
+  process.env.STUDIO_SPARK_LOCAL=storage?'0':'1';
+  process.env.STUDIO_PRIVATE_PREVIEW=storage?'1':'0';
+  if(storage){
+    if(process.env.STUDIO_BUCKET&&process.env.STUDIO_BUCKET!==bucketName)
+      throw Error('Remove the bucket override before using staging.');
+    process.env.STUDIO_BUCKET=bucketName;
+    const client=await readFile(resolve(here,'site/js/admin-config.js'),'utf8');
+    if(!client.includes('ILY_STAGING=true')||client.includes('SPARK_LOCAL'))
+      throw Error('Run npm run staging:private to prepare the editor.');
+  }
+  const {refs,auth,bucket}=await import('./functions/services.js');
+  if(storage){
+    const [meta]=await bucket().getMetadata();
+    checkStorageTarget(meta);
+    console.log('Private preview connected to the staging bucket. Saved uploads and staff changes are real.');
+  }
   const {reservations,matches}=await import('./functions/onboarding.js');
   const [content,staff,assignments]=await Promise.all([refs.content.limit(1).get(),
     refs.staff.where('role','==','owner').limit(1).get(),Promise.all(reservations.map(ref=>ref.get())),auth.listUsers(1)])
@@ -74,7 +96,7 @@ async function main(){
   if(!firstLogin&&(content.empty||staff.empty))throw Error('Initialize the staging project with the verified owner UID before starting the editor.');
   const {studio}=await import('./functions/index.js');
   const {localGateway}=await import('./functions/local.mjs');
-  localGateway(config,studio).listen(5080,'127.0.0.1',()=>{
+  localGateway(config,studio,{storage}).listen(5080,'127.0.0.1',()=>{
     console.log('Open http://127.0.0.1:5080/admin/ · Edits persist in '+project+'. Press Ctrl+C to stop.');
   });
 }

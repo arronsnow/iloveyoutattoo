@@ -25,7 +25,7 @@ This review covers both pages of the shop notes. The counts describe the release
 
 ## Before release
 
-1. Use the hosted owner login to verify the original photo import. Check a guest, a tattoo, a piercing, the cover and the last shop image. Keep unpublished client images private.
+1. Use the [private storage preview](firebase/README.md#private-storage-preview-before-publication) or the hosted owner login to verify all 400 original files. Check a guest, a tattoo, a piercing, the cover and the last shop image. Keep unpublished client images private.
 2. Publish a small approved edit through Studio Manager and verify the visitor page. Do not reseed an existing Firestore database.
 3. Confirm that the shop owner can manage revenue and the designated developer sees totals only. Use a separate artist login to test grant and revoke. Check that a viewer sees no receipts or ticket controls.
 4. Get approval for the remaining shop details, aftercare copy, payment destinations and event photos. Test customer forms and checkout before switching the public domain.

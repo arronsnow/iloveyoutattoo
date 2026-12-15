@@ -13,6 +13,7 @@
     "staging:check": "node staging.mjs check",
     "staging:init": "node prepare.mjs --spark && node staging.mjs init",
     "staging": "node prepare.mjs --spark && node staging.mjs serve",
+    "staging:private": "node prepare.mjs --hosted-staging && node staging.mjs private",
     "test:hosting": "npm run hosting:check && npx -y firebase-tools@latest emulators:exec --project demo-ily-studio --only hosting \"node functions/test/hosting.mjs\"",
     "test:owner": "node prepare.mjs --demo && npx -y firebase-tools@latest emulators:exec --project demo-ily-studio --only auth,firestore,storage \"node functions/test/gateway.mjs node functions/test/owner.mjs\""
   },

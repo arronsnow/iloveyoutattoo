@@ -55,12 +55,16 @@ export async function checkScreens({email,artist,viewer,password}){
     await manager.getByRole('button',{name:'Revoke revenue',exact:true}).waitFor();
     await member.reload();
     await member.locator('#artist-list .adm-item').first().waitFor();
+    await member.clock.install();
     await panel(member,'finance');
     await member.locator('.fin-metrics').waitFor();
     assert.equal(await member.locator('.fin-row').count(),0);
     await manager.getByRole('button',{name:'Revoke revenue',exact:true}).click();
     await manager.getByRole('button',{name:'Share revenue',exact:true}).waitFor();
-    await member.getByRole('button',{name:'Refresh',exact:true}).click();
+    await member.clock.fastForward(31000);
+    await member.getByText('Revenue access required.',{exact:true}).waitFor();
+    assert.equal(await member.locator('.fin-metrics').count(),0);
+    await member.getByRole('button',{name:'Check access',exact:true}).click();
     await member.getByText('Revenue access required.',{exact:true}).waitFor();
     assert.equal(await member.locator('.fin-metrics').count(),0);
     console.log('Owner, mobile artist and revenue-only viewer screens passed');

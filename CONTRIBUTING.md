@@ -4,6 +4,8 @@ Use project-specific names and describe the actual change. Keep branch names, co
 
 Before every push, inspect the full outgoing change, author and committer fields, trailers, branch name, image metadata and rendered pages. Confirm that only intentional project files are present. Use a normal project branch such as `studio-updates` or `site/photo-library`. If a service adds an unwanted visible attribution, stop before pushing. Never rewrite shared history to change attribution.
 
-Run `git diff --check`, the Worker tests and the Firebase tests. Install the optional local publishing check on a new clone with `git config --local core.hooksPath .githooks` if no other hooks are required. The check also reads a local `studio.excludedPattern` regular expression for project-specific exclusions. Keep private exclusion lists outside the repository. Review a change on a separate branch before release.
+Run `git diff --check`, the Worker tests and the Firebase tests. Install the publishing check on each clone with `git config --local core.hooksPath .githooks` or chain it from an existing hook. Set `studio.excludedPattern` in the clone’s private Git configuration to the project’s case-insensitive extended regular expression for excluded service names, links, bylines and work paths. Keep the exclusion list outside the repository. The installed hook stops a push if the pattern is absent or invalid. It checks branch names, commit metadata, paths and text in each outgoing commit, including content removed in later commits.
+
+Inspect binary metadata and rendered pages separately. Local hooks do not run on web edits or direct API updates. For those, check the candidate tree and commit metadata before moving the branch. Review changes on a separate branch before release.
 
 Published studio content belongs in Studio Manager. Keep account details, credentials, financial records, private client requests, and local configuration outside the website and repository.

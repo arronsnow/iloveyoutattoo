@@ -60,6 +60,7 @@ window.ILYAuth = (function () {
 
     return fetch(API + path, {
       method: opts.method || 'GET',
+      signal: opts.signal,
       headers: headers,
       body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
     }).then(function (res) {
@@ -157,9 +158,9 @@ window.ILYAuth = (function () {
 
   function signOut(message) {
     if(firebase){
-      token=null;
-      identity.end().finally(()=>location.reload());
-      return;
+      token=null;user=null;
+      showLogin(message || 'Signing out…');
+      return identity.end().finally(()=>location.reload());
     }
     remember(null);
     user = null;
@@ -178,6 +179,7 @@ window.ILYAuth = (function () {
 
   var backend = {
     status: () => call('/status'),
+    access: signal => call('/me',{signal}),
     revenue: (start,end) => call('/revenue?'+new URLSearchParams({start,end})),
     shareRevenue: (email,revenueView) => call('/users/'+encodeURIComponent(email),{method:'PATCH',body:{revenueView}}),
     originals: () => call('/media'),

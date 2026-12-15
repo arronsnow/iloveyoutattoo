@@ -11,10 +11,14 @@ const verified=db.doc('studioSetup/mediaVerification');
 const matches=(row,bytes)=>bytes?.length===row.bytes&&digest(bytes)===row.sha256;
 const source=row=>'/initial-media/'+row.file;
 const object=row=>bucket().file(prefix+row.file);
+// A replacement can have exactly the same length as the verified photo.
+// Bind proof to the immutable object generation as well as the release hash.
+const proofFor=(row,meta)=>meta?.generation&&Number(meta.size)===row.bytes?
+  row.sha256+':'+String(meta.generation):null;
 
 async function backup(row){
   // The release host and paths come exclusively from the server build.
-  if(process.env.FIRESTORE_EMULATOR_HOST){
+  if(process.env.FIRESTORE_EMULATOR_HOST||process.env.STUDIO_PRIVATE_PREVIEW==='1'){
     return readFile(new URL('../site/initial-media/'+row.file,import.meta.url));
   }
   requireOk(/^[a-z0-9-]+$/.test(studioProject),'Check Firebase project configuration.',503);
@@ -42,18 +46,21 @@ export async function serveOriginal(path,res){
 
 async function verifyOne(row){
   const dest=object(row);
-  // Check for a first import without opening a failed download stream.
-  const [exists]=await dest.exists();
-  if(!exists){
+  let meta;
+  try{[meta]=await dest.getMetadata();}
+  catch(err){
+    if(Number(err.code)!==404)throw err;
     const bytes=await backup(row);
     requireOk(matches(row,bytes),'The release and the original photo list differ. Check the release.',409);
     try{
       await dest.save(bytes,{contentType:row.mime,resumable:false,preconditionOpts:{ifGenerationMatch:0}});
     }catch(err){if(Number(err.code)!==412)throw err;}
+    [meta]=await dest.getMetadata();
   }
+  const proof=proofFor(row,meta);
   const [current]=await dest.download();
-  requireOk(matches(row,current),'Storage differs at '+row.file+'. No file was overwritten.',409);
-  return row;
+  requireOk(proof&&matches(row,current),'Storage differs at '+row.file+'. No file was overwritten.',409);
+  return {...row,proof};
 }
 export async function library(actor,method,body){
   requireOwner(actor);
@@ -61,14 +68,17 @@ export async function library(actor,method,body){
   if(method==='GET'){
     const [proof,[objects]]=await Promise.all([verified.get(),bucket().getFiles({prefix})]);
     const checks=proof.data()?.checks||{};
-    const present=new Map(objects.map(f=>[f.name,Number(f.metadata.size)]));
-    return {files:files.map(r=>({path:r.path,file:r.file,ready:checks[r.file]===r.sha256&&present.get(prefix+r.file)===r.bytes}))};
+    const present=new Map(objects.map(f=>[f.name,f.metadata]));
+    return {files:files.map(r=>{
+      const proof=proofFor(r,present.get(prefix+r.file));
+      return {path:r.path,file:r.file,ready:!!proof&&checks[r.file]===proof};
+    })};
   }
   requireOk(method==='POST'&&Array.isArray(body?.files)&&body.files.length>0&&body.files.length<=6&&
     new Set(body.files).size===body.files.length,'Choose one to six originals.');
   const group=body.files.map(path=>inventory.get(path));
   requireOk(group.every(Boolean),'Unknown original asset.');
   const result=await Promise.all(group.map(verifyOne));
-  await verified.set({checks:Object.fromEntries(result.map(r=>[r.file,r.sha256]))},{merge:true});
+  await verified.set({checks:Object.fromEntries(result.map(r=>[r.file,r.proof]))},{merge:true});
   return {verified:result.map(r=>r.path)};
 }

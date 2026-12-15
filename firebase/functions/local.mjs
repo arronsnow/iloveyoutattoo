@@ -1,7 +1,7 @@
 // Only for the private developer preview. Excluded from the deployed Functions.
 import express from 'express';
 import {fileURLToPath} from 'node:url';
-export function localGateway(config,handler){
+export function localGateway(config,handler,{storage=false}={}){
   const app=express();
   const host='127.0.0.1:5080',origin='http://'+host;
   app.disable('x-powered-by');
@@ -15,12 +15,12 @@ export function localGateway(config,handler){
   });
   app.get('/__/firebase/init.json',(_req,res)=>res.json(config));
   app.use(express.static(fileURLToPath(new URL('../site/',import.meta.url)),{cacheControl:false}));
-  app.use(express.json({limit:'4mb'}));
+  app.use(express.json({limit:storage?'30mb':'4mb'}));
   app.use((req,res,next)=>{
-    // This rehearsal has no scheduled cleanup, bucket, or live customer forms.
-    if(req.method==='POST'&&(/^\/api\/(requests|activity|upload)\/?$/.test(req.path)
-        || Object.keys(req.body?.images||{}).length))
-      return res.status(409).json({error:'Photo uploads and visitor submissions are disabled in the Spark rehearsal.'});
+    if(req.method==='POST'&&/^\/api\/(requests|activity)\/?$/.test(req.path))
+      return res.status(409).json({error:'Visitor submissions are disabled in staging.'});
+    if(!storage&&req.method==='POST'&&(/^\/api\/upload\/?$/.test(req.path)||Object.keys(req.body?.images||{}).length))
+      return res.status(409).json({error:'Photo uploads are disabled in the Spark rehearsal.'});
     next();
   });
   app.use(handler);

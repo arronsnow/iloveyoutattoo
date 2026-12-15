@@ -4,9 +4,9 @@ This is a separate deployment of the public site and Studio Manager. Publishing 
 
 ## Original photos and new uploads
 
-On the hosted Firebase site, sign in as an owner and open **Photo galleries → Original photo library → Import missing originals**. Keep the tab open. Pause between batches or reopen the panel after an interruption. The progress meter must show all 400 objects verified. Select **Verify all files** to re-read every object. If a file differs, stop and review it. The importer never replaces an existing object.
+On the hosted Firebase site or the private storage preview, sign in as an owner and open **Photo galleries → Original photo library → Import missing originals**. Keep the tab open. Pause between batches or reopen the panel after an interruption. The progress meter must show all 400 objects verified. Select **Verify all files** to re-read every object. A replacement loses verification even when the file size stays the same. If a file differs, stop and review it. The importer never replaces an existing object.
 
-The initial collection covers 362 source images, 37 packs containing 218 thumbnail previews and one shop video. The release keeps the original paths in order in `originals.json`. Firebase Hosting provides a recovery copy under `/initial-media/`. The server reads verified copies from the private Storage bucket at `studio-originals-v1/` for the existing image and preview URLs. A missing or invalid original temporarily falls back to the initial Hosting file. These are the same already public assets as the original site. The private local rehearsal still uses local photos.
+The initial collection covers 362 source images, 37 packs containing 218 thumbnail previews and one shop video. The release keeps the original paths in order in `originals.json`. Firebase Hosting provides a recovery copy under `/initial-media/`. The server reads verified copies from the private Storage bucket at `studio-originals-v1/` for the existing image and preview URLs. A missing or invalid original temporarily falls back to the initial release file. The private storage preview uses the local release as its recovery copy. Only the Spark rehearsal serves local photos exclusively.
 
 Use **Reuse an original photo** to add an existing picture to the current gallery, then review and publish. Upload new work, set positions, edit captions, choose covers and reorder items in Studio Manager. Published changes use Firestore and Storage. Removing a photo from a gallery changes its listing and leaves the file available for restoration. Permanent erasure of a public image requires review of the bucket, release backups, caches and original repository.
 
@@ -69,7 +69,13 @@ The automated integration suite runs the exported HTTPS function on a local Expr
 
 For an interactive run, use `npm run emulators`. In another terminal in this directory run `npm run seed:demo` once. Use the temporary login printed in that terminal at [local Studio Manager](http://127.0.0.1:5000/admin/). The demo project ID is `demo-ily-studio`. Restarting without an import clears this data. Demo pages keep external customer services inactive.
 
-## Working with the free staging project
+## Private storage preview before publication
+
+Follow steps 1–3 in [One-time setup and checks](#one-time-setup-and-checks) on a trusted workstation with the full checkout. Use a staging administrator identity that can also read the bucket metadata and read and create objects. From the Firebase folder, run `npm run staging:private`. The preview checks the app, database and bucket before listening on loopback. It does not deploy a site or change rules or billing.
+
+Open [Studio Manager](http://127.0.0.1:5080/admin/) on that computer. Sign in and finish account setup if needed. Use the original photo library above. The preview and hosted editor share the same Firebase data. Saved edits, invitations and uploads are real and may incur usage charges. Visitor submissions, bookings and checkout stay off. Stop the preview with Ctrl+C when finished.
+
+## Working with the staging project
 
 The [Firebase project](https://console.firebase.google.com/project/ilytattoo-staging/overview) has the CLI alias `staging`. There is no production alias. The registered web app is **I Love You Tattoo – Studio Manager (Staging)**. The project uses email and password authentication and the default Standard Firestore database in `us-east1`. Keep the client rules locked. The local Node server reads and writes Firestore using the Admin SDK. The browser only receives the public app configuration and the signed-in user's session.
 

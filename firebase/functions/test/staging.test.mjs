@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {checkTarget} from '../../staging.mjs';
+import {checkTarget,checkStorageTarget} from '../../staging.mjs';
 import {localGateway} from '../local.mjs';
 const projectId='ilytattoo-staging',appId='1:1094853088435:web:7a5f32563c9b58241d0cc6';
 const web={projectId,appId,authDomain:projectId+'.firebaseapp.com',apiKey:'local-test'};
@@ -29,6 +29,22 @@ test('staging blocks foreign requests, uploads and public submissions before rea
   assert.equal((await post('/api/publish',{images:{a:'photo'}})).status,409);
   for(const p of ['/api/upload','/api/requests','/api/activity'])assert.equal((await post(p,{})).status,409);
   assert.equal((await fetch(host+'/api/me',{headers:{Origin:'https://example.test'}})).status,403);
+});
+test('the private photo editor requires its exact bucket and keeps visitor writes off',async t=>{
+  const bucket={name:projectId+'.firebasestorage.app',location:'US-EAST1',projectNumber:appId.split(':')[1]};
+  checkStorageTarget(bucket);
+  for(const change of [{name:'other'},{location:'us-west1'},{projectNumber:'0'}])
+    assert.throws(()=>checkStorageTarget({...bucket,...change}));
+  const host='http://127.0.0.1:5080';
+  const server=localGateway(web,(_,res)=>res.json({ok:true}),{storage:true}).listen(5080,'127.0.0.1');
+  await new Promise((ok,err)=>server.once('listening',ok).once('error',err));
+  t.after(()=>server.close());
+  const send=(path,origin=host)=>fetch(host+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:origin},body:'{"images":{"sample":"test"}}'});
+  for(const p of ['/api/media','/api/upload','/api/publish']){
+    assert.equal((await send(p,'https://example.test')).status,403);
+    assert.equal((await send(p)).status,200);
+  }
+  for(const p of ['/api/requests','/api/activity'])assert.equal((await send(p)).status,409);
 });
 test('hosted staging blocks public writes before reading or writing customer data',async t=>{
   // The project name is used for the staging policy only. The Auth and

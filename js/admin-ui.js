@@ -1123,7 +1123,7 @@
       out.addEventListener('click', function () {
         if (D.isDirty() && !confirm('You have unsaved changes. Sign out anyway?')) return;
         A.signOut();
-        location.reload();
+        if (!window.ILY_FIREBASE) location.reload();
       });
     }
 
