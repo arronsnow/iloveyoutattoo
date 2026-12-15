@@ -153,11 +153,20 @@ assert.ok(Object.keys(await api('/thumbs/shop-0.json')).length>0);
 console.log('Originals copied into the storage emulator, verified and safely resumed');
 // Exercise the entire production inventory only against the local emulator.
 const remaining=originals.map(r=>r.path).filter(p=>!sample.includes(p));
-for(let offset=0;offset<remaining.length;offset+=6){
+for(let offset=0;offset<remaining.length-12;offset+=6){
   const batch=remaining.slice(offset,offset+6);
   const result=await api(photoRoute,token,{files:batch});
   assert.deepEqual(result.verified,batch);
 }
+// Finish the same transfer with the optional workstation importer.
+const {checkOriginals,importMissing}=await import('../../transfer.mjs');
+const service=await import('../library.js');
+const reviewed=await checkOriginals();
+const todo=(await api(photoRoute,token)).files.filter(r=>!r.ready).length;
+assert.ok(todo>6&&todo<=12);
+assert.equal(await importMissing(reviewed,service),todo);
+assert.equal(await importMissing(reviewed,service),0);
+console.log('Workstation import resumed an editor transfer without replacing verified originals');
 const allMedia=(await api(photoRoute,token)).files;
 assert.equal(allMedia.filter(r=>r.ready).length,400);
 assert.equal(allMedia.filter(r=>r.ready&&/\.(?:jpe?g|png)$/i.test(r.path)).length,362);

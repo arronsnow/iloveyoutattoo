@@ -10,6 +10,14 @@ The initial collection covers 362 source images, 37 packs containing 218 thumbna
 
 Use **Reuse an original photo** to add an existing picture to the current gallery, then review and publish. Upload new work, set positions, edit captions, choose covers and reorder items in Studio Manager. Published changes use Firestore and Storage. Removing a photo from a gallery changes its listing and leaves the file available for restoration. Permanent erasure of a public image requires review of the bucket, release backups, caches and original repository.
 
+### One-time transfer from Windows
+
+If the website is still private, the project administrator can preload the original collection without deploying. Extract the full repository ZIP on a trusted computer with Node.js 24.12 or newer in the 24.x series and the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install). Open **Import-Photos.cmd** in this folder. Confirm the staging destination. The launcher checks the local files first. It reuses existing Application Default Credentials or offers Google sign-in when a standard configuration is missing. Use a staging administrator who can read bucket metadata, list, create and read objects, and read and update the media verification document. Keep credentials outside the repository.
+
+Wait for **Verified 400 of 400 in Firebase Storage**. Run the same launcher again after an interruption. It checks the original release, copies only missing files, reads them back and records their checksums and object versions in the same document as Studio Manager. If a file differs, review it before continuing. Storage and data transfer charges may apply. This step does not publish the website, change permissions, import a second copy of the site content or activate payments.
+
+For other platforms with staging credentials and the dependencies installed, run `node prepare.mjs --hosted-staging`, then `node transfer.mjs --check` and `node transfer.mjs --import` in this folder. The check runs offline. Keep using Studio Manager for all later work.
+
 ## Payment Center
 
 The [Payment Center guide](PAYMENTS.md) covers private tickets, deposits, refunds, revenue reporting and optional merchant verification. Use **Checkout options** for links shown to customers. Opening a ticket, recording a receipt or exporting a report never updates the website.

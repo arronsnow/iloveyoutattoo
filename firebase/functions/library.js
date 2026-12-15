@@ -62,23 +62,30 @@ async function verifyOne(row){
   requireOk(proof&&matches(row,current),'Storage differs at '+row.file+'. No file was overwritten.',409);
   return {...row,proof};
 }
-export async function library(actor,method,body){
-  requireOwner(actor);
-  requireOk(process.env.STUDIO_SPARK_LOCAL!=='1','Use the hosted editor to manage cloud files.',409);
-  if(method==='GET'){
-    const [proof,[objects]]=await Promise.all([verified.get(),bucket().getFiles({prefix})]);
-    const checks=proof.data()?.checks||{};
-    const present=new Map(objects.map(f=>[f.name,f.metadata]));
-    return {files:files.map(r=>{
-      const proof=proofFor(r,present.get(prefix+r.file));
-      return {path:r.path,file:r.file,ready:!!proof&&checks[r.file]===proof};
-    })};
-  }
-  requireOk(method==='POST'&&Array.isArray(body?.files)&&body.files.length>0&&body.files.length<=6&&
-    new Set(body.files).size===body.files.length,'Choose one to six originals.');
-  const group=body.files.map(path=>inventory.get(path));
+// Called only by the authenticated owner route or the staging operator's
+// local import. Neither routine is an exported HTTP function.
+export async function originalStatus(){
+  const [proof,[objects]]=await Promise.all([verified.get(),bucket().getFiles({prefix})]);
+  const checks=proof.data()?.checks||{};
+  const present=new Map(objects.map(f=>[f.name,f.metadata]));
+  return {files:files.map(r=>{
+    const proof=proofFor(r,present.get(prefix+r.file));
+    return {path:r.path,file:r.file,ready:!!proof&&checks[r.file]===proof};
+  })};
+}
+export async function verifyBatch(paths){
+  requireOk(Array.isArray(paths)&&paths.length>0&&paths.length<=6&&
+    new Set(paths).size===paths.length,'Choose one to six originals.');
+  const group=paths.map(path=>inventory.get(path));
   requireOk(group.every(Boolean),'Unknown original asset.');
   const result=await Promise.all(group.map(verifyOne));
   await verified.set({checks:Object.fromEntries(result.map(r=>[r.file,r.proof]))},{merge:true});
   return {verified:result.map(r=>r.path)};
+}
+export async function library(actor,method,body){
+  requireOwner(actor);
+  requireOk(process.env.STUDIO_SPARK_LOCAL!=='1','Use the hosted editor to manage cloud files.',409);
+  if(method==='GET')return originalStatus();
+  requireOk(method==='POST','Unsupported action.',405);
+  return verifyBatch(body?.files);
 }

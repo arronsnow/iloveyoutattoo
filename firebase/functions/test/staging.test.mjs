@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {checkTarget,checkStorageTarget} from '../../staging.mjs';
+import {checkEnvironment,importMissing} from '../../transfer.mjs';
 import {localGateway} from '../local.mjs';
 const projectId='ilytattoo-staging',appId='1:1094853088435:web:7a5f32563c9b58241d0cc6';
 const web={projectId,appId,authDomain:projectId+'.firebaseapp.com',apiKey:'local-test'};
@@ -11,6 +12,17 @@ const db={name:'projects/'+projectId+'/databases/(default)',locationId:'us-east1
 const request=(url,options={})=>fetch(url,{...options,headers:{...options.headers,Connection:'close'}});
 const read=async p=>JSON.parse(await readFile(new URL('../../'+p,import.meta.url),'utf8'));
 const [alias,settings]=await Promise.all([read('.firebaserc'),read('firebase.json')]);
+test('original import rejects foreign targets, wrong inventories and missing proofs',async()=>{
+  checkEnvironment({});
+  for(const env of [{GCLOUD_PROJECT:'other'},{GOOGLE_CLOUD_PROJECT:'wrong'},{STUDIO_BUCKET:'other'},
+    {FIRESTORE_EMULATOR_HOST:'localhost'},{FUNCTIONS_EMULATOR:'true'}])
+    assert.throws(()=>checkEnvironment(env));
+  const rows=[{path:'a',file:'a.jpg'}];
+  const originalStatus=async()=>({files:rows});
+  await assert.rejects(importMissing([], {originalStatus}),/inventories differ/);
+  await assert.rejects(importMissing(rows,{originalStatus,verifyBatch:async()=>({verified:[]})},()=>{}),/Incomplete/);
+  await assert.rejects(importMissing(rows,{originalStatus,verifyBatch:async()=>({verified:['a']})},()=>{}),/changed/);
+});
 test('staging points only to the registered app, default database and selected region',()=>{
   assert.deepEqual(checkTarget({...web,extra:'ignored'},db,alias,settings),web);
   assert.ok(!alias.projects.default);
