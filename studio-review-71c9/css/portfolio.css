@@ -1,0 +1,218 @@
+.finder{color-scheme:dark;--gold:var(--honey);--hair:var(--rule);--panel:var(--ink-soft);--max:1460px;--display:var(--font-display);--sans:var(--font-body);color:var(--paper);font:16px/1.5 var(--font-body)}
+body:has(.finder dialog[open]){overflow:hidden}
+.finder :is(h1,h2,h3,figure,p){margin:0;text-transform:none}
+
+.finder button, .finder input, .finder select, .finder textarea{font:inherit;color:inherit;border:0;background:none}
+.finder button, .finder select{cursor:pointer}
+.finder button{padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:500}
+.finder button:focus-visible, .finder input:focus-visible, .finder textarea:focus-visible, .finder select:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.finder svg{flex-shrink:0;display:block}
+.finder button:not(.picture,.save,.close,.mark):hover{color:#fff}
+.finder button.primary:hover{background:#f7d9a7!important;color:#16110a!important}
+.finder button:active{transform:translateY(1px)}
+.finder [hidden]{display:none!important}
+.finder .wrap{width:min(90%,var(--max));margin:auto}
+
+.finder .row, .finder .picks, .finder .meta, .finder .status, .finder .by{display:flex;align-items:center}
+
+
+
+.finder .picks{gap:28px}
+.finder .primary, .finder .second{background:var(--gold);color:#19130c;border:1px solid var(--gold);min-height:46px;border-radius:4px;padding:11px 19px;font-size:15px;line-height:1.35}
+.finder .second{background:transparent;color:var(--paper);border-color:#665644}
+.finder .second:hover, .finder .close:hover{border-color:var(--gold)}
+.finder #saved{min-height:44px;color:var(--gold);font-size:15px}
+.finder #saved b{display:grid;place-items:center;border-radius:50%;min-width:22px;height:22px;border:1px solid #685334;font-size:13px;font-weight:500}
+.finder .intro{display:grid;grid-template-columns:auto minmax(260px,370px);align-items:end;gap:20px;justify-content:space-between;padding:clamp(37px,4.2vw,74px) 0 clamp(30px,3.4vw,52px)}
+.finder .eyebrow{font-size:11.5px;line-height:1.4;color:var(--gold);text-transform:uppercase;letter-spacing:.19em;display:flex;align-items:center;gap:14px;font-weight:500}
+.finder .eyebrow:before{content:'';background:var(--gold);width:32px;height:1px}
+.finder h1, .finder h2{font:400 clamp(54px,5.8vw,94px)/1.09 var(--display);letter-spacing:-.052em}
+.finder h1{margin:14px 0 0;display:flex;gap:.3em;align-items:center}
+.finder h1 em, .finder h2 em{font-weight:400;color:var(--gold)}
+.finder .heart-etching{width:1.05em;height:auto;transform:rotate(9deg);color:var(--gold)}
+.finder .intro p{font-size:clamp(16px,1.16vw,18px);line-height:1.65;color:var(--sand);padding-bottom:3px;text-wrap:pretty}
+.finder .filters{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 21px;border-top:1px solid var(--hair)}
+.finder #tabs{display:flex;gap:7px;flex-wrap:wrap}
+.finder #tabs button{border-radius:50px;padding:9px clamp(13px,1.13vw,20px);font-size:14px;min-height:43px;background:transparent;border:1px solid #514638;color:#e2d7c6}
+.finder #tabs button:hover{border-color:var(--gold)}
+.finder #tabs button[aria-pressed=true]{background:var(--paper);color:#19140f;border-color:var(--paper)}
+.finder #person{font-size:15px;border:1px solid var(--hair);border-radius:4px;min-height:43px;min-width:151px;padding:8px 30px 8px 14px;color:var(--paper);background:var(--panel)}
+.finder option{background:#251f19}
+.finder #grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px clamp(15px,1.45vw,24px)}
+.finder article{min-width:0;position:relative}
+.finder .picture{display:block;background:#2b251f;aspect-ratio:1/1.1;width:100%;overflow:hidden;border-radius:5px;position:relative}
+.finder .picture>img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.finder .picture:hover>img{transform:scale(1.035)}
+.finder .save{height:43px;width:43px;border-radius:50%;position:absolute;right:12px;top:12px;background:#16110cd9;color:var(--paper);border:1px solid #ffffff40;transition:background .18s,color .18s}
+.finder .save:hover{background:#352414}
+.finder .save[aria-pressed=true]{color:#25180d;background:var(--gold);border-color:var(--gold)}
+.finder .mark{position:absolute;bottom:10px;left:10px;padding:5px 9px;background:#16110ce8;color:#fff2e0;font-size:12px;letter-spacing:.025em;border-radius:3px}
+.finder .meta{justify-content:space-between;margin-top:14px;gap:12px}
+.finder .by{gap:11px;min-width:0}
+.finder .by img{width:39px;height:39px;object-fit:cover;border-radius:50%;border:1px solid #867257}
+.finder .by div{min-width:0}
+.finder .by strong{font:400 23px/1.05 var(--display);letter-spacing:-.035em}
+.finder .by span{display:block;color:var(--sand);font-size:13px;line-height:1.4;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finder .meta button{text-align:left;width:100%;justify-content:space-between;min-width:0}
+.finder .meta button>svg{color:var(--gold)}
+.finder #empty{padding:50px 16px;text-align:center;border:1px dashed var(--hair);color:var(--sand)}
+.finder #empty button{margin-top:18px}
+.finder .end{margin:54px 0 30px;padding:21px 0;border-top:1px solid var(--hair);color:var(--sand);font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.finder .end button{color:var(--gold);min-height:44px}
+.finder dialog{color:var(--paper);background:var(--panel);padding:0;border:1px solid #534637;border-radius:9px;max-width:94vw;max-height:92dvh;overscroll-behavior:contain}
+.finder dialog::backdrop{background:rgba(8,6,4,.84)}
+.finder .close{border-radius:50%;position:absolute;top:15px;right:15px;width:43px;height:43px;border:1px solid var(--hair);background:#19130ee8;color:var(--paper);z-index:3}
+.finder #piece{width:min(96vw,994px)}
+.finder .spread{display:grid;grid-template-columns:53% 1fr}
+.finder .focus{background:#100d0a;display:grid;place-items:center}
+.finder .focus img{display:block;width:100%;height:100%;max-height:76dvh;min-height:420px;object-fit:contain}
+.finder .detail{display:flex;flex-direction:column;justify-content:center;padding:58px clamp(24px,3.1vw,48px) 28px;min-width:0}
+.finder h2{font-size:clamp(38px,3.4vw,53px);margin:15px 0 18px;line-height:1.12}
+.finder .detail .by{padding:20px 0;gap:14px;border-block:1px solid var(--hair);margin:10px 0 22px}
+.finder .detail .by img{width:64px;height:64px}
+.finder .detail .by strong{font-size:30px}
+.finder .detail p, .finder .sub{color:var(--sand);font-size:15px}
+.finder .detail p{margin-bottom:22px}
+.finder .detail .row{margin-top:29px;justify-content:space-between;font-size:14px;color:var(--sand)}
+.finder .detail .row button{height:44px;width:44px;color:var(--gold);border-radius:50%;border:1px solid #594937}
+.finder .detail .second{margin-top:10px}
+.finder .status{margin:16px 0 0;justify-content:center}
+.finder .status button{color:var(--gold);font-size:14px;min-height:30px}
+.finder #brief{width:620px;padding:36px 38px 30px}
+.finder #brief h2{font-size:42px}
+.finder #refs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 12px}
+.finder .ref{position:relative;min-width:0}
+.finder .ref>img{width:100%;aspect-ratio:1.3;object-fit:cover;display:block;border-radius:4px}
+.finder .ref>button{border-radius:50%;background:#17110bea;position:absolute;top:5px;right:5px;width:34px;height:34px;border:1px solid #ffffff35}
+.finder .ref small{color:var(--sand);display:block;font-size:12px}
+.finder .ref strong{display:block;font-weight:500;font-size:14px;margin-top:6px}
+.finder .prompt{grid-column:1/-1;color:var(--gold);text-align:left;justify-content:start;min-height:42px}
+.finder .labels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:19px 0 17px}
+.finder .full{grid-column:1/-1}
+.finder label{display:block;font-size:14px;color:var(--paper)}
+.finder label :is(input,textarea,select), .finder #note{width:100%;display:block;margin-top:7px;min-height:44px;background:#17120e;border:1px solid #574a3b;border-radius:4px;padding:10px;font-size:16px}
+.finder textarea{resize:vertical}
+.finder ::placeholder{color:#b8aa97;opacity:1}
+.finder #note{min-height:200px;line-height:1.6;white-space:pre-wrap;margin:18px 0}
+.finder #brief .row{gap:10px;flex-wrap:wrap}
+.finder #brief .row button{flex:auto}
+.finder #brief .fine{font-size:13px;color:var(--sand);margin:18px 0 0}
+.finder #toast{position:fixed;z-index:8;bottom:24px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;padding:12px 20px;background:var(--paper);color:var(--bg);box-shadow:0 4px 40px #0004;border-radius:4px;font-size:14px}
+.finder #toast:empty{display:none}
+.finder #feedback{color:var(--gold);font-size:14px;margin-top:10px}
+@media(min-width:901px) and (max-width:1110px){
+.finder .intro{grid-template-columns:auto 320px}
+.finder h1{font-size:5.5vw}
+.finder #tabs button{font-size:13px;padding-inline:10px}
+.finder #person{min-width:112px;padding-right:12px}}
+@media(max-width:900px){
+.finder .wrap{width:92%}
+.finder .intro{grid-template-columns:1fr;gap:15px;padding:35px 0 25px}
+.finder .intro p{max-width:570px}
+.finder #grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.finder .filters{align-items:start}
+.finder .picks{gap:14px}
+.finder #tabs button{padding-inline:12px;font-size:13px}
+}
+@media(max-width:680px){
+.finder .wrap{width:91%}
+
+
+
+.finder .picks{gap:10px}
+.finder #saved{gap:6px}
+.finder #saved span, .finder .picks .primary svg{display:none}
+.finder .picks .primary{font-size:13px;padding:8px 12px;min-height:41px}
+.finder h1{font-size:10.5vw;margin-top:11px}
+.finder .intro{padding:28px 0 22px;gap:13px}
+.finder .intro p{font-size:15px;line-height:1.5}
+.finder .eyebrow{font-size:10px}
+.finder #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:23px 13px}
+.finder .filters{flex-wrap:wrap;gap:13px;padding-top:15px;padding-bottom:16px}
+.finder #tabs{gap:6px}
+.finder #tabs button{font-size:13px;padding:7px 11px;min-height:38px}
+.finder #person{font-size:14px;padding:7px 10px;min-height:40px;width:100%}
+.finder .meta{margin-top:9px}
+.finder .by{gap:7px}
+.finder .by strong{font-size:19px}
+.finder .by img{width:32px;height:32px}
+.finder .by span{font-size:12px}
+.finder .meta button>svg{display:none}
+.finder .save{right:7px;top:7px;width:38px;height:38px}
+.finder .save svg{width:19px}
+.finder .picture{aspect-ratio:4/5}
+.finder .spread{display:block}
+.finder .focus img{min-height:0;height:36dvh}
+.finder .detail{padding:22px 21px 15px}
+.finder .detail .by{padding:12px 0;margin:0 0 14px}
+.finder .detail .by img{width:41px;height:41px}
+.finder .detail .by strong{font-size:24px}
+.finder .detail p{font-size:14px;margin-bottom:15px}
+.finder .detail .row{margin-top:16px}
+.finder .detail h2{font-size:31px;margin:9px 0 14px}
+.finder .close{top:10px;right:10px;width:39px;height:39px}
+.finder #brief{padding:28px 19px 24px}
+.finder #brief h2{font-size:33px}
+.finder .labels{gap:12px}
+.finder .ref small{font-size:11px}
+.finder #refs{gap:7px}
+.finder .ref>button{width:29px;height:29px}
+.finder .ref>img{aspect-ratio:1}
+.finder .labels label{min-width:0}
+.finder .labels input{font-size:15px}
+.finder .end{margin-top:35px}
+}
+@media(max-width:379px){
+.finder .picks{gap:5px}
+
+
+.finder .picks .primary{padding:8px}
+
+.finder #saved{gap:3px}
+.finder .by span{white-space:normal}
+.finder #tabs button{font-size:12px;padding-inline:9px}
+.finder .labels{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+.finder *{transition:none!important}}
+
+.finder .planbar,.finder .refine{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.finder .planbar{position:sticky;top:var(--bar);background:var(--ink);z-index:4;justify-content:space-between;padding:10px 0 16px}
+.finder .picks{display:flex;align-items:center}
+.finder .intro{padding-bottom:22px}
+.finder .filters{scroll-margin-top:calc(var(--bar) + 84px)}
+.finder .primary{display:inline-flex;align-items:center;justify-content:center}
+.finder .refine select{padding:10px 16px;background:var(--panel);border:1px solid var(--hair);border-radius:4px;min-width:130px}
+.finder #matches{color:var(--sand);font-size:14px;margin:0 0 15px}
+.finder #matches:empty{display:none}
+.finder .end button{padding:10px 16px}
+.finder #empty a{display:block;margin:14px auto 0}
+.finder .by{min-width:0;flex:1;text-align:left}
+.finder .by strong,.finder .by span{display:block}
+.finder .by strong{margin-bottom:4px}
+.finder #profile{display:flex;gap:12px;align-items:center;border-block:1px solid var(--hair);margin:10px 0 16px}
+.finder .detail .by{border:none;margin:0}
+.finder #profile a{color:var(--gold);font-size:14px}
+.finder #piece .focus{position:relative}
+.finder .focus #healed{position:absolute;inset:0;max-height:none;height:100%;min-height:0;clip-path:inset(0 0 0 var(--split,50%))}
+.finder .focus:has(#healed:not([hidden])):after{content:'';height:100%;position:absolute;left:var(--split,50%);width:2px;background:#fff9}
+.finder #compare{display:flex;gap:12px;align-items:center;font-size:14px;padding:0 0 16px;color:var(--gold)}
+.finder #compare input{min-width:0;width:100%;accent-color:var(--gold)}
+.finder #piece .focus img{object-fit:contain}
+.finder #piece .focus:has(#healed:not([hidden])) img{object-fit:cover}
+.finder #more,.finder #goNotes button{font-size:14px}
+.finder .end{margin:32px 0}
+.finder #big {height:min(76dvh,680px)}
+.finder .picture img{margin:0}
+.finder .filters select{max-width:100%}
+@media(max-width:680px){
+.finder .intro{padding-bottom:8px}.finder .planbar{padding:6px 0 10px;gap:4px}
+.finder .planbar a{font-size:13px}.finder .picks{gap:10px}
+.finder .picks .primary{min-height:40px;font-size:13px;padding:9px}
+.finder #big{height:36dvh}.finder .detail .by{margin:0}
+.finder .filters{scroll-margin-top:calc(var(--bar) + 64px)}.finder .detail #profile{margin:0 0 12px}
+.finder #profile .by img{width:36px;height:36px}
+.finder #profile a{font-size:13px}.finder #profile .by span{white-space:normal}
+.finder .refine select{font-size:14px;flex:1;padding-inline:6px}
+.finder #matches{font-size:13px;margin-top:8px}
+}
+@media(max-width:374px){.finder .picks{gap:4px}.finder .planbar .text-link{font-size:12px}.finder .planbar .primary{font-size:12px;padding-inline:7px}}

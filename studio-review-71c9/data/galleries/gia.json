@@ -1,0 +1,80 @@
+{
+  "id": "gia",
+  "title": "Gia's work",
+  "photos": [
+    {
+      "src": "/images/tattoo galleries/gia/gia_002.jpg",
+      "tags": "Black & gray, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_003.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_004.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_005.jpg",
+      "title": "Peony in bloom",
+      "tags": "Color, Florals",
+      "spotlight": 6
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_006.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_007.jpg",
+      "title": "Jackalope",
+      "tags": "Black & gray, Florals, Animals",
+      "spotlight": 11
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_008.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_009.jpg",
+      "tags": "Black & gray"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_010.jpg",
+      "tags": "Black & gray, Florals, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_011.jpg",
+      "tags": "Black & gray, Florals, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_012.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_013.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_014.jpg",
+      "tags": "Black & gray"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_015.jpg",
+      "title": "Ornamental lotus",
+      "tags": "Black & gray, Florals",
+      "spotlight": 19
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_016.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_017.jpg",
+      "tags": "Color, Florals"
+    },
+    {
+      "src": "/images/tattoo galleries/gia/gia_018.jpg",
+      "tags": "Color, Florals"
+    }
+  ]
+}

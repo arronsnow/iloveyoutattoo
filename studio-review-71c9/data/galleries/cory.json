@@ -1,0 +1,72 @@
+{
+  "id": "cory",
+  "title": "Cory's work",
+  "photos": [
+    {
+      "src": "/images/tattoo galleries/cory/cory_002.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_003.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_004.jpg",
+      "title": "Sailing ship",
+      "tags": "Color",
+      "spotlight": 4
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_005.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_006.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_007.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_008.jpg",
+      "title": "Split portrait",
+      "tags": "Black & gray",
+      "spotlight": 9
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_009.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_010.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_011.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_012.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_013.jpg",
+      "title": "Rubber ducks",
+      "tags": "Color, Animals",
+      "spotlight": 20
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_014.jpg",
+      "tags": "Color"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_015.jpg",
+      "tags": "Color, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/cory/cory_016.jpg",
+      "tags": "Color"
+    }
+  ]
+}

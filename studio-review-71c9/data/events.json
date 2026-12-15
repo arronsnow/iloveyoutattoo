@@ -1,0 +1,91 @@
+[
+  {
+    "kind": "convention",
+    "name": "Anime Ink",
+    "start": "2025-04-18",
+    "end": "2025-04-20",
+    "city": "Savannah, GA",
+    "url": "https://animeinkconsav.com",
+    "artists": [
+      "cory",
+      "eathan"
+    ],
+    "id": "event-1"
+  },
+  {
+    "kind": "convention",
+    "name": "Riverside Invitational",
+    "start": "2025-05-10",
+    "end": "2025-05-11",
+    "city": "Knoxville, TN",
+    "url": "https://riversidetattoo.club/convention-1",
+    "artists": [
+      "jenni",
+      "millie",
+      "gia",
+      "skylar"
+    ],
+    "id": "event-2"
+  },
+  {
+    "kind": "convention",
+    "name": "Knoxville Tattoo Convention",
+    "start": "2025-08-15",
+    "end": "2025-08-17",
+    "city": "Knoxville, TN",
+    "url": "https://knoxvilletattooconvention.com",
+    "artists": [
+      "cory",
+      "jenni",
+      "millie",
+      "skylar",
+      "gia",
+      "remy"
+    ],
+    "id": "event-3"
+  },
+  {
+    "kind": "convention",
+    "name": "C3",
+    "start": "2025-08-29",
+    "end": "2025-08-31",
+    "city": "Sevierville, TN",
+    "url": "https://c3-con.com",
+    "artists": [
+      "cory",
+      "jenni",
+      "millie",
+      "skylar",
+      "gia",
+      "remy",
+      "zoie"
+    ],
+    "id": "event-4"
+  },
+  {
+    "kind": "convention",
+    "name": "Norfolk Tattoo Convention",
+    "start": "2025-11-06",
+    "end": "2025-11-09",
+    "city": "Norfolk, VA",
+    "url": "https://norfolktattooexpo.com",
+    "artists": [
+      "jenni",
+      "gia"
+    ],
+    "note": "Attending - not tattooing",
+    "id": "event-5"
+  },
+  {
+    "kind": "guest",
+    "name": "Pike Street Tattoo",
+    "start": "2024-07-16",
+    "end": "2024-07-20",
+    "city": "Cynthiana, KY",
+    "url": "https://pikestreettattoo.com",
+    "artists": [
+      "jenni"
+    ],
+    "id": "event-6"
+  }
+]

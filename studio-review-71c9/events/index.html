@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; form-action 'none'; frame-src 'self'; object-src 'none'; base-uri 'none'"><script src="/studio-review-71c9/js/walkthrough.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Explore tattoo conventions, art nights, upcoming studio events and photo albums from I Love You Tattoo.">
+  
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="I Love You Tattoo">
+  <meta property="og:title" content="Events | I Love You Tattoo">
+  <meta property="og:description" content="Explore tattoo conventions, art nights, upcoming studio events and photo albums from I Love You Tattoo.">
+  <meta property="og:url" content="https://iloveyou.tattoo/events/">
+  <meta property="og:image" content="https://iloveyou.tattoo/images/hero-team.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>Events | I Love You Tattoo</title>
+  <link rel="stylesheet" href="/studio-review-71c9/css/main.css">
+  <script src="/studio-review-71c9/js/theme.js"></script>
+  <style>
+    /* ── compact intro ── */
+    .ev-intro {
+      padding: 54px 80px 40px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 40px; flex-wrap: wrap;
+    }
+    .ev-intro h1 {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 5.4vw, 76px);
+      font-weight: 700; line-height: 0.95;
+      color: var(--cream); letter-spacing: -0.02em;
+      margin: 10px 0 0;
+    }
+    .ev-intro h1 em { font-style: italic; color: var(--gold-lt); }
+    .ev-intro-sub {
+      font-family: var(--font-accent);
+      font-size: 18px; line-height: 1.7; color: var(--muted);
+      max-width: 44ch; margin: 0;
+    }
+
+    /* ── section shell ──
+       Lifted off the page background so the listings read as their own
+       surface rather than dissolving into the dark. */
+    .ev-section {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+    }
+    .ev-head {
+      padding: 46px 80px 0;
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 26px;
+    }
+    .ev-count { font-size: 12px; color: var(--muted); letter-spacing: 0.06em; }
+
+    /* ── event card ──
+       Each event is its own raised panel on the section surface, so the
+       list has real separation instead of relying on hairline rules. */
+    .ev-list {
+      padding: 0 80px 52px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .ev-card {
+      display: grid;
+      grid-template-columns: 132px 1fr auto;
+      gap: 32px; align-items: center;
+      padding: 22px 30px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--gold-dim);
+      transition: background 0.25s, border-color 0.25s, transform 0.25s;
+    }
+    .ev-card:hover {
+      background: color-mix(in srgb, var(--gold) 7%, var(--bg3));
+      border-color: var(--border2);
+      border-left-color: var(--gold);
+      transform: translateX(3px);
+    }
+    /* anything running right now gets the green edge */
+    .ev-card.ev-live { border-left-color: var(--accent2); }
+
+    /* date block */
+    .ev-date { text-align: center; }
+    .ev-month {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--gold);
+    }
+    .ev-day {
+      font-family: var(--font-display);
+      font-size: 38px; font-weight: 700; line-height: 1.05;
+      color: var(--cream); letter-spacing: -0.02em;
+    }
+    .ev-year { font-size: 11px; color: var(--faint); letter-spacing: 0.14em; }
+
+    /* body */
+    .ev-name {
+      font-family: var(--font-display);
+      font-size: 27px; font-weight: 400; color: var(--cream);
+      margin: 0 0 6px; line-height: 1.2;
+    }
+    .ev-card a.ev-name-link { color: inherit; transition: color 0.2s; }
+    .ev-card:hover a.ev-name-link { color: var(--gold-lt); }
+    .ev-name-link::after {
+      content: '↗'; font-size: 13px; margin-left: 8px;
+      color: var(--gold-dim); vertical-align: 3px;
+    }
+    .ev-where {
+      font-size: 12.5px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .ev-note {
+      display: inline-block; margin-left: 10px;
+      font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--gold-lt);
+      border: 1px solid var(--border2); border-radius: 2px;
+      padding: 3px 8px; vertical-align: 1px;
+    }
+
+    /* artist chips */
+    .ev-artists { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ev-chip {
+      font-size: 11.5px; letter-spacing: 0.06em;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .ev-chip:hover { color: var(--cream); border-color: var(--gold); background: var(--accent-wash); }
+
+    /* right column */
+    .ev-when {
+      text-align: right; white-space: nowrap;
+      font-size: 12px; letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .ev-when strong {
+      display: block; color: var(--gold-lt);
+      font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+      font-weight: 500; margin-bottom: 3px;
+    }
+    .ev-live strong { color: var(--accent2); }
+
+    /* empty state */
+    .ev-empty {
+      margin: 0 80px 52px;
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--gold-dim);
+      background: var(--bg3);
+      padding: 44px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 32px; flex-wrap: wrap;
+    }
+    .ev-empty h3 {
+      font-family: var(--font-display);
+      font-size: 26px; font-weight: 400; color: var(--cream);
+      margin: 0 0 8px;
+    }
+    .ev-empty p {
+      font-family: var(--font-accent);
+      font-size: 16.5px; line-height: 1.7; color: var(--muted);
+      margin: 0; max-width: 52ch;
+    }
+    .ev-empty-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* ── archive ──
+       Flips the contrast: darker surface, lighter cards. It reads as a
+       quieter zone without dimming the text into unreadability. */
+    .ev-archive { background: var(--bg); }
+    .ev-archive .ev-card {
+      padding: 15px 26px;
+      background: var(--bg2);
+      border-left-color: var(--border2);
+      opacity: 0.85;
+    }
+    .ev-archive .ev-card:hover {
+      opacity: 1;
+      background: var(--bg3);
+      border-left-color: var(--gold-dim);
+    }
+    .ev-archive .ev-day { font-size: 26px; }
+    .ev-archive .ev-name { font-size: 20px; }
+    .ev-archive .ev-month { font-size: 10px; }
+
+    .ev-toggle {
+      font-family: var(--font-body);
+      font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase;
+      background: transparent; color: var(--muted);
+      border: 1px solid var(--border); padding: 9px 20px; cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .ev-toggle:hover { color: var(--cream); border-color: var(--gold); }
+
+    /* follow band */
+    .ev-follow {
+      padding: 56px 80px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 32px; flex-wrap: wrap;
+      background: var(--bg3);
+      border-top: 1px solid var(--border);
+    }
+    .ev-follow h3 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3vw, 38px); font-weight: 400;
+      color: var(--cream); margin: 0 0 8px; line-height: 1.2;
+    }
+    .ev-follow h3 em { font-style: italic; color: var(--gold-lt); }
+    .ev-follow p {
+      font-family: var(--font-accent); font-size: 17px;
+      color: var(--muted); margin: 0; max-width: 50ch; line-height: 1.7;
+    }
+    .ev-follow-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    @media (max-width: 1000px) {
+      .ev-intro, .ev-head { padding-left: 28px; padding-right: 28px; }
+      .ev-list { padding-left: 28px; padding-right: 28px; }
+      .ev-empty { margin-left: 28px; margin-right: 28px; padding: 32px 26px; }
+      .ev-follow { padding: 44px 28px; }
+    }
+    @media (max-width: 720px) {
+      .ev-card {
+        grid-template-columns: 74px 1fr;
+        gap: 18px; align-items: start;
+        padding: 18px 20px;
+      }
+      .ev-archive .ev-card { padding: 14px 20px; }
+      .ev-card:hover { transform: none; }
+      .ev-when { grid-column: 2; text-align: left; margin-top: 4px; }
+      .ev-day { font-size: 30px; }
+      .ev-name { font-size: 21px; }
+    }
+    .ev-list[hidden], .ev-empty[hidden] { display: none; }
+    .ev-body { min-width: 0; overflow-wrap: anywhere; }
+    .ev-cover { display: block; margin-top: 14px; position: relative; cursor: pointer; border: 0; width: min(100%,240px); background: var(--bg); }
+    .ev-cover img { aspect-ratio: 2/1; object-fit: cover; width: 100%; }
+    .ev-cover span { position: absolute; bottom: 0; right: 0; color: var(--cream); padding: 6px 12px; background: var(--shade); }
+  </style>
+  <link rel="stylesheet" href="/studio-review-71c9/css/public.css">
+  <link rel="stylesheet" href="/studio-review-71c9/css/visit.css">
+<style>
+#review-strip{min-height:35px;display:flex;align-items:center;justify-content:center;gap:18px;position:relative;z-index:1002;background:#ead1a0;color:#281d12;padding:6px 14px;text-align:center;font:500 13px/1.45 system-ui,sans-serif}
+#review-strip a,#review-strip button{display:inline;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;padding:0;cursor:pointer;background:transparent;border:none}
+#review-strip a{font-weight:700}
+#review-strip button{margin-left:2px}
+@media(max-width:700px){#review-strip{gap:12px;justify-content:space-between;font-size:12px}#review-strip small{display:none}}
+</style></head>
+<body class="public-site page-events"><div id="review-strip"><span id="review-text">Test preview</span><small>Edits stay in this browser · Bookings and checkout off</small><a href="/studio-review-71c9/admin/">Studio Manager →</a><button type="button" id="review-reset">Reset</button></div><script>if(window!==window.parent)document.getElementById("review-strip").remove()</script>
+  <a class="jump-content" href="#content">Skip to content</a>
+  <nav id="main-nav" aria-label="Main">
+    <a href="/studio-review-71c9/" class="wordmark"><img src="/images/logo-transparent.png" alt="" width="44" height="58"><span data-site="name">I Love You Tattoo</span></a>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu" aria-controls="nav-links" aria-expanded="false"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a class="home-link" href="/studio-review-71c9/">Home</a>
+      <a href="/studio-review-71c9/portfolio/">Portfolio</a>
+      <div class="artist-menu">
+        <a href="/studio-review-71c9/team/">Artists</a>
+        <button class="menu-caret" aria-label="Choose an artist" aria-expanded="false" aria-controls="artist-pop"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div id="artist-pop" class="pop-menu nav-dropdown-menu-inner" hidden><a href="/studio-review-71c9/team/">All artists</a></div>
+      </div>
+      <a href="/studio-review-71c9/piercing/">Body piercing</a>
+      <a href="/studio-review-71c9/about/">The shop</a>
+      <a href="/studio-review-71c9/guests/">Guest artists</a>
+      <a href="/studio-review-71c9/events/" aria-current="page">Events</a>
+      <a href="/studio-review-71c9/aftercare/">Aftercare</a>
+      <a href="/studio-review-71c9/store/">Store</a>
+    </div>
+    <div class="consult-menu">
+      <button class="nav-book" aria-expanded="false" aria-controls="consult-pop">Book a consult <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+      <div class="pop-menu" id="consult-pop" hidden>
+        <a href="/studio-review-71c9/booking/">Tattoo consult <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+        <a href="/studio-review-71c9/piercingbooking/">Piercing consult <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="content" tabindex="-1">
+  <div class="ev-intro">
+    <div>
+      <div class="section-eyebrow">Where to find us</div>
+      <h1>Studio <em>events</em></h1>
+    </div>
+    <p class="ev-intro-sub">Find us at conventions, guest spots and art nights in the shop. If we’re in your neighborhood, come say hi.</p>
+  </div>
+
+  <section class="ev-section">
+    <div class="ev-head">
+      <h2 class="section-title">Coming up</h2>
+      <span class="ev-count" id="up-count"></span>
+    </div>
+    <div class="ev-list" id="up-list"></div>
+    <div class="ev-empty" id="up-empty" hidden>
+      <div>
+        <h3>Nothing on the calendar just yet.</h3>
+        <p>Our next conventions and guest spots haven't been announced. New dates go up on Instagram first - or drop us a line and we'll let you know when we're near you.</p>
+      </div>
+      <div class="ev-empty-actions">
+        <a data-site-href="social.instagram" class="btn-gold" href="https://instagram.com/iloveyou.tattoo" target="_blank" rel="noopener">Follow for dates →</a>
+        <a class="btn-outline" href="/studio-review-71c9/booking/">Request a Consult</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ev-section" id="guest-section" hidden>
+    <div class="ev-head">
+      <h2 class="section-title">Guest spots</h2>
+      <span class="ev-count" id="guest-count"></span>
+    </div>
+    <div class="ev-list" id="guest-list"></div>
+  </section>
+
+  <section class="ev-section ev-archive" id="past-section" hidden>
+    <div class="ev-head">
+      <div>
+        <div class="section-eyebrow">Archive</div>
+        <h2 class="section-title">Where we've been</h2>
+      </div>
+      <button class="ev-toggle" id="past-toggle" type="button" aria-expanded="false" aria-controls="past-list"></button>
+    </div>
+    <div class="ev-list" id="past-list" hidden></div>
+  </section>
+
+  <div class="ev-follow">
+    <div>
+      <h3>Dates drop on <em>Instagram</em> first.</h3>
+      <p>Conventions, guest spots, flash days and last-minute openings all get announced there before anywhere else.</p>
+    </div>
+    <div class="ev-follow-actions">
+      <a data-site-href="social.instagram" class="btn-gold" href="https://instagram.com/iloveyou.tattoo" target="_blank" rel="noopener"><span data-instagram-name>@iloveyou.tattoo</span> →</a>
+      <a class="btn-outline" href="/studio-review-71c9/booking/">Request a Consult</a>
+    </div>
+  </div>
+  </main>
+
+  <footer class="studio-footer">
+    <div class="footer-row">
+      <div><a href="/studio-review-71c9/" class="wordmark"><img src="/images/logo-transparent.png" alt="" width="44" height="58"><span data-site="name">I Love You Tattoo</span></a>
+        <div class="follow-links"><a data-site-href="social.instagram" href="https://instagram.com/iloveyou.tattoo" target="_blank" rel="noopener">Instagram</a>
+        <a data-site-href="social.facebook" href="https://facebook.com/143tattoo" target="_blank" rel="noopener">Facebook</a></div>
+      </div>
+      <div><h2>Visit the shop</h2><a href="https://www.google.com/maps/search/?api=1&amp;query=143+Cherokee+Heights+Drive+Maryville+TN+37801" data-site-href="mapHref" target="_blank" rel="noopener"><span data-site="address.street">143 Cherokee Heights Drive</span><br><span data-site="address.cityState">Maryville, TN 37801</span></a></div>
+      <div><h2>Walk-in hours</h2><span data-site="walkIns">Tuesday – Saturday, 12pm – 7pm</span><p data-site="appointmentNote">Appointments can be arranged outside walk-in hours. Walk-ins depend on artist availability.</p></div>
+      <div><h2>Get in touch</h2><a data-site-href="phoneHref" href="tel:8657241322"><span data-site="phone">(865) 724-1322</span></a><br><a data-site-href="emailHref" href="mailto:iloveyoutattoo143@gmail.com"><span data-site="email">iloveyoutattoo143@gmail.com</span></a></div>
+    </div>
+    <div class="colophon">
+      <span>© <span data-site="name">I Love You Tattoo</span> · Est. <span data-site="established">2021</span></span>
+      <a href="/studio-review-71c9/portfolio/">Portfolio</a><a href="/studio-review-71c9/flash/">Flash</a><a href="/studio-review-71c9/team/">Artists</a><a href="/studio-review-71c9/piercing/">Body piercing</a><a href="/studio-review-71c9/booking/">Tattoo consult</a><a href="/studio-review-71c9/piercingbooking/">Piercing consult</a><a href="/studio-review-71c9/aftercare/">Aftercare</a>
+      <a class="staff-cog" href="/studio-review-71c9/admin/" aria-label="Staff sign in" title="Staff sign in">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+    </a>
+    </div>
+  </footer>
+
+  <script src="/studio-review-71c9/js/connections.js"></script>
+  <script src="/studio-review-71c9/js/site.js"></script>
+  <script src="/studio-review-71c9/js/admin-config.js"></script>
+  <script src="/studio-review-71c9/js/analytics.js"></script>
+  <script src="/studio-review-71c9/js/content.js"></script>
+  <script src="/studio-review-71c9/js/discovery.js"></script>
+  <script src="/studio-review-71c9/js/thumbs.js"></script>
+  <script src="/studio-review-71c9/js/visit.js"></script>
+  <script src="/studio-review-71c9/js/main.js"></script>
+  <script src="/studio-review-71c9/js/studio.js"></script>
+  <script>
+  (async function () {
+    'use strict';
+
+    var [EVENTS, artists, photos] = await Promise.all([
+      Studio.read('events'), window.studioArtists.catch(() => []),
+      Studio.gallery('events').catch(() => [])
+    ]);
+    var NAMES = new Map(artists.map(a => [a.slug, a.name]));
+    var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+    var byId = function (id) { return document.getElementById(id); };
+
+    /* Parse as a LOCAL date - new Date('2025-04-18') is UTC midnight and
+       can land on the previous day west of Greenwich. */
+    function parse(iso) {
+      var p = iso.split('-');
+      return new Date(+p[0], +p[1] - 1, +p[2]);
+    }
+
+    var today = parse(new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(new Date()));
+
+    function dayDiff(a, b) {
+      return Math.round((a - b) / 86400000);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    /* "18-20" for a range inside one month, "29 Aug-2 Sep" across months */
+    function dayLabel(s, e) {
+      if (s.getMonth() === e.getMonth() && s.getFullYear() === e.getFullYear()) {
+        return s.getDate() === e.getDate()
+          ? String(s.getDate())
+          : s.getDate() + '-' + e.getDate();
+      }
+      return s.getDate() + ' ' + MONTHS[s.getMonth()] + '-' + e.getDate() + ' ' + MONTHS[e.getMonth()];
+    }
+
+    function monthLabel(s, e) {
+      return s.getMonth() === e.getMonth()
+        ? MONTHS[s.getMonth()]
+        : MONTHS[s.getMonth()] + ' / ' + MONTHS[e.getMonth()];
+    }
+
+    /* Relative timing, only meaningful for things that haven't finished */
+    function whenLabel(s, e) {
+      if (s <= today && today <= e) return { cls: 'ev-live', top: 'Happening now', sub: 'Come find us' };
+      var d = dayDiff(s, today);
+      if (d === 0) return { cls: 'ev-live', top: 'Today', sub: '' };
+      if (d === 1) return { cls: '', top: 'Tomorrow', sub: '' };
+      if (d < 31) return { cls: '', top: 'In ' + d + ' days', sub: '' };
+      var m = Math.round(d / 30.44);
+      return { cls: '', top: 'In ' + m + ' month' + (m === 1 ? '' : 's'), sub: '' };
+    }
+
+    function card(ev, isPast) {
+      var s = parse(ev.start), e = parse(ev.end);
+      var el = document.createElement('article');
+      el.className = 'ev-card';
+
+      var chips = ev.artists.map(function (slug) {
+        var nm = NAMES.get(slug);
+        if (!nm) return '<span class="ev-chip">' + esc(slug) + '</span>';
+        return '<a class="ev-chip" href="/studio-review-71c9/team/#' + encodeURIComponent(slug) + '">' + esc(nm) + '</a>';
+      }).join('');
+
+      var right = '';
+      if (!isPast) {
+        var w = whenLabel(s, e);
+        // guard: classList.add('') throws, and cls is empty for anything
+        // that isn't currently running
+        if (w.cls) el.classList.add(w.cls);
+        right = '<div class="ev-when ' + w.cls + '"><strong>' + esc(w.top) + '</strong>' + esc(w.sub) + '</div>';
+      } else {
+        right = '<div class="ev-when">' + s.getFullYear() + '</div>';
+      }
+
+      el.innerHTML =
+        '<div class="ev-date">' +
+          '<div class="ev-month">' + monthLabel(s, e) + '</div>' +
+          '<div class="ev-day">' + dayLabel(s, e) + '</div>' +
+          '<div class="ev-year">' + s.getFullYear() + '</div>' +
+        '</div>' +
+        '<div class="ev-body">' +
+          '<h3 class="ev-name">' +
+            '<span class="ev-title"></span>' +
+            (ev.note ? '<span class="ev-note">' + esc(ev.note) + '</span>' : '') +
+          '</h3>' +
+          '<div class="ev-where">' + esc(ev.city) + '</div>' +
+          '<div class="ev-artists">' + chips + '</div>' +
+        '</div>' +
+        right;
+      var title = el.querySelector('.ev-title');
+      var url = Studio.link(ev.url);
+      if (url) {
+        var link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'ev-name-link';
+        link.textContent = ev.name;
+        title.append(link);
+      } else title.textContent = ev.name;
+      var album = photos.filter(p => p.eventId === ev.id);
+      if (album.length) {
+        var cover = window.studioThumbnail(album, 0, ev.name, 'ev-cover');
+        cover.setAttribute('aria-label', 'View ' + ev.name + ' photos (' + album.length + ')');
+        var label = document.createElement('span');
+        label.textContent = album.length + (album.length === 1 ? ' photo' : ' photos');
+        cover.append(label);
+        el.querySelector('.ev-body').append(cover);
+      }
+      return el;
+    }
+
+    // Split by whether the event has finished
+    var upcoming = [], past = [], guests = [];
+    EVENTS.filter(ev => !ev.hidden).forEach(function (ev) {
+      var e = parse(ev.end);
+      if (e >= today) {
+        (ev.kind === 'guest' ? guests : upcoming).push(ev);
+      } else {
+        past.push(ev);
+      }
+    });
+
+    upcoming.sort(function (a, b) { return parse(a.start) - parse(b.start); });
+    guests.sort(function (a, b) { return parse(a.start) - parse(b.start); });
+    past.sort(function (a, b) { return parse(b.start) - parse(a.start); });   // newest first
+
+    // Upcoming
+    var upList = byId('up-list');
+    if (upcoming.length) {
+      upcoming.forEach(function (ev) { upList.appendChild(card(ev, false)); });
+      byId('up-count').textContent = upcoming.length + ' date' + (upcoming.length === 1 ? '' : 's');
+    } else {
+      upList.hidden = true;
+      byId('up-empty').hidden = guests.length > 0;
+      if (guests.length) upList.closest('section').hidden = true;
+    }
+
+    // Guest spots (only if some are still ahead of us)
+    if (guests.length) {
+      byId('guest-section').hidden = false;
+      guests.forEach(function (ev) { byId('guest-list').appendChild(card(ev, false)); });
+      byId('guest-count').textContent = guests.length + ' visit' + (guests.length === 1 ? '' : 's');
+    }
+
+    // Archive
+    if (past.length) {
+      var sec = byId('past-section'), list = byId('past-list'), btn = byId('past-toggle');
+      sec.hidden = false;
+      past.forEach(function (ev) { list.appendChild(card(ev, true)); });
+
+      var label = function (open) {
+        btn.textContent = (open ? 'Hide' : 'Show') + ' ' + past.length + ' past event' + (past.length === 1 ? '' : 's');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      // If there's nothing upcoming, the archive is all we have - open it.
+      var open = upcoming.length === 0 && guests.length === 0;
+      list.hidden = !open;
+      label(open);
+
+      btn.addEventListener('click', function () {
+        open = !open;
+        list.hidden = !open;
+        label(open);
+      });
+    }
+  })().catch(function () {
+    document.getElementById('up-list').textContent = 'Events unavailable. Please try again or contact the shop.';
+  });
+  </script>
+</body>
+</html>
