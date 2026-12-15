@@ -192,6 +192,7 @@ window.StudioConnections = (() => {
       root.append(node('p','desk-warning','Studio settings could not load. Reload before editing connections.'));
       return;
     }
+    StudioHub.render(api);
     const products=(D.get('store') || []).filter(p=>!p.hidden);
     const available=products.flatMap(p=>C.rows(p).filter(C.available).map(row=>[p,row]));
     const via=new Set();
@@ -219,7 +220,12 @@ window.StudioConnections = (() => {
     const jump=(text,path)=>button(text,()=>actions.preview(path),'desk-link');
     const shared=L.shared(site);
     const invalid=!L.form(site,'tattooForm') || !L.form(site,'piercingForm') || (site.guestForm && !L.form(site,'guestForm'));
-    card('forms',invalid?'Check links':shared?'Shared form':site.guestForm?'3 forms':'2 forms',invalid||shared?'amber':'green',
+    const active=Object.keys(L.names).filter(k=>L.route(site,k).mode==='jotform'&&L.form(site,k)).map(k=>L.names[k]);
+    if(!invalid&&site.routing&&active.length<3) {
+      card('forms',active.length?active.length+' in use':'Saved links',active.length?'green':'',
+        active.length?'Currently used for '+active.join(' and ').toLowerCase()+' requests.':'The saved forms are available in Change destinations.',
+        manage('forms','Edit forms'),jump('Preview bookings →','/booking/'));
+    }else card('forms',invalid?'Check links':shared?'Shared form':site.guestForm?'3 forms':'2 forms',invalid||shared?'amber':'green',
       invalid?'Check the booking URLs before publishing.':shared?'Tattoo and guest requests use the same form. Piercing has its own.':
       site.guestForm?'Tattoo, piercing and guest artist requests each have a form.':'Tattoo and piercing use forms. Guest requests go to email.',
       manage('forms','Edit forms'),jump('Preview bookings →','/booking/'));
@@ -230,8 +236,8 @@ window.StudioConnections = (() => {
         $('guest-search').value='';
         actions.go('guests');
       },'desk-link'));
-    card('payments',via.size?via.size+' provider'+(via.size===1?'':'s'):'Email only',via.size?'green':'',
-      available.length?online+' of '+available.length+' available choices have checkout links. '+[...via].join(' · '):'No items are currently available.',
+    card('payments',site.pauseCheckout?'Paused':via.size?via.size+' provider'+(via.size===1?'':'s'):'Email only',site.pauseCheckout?'amber':via.size?'green':'',
+      site.pauseCheckout?'All products currently use email.':available.length?online+' of '+available.length+' available choices have checkout links. '+[...via].join(' · '):'No items are currently available.',
       button('Manage payments',()=>actions.go('payments')),jump('Preview store →','/store/'));
     const on=site.analytics?.enabled;
     card('analytics',on?'Opt-in enabled':'Off',on?'green':'',

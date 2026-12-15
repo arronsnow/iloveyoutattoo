@@ -1,5 +1,9 @@
 # I Love You Tattoo - Local Development
 
+## V12 Firebase backend
+
+See [Studio Manager on Firebase](firebase/README.md) for the owner guide, local emulator tests and staging instructions. This is a separate publishing target. The current site continues to use its existing backend until a deliberate cutover. The static preview and Worker instructions below apply to the original deployment.
+
 ## Running Locally
 
 ### Option 1: Python (easiest)

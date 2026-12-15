@@ -94,7 +94,7 @@
             gal.length ? 'Galleries: ' + gal.join(', ') : 'No galleries assigned yet'));
         }
 
-        var reset = el('button', 'adm-mini-btn', 'Set a new password');
+        var reset = el('button', 'adm-mini-btn', 'Edit access or password');
         reset.style.marginTop = '8px';
         reset.addEventListener('click', function () {
           openForm(u);

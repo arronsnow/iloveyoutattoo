@@ -51,3 +51,12 @@
 }
 .public-site .care-guide{scroll-margin-top:calc(var(--bar) + 18px)}
 .gallery-cell{position:relative}
+.public-site .studio-request{width:min(100%,620px);margin:22px auto;padding:clamp(18px,3vw,36px);font:16px/1.55 var(--font-body);color:var(--paper);background:var(--ink-soft);border:1px solid var(--text-rule);border-radius:7px;text-align:left;overflow-wrap:anywhere}
+.studio-request h2{font:400 clamp(30px,3vw,46px)/1.15 var(--font-display);letter-spacing:-.035em}
+.studio-request p,.studio-request small{display:block;margin:12px 0;color:var(--sand);line-height:1.5}
+.studio-request label{display:block;margin:16px 0}
+.studio-request input:not([type=checkbox]),.studio-request textarea{display:block;width:100%;padding:12px 14px;margin:6px 0;font:16px/1.45 var(--font-body);background:var(--ink);color:var(--paper);border:1px solid var(--text-rule);border-radius:4px;resize:vertical}
+.studio-request .privacy-check{display:flex;gap:11px;align-items:flex-start;font-size:14px}
+.studio-request .privacy-check input{width:20px;height:20px;accent-color:var(--honey);flex:none}
+.public-site .follow-links{flex-wrap:wrap}
+.public-site .follow-links a{overflow-wrap:anywhere}

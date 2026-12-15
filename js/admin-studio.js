@@ -270,6 +270,11 @@ window.StudioDesk = function (ui) {
       button('Add to calendar ↓',reminder,'desk-link'));
     side.append(wall,month);
     area.append(list,side);
+    if(window.ILY_FIREBASE||window.ilySampleBox){
+      const b=button('Open client requests →',()=>go('requests'),'desk-link');
+      b.classList.add('inbox-quick');
+      root.append(b);
+    }
     root.append(top);
     StudioTools.dashboard(root,team(),photos,go,openGallery);
     root.append(area);
@@ -671,6 +676,7 @@ window.StudioDesk = function (ui) {
     $('confirm-save').textContent=A.isOffline()?(D.backend?'Apply in preview':'Download changes'):'Publish changes';
     $('publish-note').textContent=A.isOffline()
       ? (D.backend?'Changes will only appear in this preview tab. Reset clears them.':'Downloads edited content to your device.')
+      : window.ILY_FIREBASE ? 'Visitors will see these changes the next time they load the website.'
       : 'This publishes the listed changes to the public website. Allow a few minutes for the site to rebuild.';
     $('publish-dialog').showModal();
   }
@@ -686,6 +692,7 @@ window.StudioDesk = function (ui) {
       dlg.close();
       ui.renderAll();
       const text=result.mode==='download'?'Changes downloaded.':A.isOffline()?'Changes applied in the preview only.':
+        window.ILY_FIREBASE?'Published. Refresh the public page to see your changes.':
         'Changes submitted. The website will update after publishing finishes.';
       notice(text);toast(text);
     } catch(e) {
@@ -701,6 +708,7 @@ window.StudioDesk = function (ui) {
     store:'/store/',payments:'/store/',aftercare:'/aftercare/',hours:'/#hours',reviews:'/#reviews',sections:'/',shop:'/',theme:'/'};
   function preview(requested){
     let target=routes[panel] || '/';
+    if (panel==='requests') target='/booking/';
     if (panel==='connections') target=typeof requested==='string'?requested:StudioConnections.previewPath();
     if (panel === 'history') {
       const key = D.dirtyKeys()[0] || '';
@@ -756,6 +764,7 @@ window.StudioDesk = function (ui) {
     if(key==='overview')overview();
     if(key==='history')historyList();
     if(key==='connections')StudioConnections.render({go,preview});
+    if(key==='requests')StudioHub.inbox();
     if(key==='payments')StudioPayments.render();
     if(key==='guests')guests();
     if(key==='schedule')schedules();
@@ -776,6 +785,7 @@ window.StudioDesk = function (ui) {
     }
   }
   const paths={
+    requests:'M3 5h18v14H3z M3 5l9 8 9-8',
     connections:'M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7',
     history:'M3 5v5h5M3 10a9 9 0 119 11 9 9 0 01-8-5M12 7v5l4 2',
     overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

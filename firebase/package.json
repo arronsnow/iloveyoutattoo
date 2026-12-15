@@ -1,0 +1,20 @@
+{
+  "name": "ilt-firebase",
+  "version": "12.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node prepare.mjs",
+    "test": "node prepare.mjs && npm --prefix functions test",
+    "emulators": "node prepare.mjs --demo && npx -y firebase-tools@latest emulators:start --project demo-ily-studio",
+    "seed:demo": "node functions/seed.mjs --demo",
+    "test:emulators": "node prepare.mjs --demo && npx -y firebase-tools@latest emulators:exec --project demo-ily-studio --only auth,firestore,storage \"node functions/test/gateway.mjs\""
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "13.5.1"
+  },
+  "engines": {
+    "node": ">=24.12.0"
+  }
+}

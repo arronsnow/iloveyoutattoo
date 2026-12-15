@@ -53,6 +53,16 @@ window.StudioChanges = (() => {
       for (const [field,label] of Object.entries({instagram:'Instagram',facebook:'Facebook',googleReview:'Google reviews'})) {
         compare(label,before.social?.[field],after.social?.[field]);
       }
+      for(const [k,title] of Object.entries({tattooForm:'Tattoo',piercingForm:'Piercing',guestForm:'Guest'})){
+        const route=d=>[d.routing?.[k]?.mode||'jotform',d.routing?.[k]?.url].filter(Boolean).join(' · ');
+        compare(title+' destination',route(before),route(after));
+      }
+      for(const key of ['artistBookings','publicLinks']){
+        for(const field of new Set([...Object.keys(before[key]||{}),...Object.keys(after[key]||{})]))
+          compare((key==='artistBookings'?'Booking · ':'Link · ')+field,before[key]?.[field],after[key]?.[field]);
+      }
+      compare('Online checkout',before.pauseCheckout?'Paused':'Enabled',after.pauseCheckout?'Paused':'Enabled');
+      compare('Google sign-in',before.googleSignIn?'On':'Off',after.googleSignIn?'On':'Off');
       compare('Studio activity reports',before.activityReports?'On':'Off',after.activityReports?'On':'Off');
       compare('Analytics ID',before.analytics?.measurementId,after.analytics?.measurementId);
       compare('Analytics consent prompt',before.analytics?.enabled?'On':'Off',after.analytics?.enabled?'On':'Off');

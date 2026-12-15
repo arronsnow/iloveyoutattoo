@@ -50,8 +50,62 @@ globalThis.StudioLinks = (() => {
     return href ? '@'+new URL(href).pathname.split('/')[1] : '';
   }
   const measurement = id => typeof id === 'string' && /^G-[A-Z0-9]{6,16}$/.test(id);
+  const methods={
+    jotform:'Jotform',inbox:'Studio inbox',email:'Email the studio',phone:'Call the studio',
+    calendly:'Calendly',acuity:'Acuity Scheduling',square:'Square Appointments',booksy:'Booksy',
+    fresha:'Fresha',vagaro:'Vagaro',google:'Google Calendar',other:'Other booking link'
+  };
+  const hosts={calendly:['calendly.com'],acuity:['acuityscheduling.com','as.me','squarespacescheduling.com'],
+    square:['square.site','squareup.com','square.link','book.squareup.com'],booksy:['booksy.com'],
+    fresha:['fresha.com'],vagaro:['vagaro.com'],google:['calendar.google.com','calendar.app.google']};
+  const channels={tiktok:'TikTok',youtube:'YouTube',pinterest:'Pinterest',threads:'Threads',
+    maps:'Directions',merch:'External shop',newsletter:'Newsletter',custom:'Other public link'};
+  function publicURL(raw){
+    if(typeof raw!=='string'||!/^https:\/\//i.test(raw)||/[\s\\]/.test(raw))return '';
+    try{
+      const u=new URL(raw);
+      if(!u.hostname.includes('.')||u.username||u.password||u.port||[...u.searchParams.keys()].some(k=>/^(access_token|token|password|api[_-]?key|secret|client_secret)$/i.test(k)))return '';
+      return u.href;
+    }catch{return '';}
+  }
+  function routeLink(method,value) {
+    const raw=publicURL(value);
+    if(method==='other')return raw;
+    return Object.hasOwn(hosts,method)?link(raw,hosts[method]):'';
+  }
+  function route(site,key,artist){
+    const perArtist=key==='tattooForm' && artist && site.artistBookings?.[artist];
+    if(perArtist&&publicURL(perArtist))return {mode:'other',url:publicURL(perArtist)};
+    const fallback={mode:'jotform',url:form(site,key)};
+    const r=site.routing?.[key];
+    if(!r||r.mode==='jotform')return fallback;
+    if(r.mode==='inbox')return {mode:'inbox'};
+    if(r.mode==='email')return {mode:r.mode,url:site.email?'mailto:'+site.email:''};
+    if(r.mode==='phone')return {mode:r.mode,url:site.phone?'tel:'+site.phone.replace(/[^+0-9]/g,''):''};
+    const url=routeLink(r.mode,r.url);
+    return url?{mode:r.mode,url}:fallback;
+  }
+  function connectionIssue(site){
+    for(const [key,r] of Object.entries(site.routing||{})){
+      if(!Object.hasOwn(names,key)||!r||!Object.hasOwn(methods,r.mode))return 'Choose a valid booking method.';
+      if(['jotform','inbox','phone','email'].includes(r.mode)){
+        if(r.mode==='phone'&&!site.phone)return 'Enter the studio phone first.';
+        if(r.mode==='email'&&!site.email)return 'Enter the studio email first.';
+      }else if(!routeLink(r.mode,r.url))return 'Check the public '+methods[r.mode]+' link for '+names[key]+'.';
+    }
+    for(const [slug,v] of Object.entries(site.artistBookings||{})){
+      if(!/^[a-z0-9-]+$/.test(slug)||!publicURL(v))return 'Check the public booking link for '+slug+'.';
+    }
+    for(const [k,v] of Object.entries(site.publicLinks||{})){
+      if(!Object.hasOwn(channels,k)||!publicURL(v))return 'Check the HTTPS link for '+(channels[k]||'the studio')+'.';
+    }
+    for(const k of ['googleSignIn','pauseCheckout','activityReports'])if(site[k]!==undefined&&typeof site[k]!=='boolean')return 'Check connection switches.';
+    return '';
+  }
   function check(site) {
     if (!site || typeof site !== 'object' || Array.isArray(site)) return 'Check the studio settings.';
+    const integration=connectionIssue(site);
+    if(integration)return integration;
     for (const [key,title] of Object.entries(names)) {
       if (site[key] === undefined || (key === 'guestForm' && site[key] === '')) continue;
       if (!form(site,key)) return title+' requests need a public HTTPS Jotform link.';
@@ -71,5 +125,5 @@ globalThis.StudioLinks = (() => {
     }
     return '';
   }
-  return {defaults,names,link,form,embedded,shared,social,instagramName,measurement,check};
+  return {methods,hosts,route,routeLink,publicURL,channels,connectionIssue,defaults,names,link,form,embedded,shared,social,instagramName,measurement,check};
 })();

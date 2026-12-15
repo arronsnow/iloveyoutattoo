@@ -559,6 +559,7 @@
      every page load. A token left at the stylesheet default is still
      written out, so the published file is a complete snapshot rather
      than a diff nobody can read later. */
+  let previousTheme=window.ILY_FIREBASE ? fetch('/data/theme.json',{cache:'no-store'}).then(r=>r.ok?r.json():null) : null;
   function themeDoc() {
     var doc = {
       _comment: 'Theme published from the admin theme editor. js/theme.js applies ' +
@@ -578,11 +579,13 @@
 
     btn.disabled = true;
     flash('Publishing…');
-    window.ILYAuth.backend.commit({
-      'data/theme.json': JSON.stringify(themeDoc(), null, 2) + '\n'
-    }).then(function () {
+    const nextTheme=themeDoc();
+    Promise.resolve(previousTheme).then(before=>window.ILYAuth.backend.commit({
+      'data/theme.json': JSON.stringify(nextTheme, null, 2) + '\n'
+    }, window.ILY_FIREBASE?{expected:{'data/theme.json':before},images:{}}:undefined)).then(function () {
+      if(window.ILY_FIREBASE)previousTheme=nextTheme;
       btn.disabled = false;
-      flash('Published. Visitors see it in a minute or two.');
+      flash(window.ILY_FIREBASE?'Published. Refresh the website to see your changes.':'Published. Visitors see it in a minute or two.');
     }).catch(function (e) {
       btn.disabled = false;
       flash('Could not publish: ' + e.message);

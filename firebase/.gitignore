@@ -1,0 +1,10 @@
+node_modules/
+site/
+functions/shared/
+.firebase/
+*.log
+*.local
+.env*
+**/.env*
+*adminsdk*.json
+*service-account*.json

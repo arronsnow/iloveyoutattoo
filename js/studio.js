@@ -92,7 +92,9 @@
     const site = await window.studioSite;
     const url = StudioLinks.form(site,'guestForm');
     const apply = byId('guest-apply');
-    if (url) {
+    if(window.studioRequestRoute?.('guestForm',site,byId('guest-request'))){
+      document.querySelector('.page-hero-sub').textContent='Planning a visit to Maryville? Request a guest spot below.';
+    }else if (url) {
       const studioForm = StudioLinks.shared(site);
       if (!studioForm) document.querySelector('.page-hero-sub').textContent =
         'Planning a visit to Maryville? Request a guest spot using the form below.';

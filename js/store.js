@@ -47,6 +47,7 @@
     dialog.showModal();
   }
   function product(item, photos, site) {
+    if(site.pauseCheckout)item={...item,emailOnly:true};
     const card = element('article','store-item');
     const issue = C.check([item]);
     const album = photos.filter(p=>p.productId===item.id);

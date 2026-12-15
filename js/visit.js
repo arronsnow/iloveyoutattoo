@@ -65,6 +65,14 @@ window.StudioVisit=(()=>{
       note.append(node('h2','','Your consultation note'),node('p','','Copy this into the request form. The studio sees it only when you submit the form.'),box,copyBtn,clear);
     }
     const site=await window.studioSite;
+    if(note && !note.hidden && site?.routing?.tattooForm?.mode==='inbox' && (window.ILY_FIREBASE||window.ILYTPreview)){
+      const info=note.querySelector('p');
+      if(info)info.textContent='Your note is filled in below. Edit it before you send.';
+      note.querySelector('button:last-child')?.addEventListener('click',()=>{
+        const input=document.querySelector('.studio-request textarea');
+        if(input)input.value='';
+      });
+    }
     if(!site)return;
     if(document.querySelector('.front-cover')){
       const a=site.address||{};

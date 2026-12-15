@@ -1,13 +1,12 @@
 /* ─────────────────────────────────────────
    Signing in to the admin.
 
-   Talks to the Worker in worker/. Holds the session token for the tab
-   and nothing longer: closing the tab signs you out, and the token
-   expires on its own after eight hours regardless.
+   The Worker uses an eight-hour token. Firebase Hosting builds use the
+   Firebase SDK with session persistence and automatically refreshed ID tokens.
 
    The panels never decide what someone may do — they only hide what
    they know will be refused. Every write is checked again by the
-   service before it reaches the repo.
+   service before publication.
    ───────────────────────────────────────── */
 window.ILYAuth = (function () {
   'use strict';
@@ -15,6 +14,8 @@ window.ILYAuth = (function () {
   var API = String(window.ILY_ADMIN_API || '').replace(/\/+$/, '');
   var STORE = 'ily-admin-token';
 
+  const firebase=!!window.ILY_FIREBASE;
+  const identity=window.StudioSession;
   var token = null;
   var user = null;
   var offline = false;          // localhost, no service configured
@@ -48,7 +49,11 @@ window.ILYAuth = (function () {
     try { return sessionStorage.getItem(STORE); } catch (e) { return null; }
   }
 
-  function call(path, opts) {
+  async function call(path, opts) {
+    if(firebase){
+      token=await identity.token();
+      if(!token)throw Error('Please sign in again.');
+    }
     opts = opts || {};
     var headers = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = 'Bearer ' + token;
@@ -117,7 +122,18 @@ window.ILYAuth = (function () {
     btn.textContent = busy ? 'Signing in…' : 'Sign in';
   }
 
-  function signIn(email, password) {
+  async function signIn(email, password, google=false) {
+    if(firebase){
+      try{
+        await identity.signIn(email,password,google);
+        user=(await call('/me')).user;
+        return user;
+      }catch(error){
+        await identity.end().catch(()=>{});
+        if(error.status===403)throw error;
+        throw Error(google?'Google sign-in was not completed. Try the email option.':'Sign-in failed. Check your details or reset your password.');
+      }
+    }
     return call('/login', { method: 'POST', body: { email: email, password: password } })
       .then(function (res) {
         remember(res.token);
@@ -127,6 +143,11 @@ window.ILYAuth = (function () {
   }
 
   function signOut(message) {
+    if(firebase){
+      token=null;
+      identity.end().finally(()=>location.reload());
+      return;
+    }
     remember(null);
     user = null;
     showLogin(message || '');
@@ -143,12 +164,17 @@ window.ILYAuth = (function () {
   /* ── the things the panels call ── */
 
   var backend = {
+    status: () => call('/status'),
+    requests: () => call('/requests'),
+    updateRequest: (id,status) => call('/requests/'+encodeURIComponent(id),{method:'PATCH',body:{status}}),
+    removeRequest: id => call('/requests/'+encodeURIComponent(id),{method:'DELETE'}),
     stats: function () { return call('/activity'); },
     history: function (id) {
       return call('/history' + (id ? '/' + encodeURIComponent(id) : ''));
     },
     commit: function (files, batch) {
-      if (isOwner() && batch) {
+      if(firebase && !batch)throw Error('Reload Studio Manager before publishing.');
+      if ((isOwner() || firebase) && batch) {
         return call('/publish', { method: 'POST', body: { files, ...batch } })
           .then(res => ({ mode: 'published', count: res.files, sha: res.sha }));
       }
@@ -170,6 +196,7 @@ window.ILYAuth = (function () {
     return call('/users/' + encodeURIComponent(email), { method: 'DELETE' });
   }
   function changePassword(current, next) {
+    if(firebase)return identity.password(current,next).catch(()=>{throw Error('Check your current password or use the reset link at sign-in.');});
     return call('/password', { method: 'POST', body: { current: current, next: next } });
   }
 
@@ -179,6 +206,17 @@ window.ILYAuth = (function () {
      wanting a password, or localhost with no service configured. The
      last one never happens on the real site, because API is set there. */
   function start() {
+    if(firebase){
+      if(!identity)return showLogin('Firebase sign-in did not load. Please refresh.');
+      identity.token().then(async value=>{
+        if(!value)return showLogin();
+        user=(await call('/me')).user;hideLogin();resolveReady(user);
+      }).catch(async err=>{
+        await identity.end().catch(()=>{});
+        showLogin(err.status===403?err.message:'Please sign in to continue.');
+      });
+      return;
+    }
     // On this machine, preview unless the service is here too. Without
     // this, opening the local copy just shows a sign-in it can never
     // satisfy, because the deployed Worker refuses localhost.
@@ -241,6 +279,31 @@ window.ILYAuth = (function () {
   function bindForm() {
     var form = $('gate-form');
     if (!form) return;
+    if(firebase && identity){
+      const reset=document.createElement('button');
+      reset.className='desk-link';reset.type='button';reset.textContent='Reset password';
+      reset.onclick=async()=>{
+        const email=$('gate-email');
+        if(!email.value||!email.checkValidity())return setError('Enter your staff email first.');
+        reset.disabled=true;
+        try{await identity.reset(email.value.trim());setError('Check your inbox if the email has a studio account.');}
+        catch{setError('Check the email or contact the studio owner.');}
+        finally{reset.disabled=false;}
+      };
+      form.append(reset);
+      fetch('/data/site.json',{cache:'no-store'}).then(r=>r.json()).then(site=>{
+        if(!site.googleSignIn)return;
+        const google=document.createElement('button');
+        google.type='button';google.className='adm-btn';google.textContent='Continue with Google';
+        google.onclick=async()=>{
+          google.disabled=true;
+          try{const account=await signIn('','',true);hideLogin();resolveReady(account);}
+          catch(err){setError(err.message);}
+          finally{google.disabled=false;}
+        };
+        form.append(google);
+      }).catch(()=>{});
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var email = ($('gate-email').value || '').trim();

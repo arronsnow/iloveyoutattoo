@@ -1018,13 +1018,13 @@
      this just keeps the admin from offering it. */
   function applyRole() {
     var owner = A.isOwner();
-    var ownerOnly = ['overview', 'connections', 'history', 'schedule', 'guests', 'fresh', 'events', 'store', 'payments', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
+    var ownerOnly = ['overview', 'connections', 'requests', 'history', 'schedule', 'guests', 'fresh', 'events', 'store', 'payments', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
 
     document.querySelectorAll('#nav button').forEach(function (b) {
       var panel = b.getAttribute('data-panel');
       // the local preview has no accounts to manage
       var hide = (!owner && ownerOnly.indexOf(panel) >= 0) ||
-                 (A.isOffline() && panel === 'users');
+                 (A.isOffline() && panel === 'users') || (panel==='requests' && !window.ILY_FIREBASE && !window.ilySampleBox);
       b.hidden = hide;
       if (hide) b.classList.remove('on');
     });

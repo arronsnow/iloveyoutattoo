@@ -131,7 +131,7 @@ window.StudioTools=(()=>{
       const report=node('input');report.type='checkbox';report.checked=settings.activityReports===true;
       report.onchange=()=>{settings.activityReports=report.checked;D.touch();};
       label.append(report,' Count activity in Studio Manager');
-      insights.append(label,node('small','','Requires the activity database, analytics enabled and visitor consent.'));
+      insights.append(label,node('small','',window.ILY_FIREBASE?'Uses Firestore when analytics is enabled and visitors consent.':'Requires the activity database, analytics enabled and visitor consent.'));
     }
     insights.append(button('Analytics settings →',()=>go('connections')));
     band.append(next,insights);area.append(panels,band);root.append(area);
