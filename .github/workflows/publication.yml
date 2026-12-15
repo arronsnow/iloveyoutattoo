@@ -15,14 +15,20 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Inspect outgoing text, filenames and commit details
+      - name: Prepare media metadata reader
+        run: |
+          if ! command -v exiftool >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libimage-exiftool-perl
+          fi
+      - name: Inspect outgoing text, filenames, media and commit details
         env:
           FILTER: ${{ secrets.STUDIO_PUBLICATION_PATTERN }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           TIP: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           python3 - <<'PY'
-          import json, os, re, subprocess, sys
+          import base64, json, os, pathlib, re, subprocess, sys, tempfile
 
           def git(*args):
               return subprocess.check_output(['git', *args])
@@ -57,7 +63,10 @@ jobs:
           else:
               commits = [row['id'] for row in event.get('commits', [])]
           commits = list(dict.fromkeys([tip, *commits]))
+          media = tempfile.TemporaryDirectory()
+          folder = pathlib.Path(media.name)
           seen = set()
+          previews = 0
           for sha in commits:
               check(git('show','-s','--format=fuller',sha).decode('utf-8','replace'), 'commit details')
               tree = git('ls-tree','-r','-z',sha).split(b'\0')
@@ -69,12 +78,28 @@ jobs:
                       continue
                   seen.add(oid)
                   data = git('cat-file','blob',oid)
+                  ext = path.lower().rsplit(b'.',1)[-1]
+                  if ext in (b'jpg', b'jpeg', b'png', b'webm', b'gif', b'webp', b'avif', b'mp4', b'heic'):
+                      (folder/(oid.decode()+'.'+ext.decode())).write_bytes(data)
+                      continue
                   if b'\0' in data[:8192]:
-                      # Limit binary checks to readable embedded strings.
-                      data = b'\n'.join(re.findall(rb'[ -~]{12,}', data))
-                  else:
-                      data = re.sub(rb'data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+',b'',data)
+                      fail('unrecognized binary object '+oid[:10].decode())
+                  if path.startswith(b'thumbs/') and ext == b'json':
+                      for encoded in json.loads(data).values():
+                          if not encoded.startswith('data:image/webp;base64,'):
+                              fail('preview format')
+                          previews += 1
+                          (folder/(str(previews)+'.webp')).write_bytes(base64.b64decode(encoded.split(',',1)[1],validate=True))
+                      data = re.sub(rb'data:image/webp;base64,[A-Za-z0-9+/=]+',b'',data)
                   if pattern.search(data.decode('utf-8','replace')):
                       fail('content in '+sha[:10]+' object '+oid[:10].decode())
-          print('Reviewed',len(commits),'commit(s) and',len(seen),'distinct files.')
+          count = len(list(folder.iterdir()))
+          if count:
+              result = subprocess.run(['exiftool','-j','-a','-G1','-n',str(folder)],
+                stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+              if result.returncode or len(json.loads(result.stdout)) != count:
+                  fail('unreadable media metadata')
+              check(result.stdout.decode('utf-8','replace'), 'media metadata')
+          media.cleanup()
+          print('Reviewed',len(commits),'commit(s),',len(seen),'distinct files and',count,'media records.')
           PY
