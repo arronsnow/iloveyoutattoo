@@ -50,10 +50,19 @@ async function main(){
   process.env.GCLOUD_PROJECT=process.env.GOOGLE_CLOUD_PROJECT=project;
   process.env.STUDIO_SPARK_LOCAL='1';
   const {refs,auth}=await import('./functions/services.js');
-  const [content,staff]=await Promise.all([refs.content.limit(1).get(),refs.staff.where('role','==','owner').limit(1).get(),auth.listUsers(1)])
+  const {reservation,matches}=await import('./functions/onboarding.js');
+  const [content,staff,assignment]=await Promise.all([refs.content.limit(1).get(),
+    refs.staff.where('role','==','owner').limit(1).get(),reservation.get(),auth.listUsers(1)])
     .catch(()=>{throw Error('Application Default Credentials need Firestore and Auth access in staging. Check local Google Cloud sign-in.');});
   console.log('Verified staging web app, Auth and Firestore in '+metadata.locationId+'.');
   console.log('Content '+(content.empty?'empty':'present')+' · Owner '+(staff.empty?'missing':'assigned'));
+  const pending=assignment.data();
+  const firstLogin=content.empty&&staff.empty&&pending&&!Object.hasOwn(pending,'activatedAt');
+  if(firstLogin){
+    const owner=await auth.getUser(pending.uid);
+    if(!matches(pending,owner)||owner.disabled)throw Error('Check the pending owner assignment against Firebase Authentication.');
+    console.log(owner.emailVerified?'First owner ready to sign in.':'First owner email verification pending. Sign in to request a verification link.');
+  }
   if(mode==='check')return;
   if(mode==='init'){
     const {initializeStudio}=await import('./functions/seed.mjs');
@@ -61,7 +70,7 @@ async function main(){
     console.log('Created '+result.files.length+' studio documents and the verified owner assignment in '+project+'.');
     return;
   }
-  if(content.empty||staff.empty)throw Error('Initialize the staging project with the verified owner UID before starting the editor.');
+  if(!firstLogin&&(content.empty||staff.empty))throw Error('Initialize the staging project with the verified owner UID before starting the editor.');
   const {studio}=await import('./functions/index.js');
   const {localGateway}=await import('./functions/local.mjs');
   localGateway(config,studio).listen(5080,'127.0.0.1',()=>{

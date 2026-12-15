@@ -1,6 +1,6 @@
 import {initializeApp} from 'firebase/app';
 import {initializeAuth,browserSessionPersistence,browserPopupRedirectResolver,connectAuthEmulator,
- signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,sendPasswordResetEmail,
+ signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,sendPasswordResetEmail,sendEmailVerification,
  reauthenticateWithCredential,EmailAuthProvider,updatePassword} from 'firebase/auth';
 
 const ready=(async()=>{
@@ -25,6 +25,15 @@ window.StudioSession={
   async token(){const auth=await ready;return auth.currentUser?.getIdToken();},
   async end(){await signOut(await ready);},
   async reset(email){await sendPasswordResetEmail(await ready,email);},
+  async verifyEmail(email,password){
+    const auth=await ready;
+    const {user}=await signInWithEmailAndPassword(auth,email,password);
+    try {
+      if(user.emailVerified)return false;
+      await sendEmailVerification(user);
+      return true;
+    } finally {await signOut(auth);}
+  },
   async password(current,next){
     const u=(await ready).currentUser;
     if(!u||next.length<10)throw Error('Use a password with at least 10 characters.');

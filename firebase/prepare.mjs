@@ -1,4 +1,4 @@
-import {cp,mkdir,rm,writeFile,readFile,access} from 'node:fs/promises';
+import {cp,mkdir,rm,writeFile,readFile,readdir,access} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {resolve,join} from 'node:path';
@@ -12,6 +12,14 @@ await rm(site,{recursive:true,force:true});
 await mkdir(site,{recursive:true});
 await mkdir(shared,{recursive:true});
 await Promise.all(['connections','catalog','discovery'].map(k=>cp(join(root,'js',k+'.js'),join(shared,k+'.js'))));
+// The only files the server can import on first sign-in are the reviewed
+// public website documents. Do not copy setup records into the web root.
+const {validPath,validate}=await import('./functions/model.js');
+const paths=(await readdir(join(root,'data'),{recursive:true}))
+  .map(p=>'data/'+p.replaceAll('\\','/')).filter(validPath).sort();
+const initial=await Promise.all(paths.map(async path=>
+  [path,validate(path,JSON.parse(await readFile(join(root,path),'utf8')))]));
+await writeFile(join(shared,'initial.json'),JSON.stringify(Object.fromEntries(initial)));
 const pages=['','about','admin','aftercare','artist','booking','events','flash','guests','piercing','piercingbooking','portfolio','store','team'];
 // Never publish the repository root. JSON, logs, backend source and secrets stay out.
 const assets=['css','js','thumbs','images','sitemap.xml','robots.txt',...pages.filter(Boolean)];

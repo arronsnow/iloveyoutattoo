@@ -11,7 +11,8 @@
     "test:emulators": "node prepare.mjs --demo && npx -y firebase-tools@latest emulators:exec --project demo-ily-studio --only auth,firestore,storage \"node functions/test/gateway.mjs\"",
     "staging:check": "node staging.mjs check",
     "staging:init": "node prepare.mjs --spark && node staging.mjs init",
-    "staging": "node prepare.mjs --spark && node staging.mjs serve"
+    "staging": "node prepare.mjs --spark && node staging.mjs serve",
+    "test:owner": "node prepare.mjs --demo && npx -y firebase-tools@latest emulators:exec --project demo-ily-studio --only auth,firestore,storage \"node functions/test/gateway.mjs node functions/test/owner.mjs\""
   },
   "devDependencies": {
     "esbuild": "0.28.2",

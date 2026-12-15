@@ -21,7 +21,10 @@ npm ci
 npm ci --prefix functions
 npm test
 npm run test:emulators
+npm run test:owner
 ```
+
+The first-owner test uses only emulator identities. It checks a wrong ID, a wrong email, an unverified account, a stale token, the first sign-in, subsequent edits and removal of the original owner.
 
 The automated integration suite runs the exported HTTPS function on a local Express server with the official Authentication, Firestore and Storage emulators. It tests the security rules, roles, uploads, publication, stale edits, restore, request lifecycle, activity and scheduled deletion. It does not exercise the hosted rewrite or real Google login. The existing Worker tests can be run separately from the repository root with `npm --prefix worker test`.
 
@@ -38,8 +41,16 @@ The [Firebase project](https://console.firebase.google.com/project/ilytattoo-sta
 1. Install dependencies using the two `npm ci` commands above. From this directory, sign into the Firebase CLI with `npx -y firebase-tools@latest login`. Use an account that has access to this staging project.
 2. Configure [Application Default Credentials for local Firebase Auth](https://firebase.google.com/docs/admin/setup#test_with_gcloud_end_user_credentials). The default gcloud OAuth client does not support Firebase Auth user management. For end-user credentials use an authorized Desktop OAuth client with `gcloud auth application-default login --client-id-file=PATH_TO_DESKTOP_OAUTH_CLIENT_JSON`, or use an approved identity restricted to staging. Never put credentials in the checkout, a chat, or the web application.
 3. Run `npm run staging:check`. It checks the registered app ID, project, database, location, Auth access, content and owner status. It does not import data, add users or deploy infrastructure.
-4. For an empty project, create the intended owner in [Authentication](https://console.firebase.google.com/project/ilytattoo-staging/authentication/users), confirm their email is verified, and check the UID carefully. A Google account with Firebase Console access does not automatically have Studio Manager access. Run `npm run staging:init -- VERIFIED_OWNER_UID` only after approving that identity. This creates the public website documents and first owner assignment together. It refuses to overwrite an existing studio. Do not reinitialize after editing.
-5. Run `npm run staging`. Visit [the private staging editor](http://127.0.0.1:5080/admin/) and confirm **Connections** shows the staging project. Save a small change and check it in [the local visitor view](http://127.0.0.1:5080/). Use **Update history** to undo it. Stop the server with Ctrl+C. Saved records stay in staging.
+4. This project has a first-owner assignment. When the check reports a pending or ready first owner, run `npm run staging` and open [Studio Manager](http://127.0.0.1:5080/admin/). Use the email and password registered with Firebase Authentication. **Reset password** sends an account setup link. If prompted, choose **Send verification email**, follow that email's link, and sign in again. Do not share passwords or links.
+5. The first successful verified sign-in imports the website content and creates the owner record together. Confirm **Connections** shows the staging project. Save a small change and check it in [the local visitor view](http://127.0.0.1:5080/). Use **Update history** to undo it. Stop the server with Ctrl+C. Saved records stay in staging.
+
+### First-owner assignment
+
+Firebase Console access and Studio Manager access are separate. For a fresh installation, a trusted Firebase administrator creates the intended user in Authentication and stores the exact UID and email as strings named `uid` and `email` on the private Firestore document `studioSetup/firstOwner`. The website never accepts an owner selection from a browser. Keep the document out of public files, Git and client-side rules.
+
+The server compares the signed-in identity, its current Auth record and the assignment. A verified email and an enabled user are required. Once the studio is initialized, the transaction marks the assignment with `activatedAt`. It cannot be used to restore a removed owner. Existing records block reinitialization. The server's initial content snapshot is generated from the validated website documents during the build.
+
+For a separate installation without a reserved first sign-in, an administrator can run `npm run staging:init -- VERIFIED_OWNER_UID` against the staging project after confirming the user. An existing assignment must match. This is unnecessary for the reserved sign-in flow.
 
 The next section describes a separate, billed deployment option. Keep the project on Spark for the local workflow.
 

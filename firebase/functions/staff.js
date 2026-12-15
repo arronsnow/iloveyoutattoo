@@ -1,8 +1,9 @@
 import {auth,refs} from './services.js';
 import {map,requireOwner,requireOk,slug} from './model.js';
 import {read} from './content.js';
+import {activateReservedOwner} from './onboarding.js';
 const emailId=email=>String(email||'').trim().toLowerCase();
-export async function session(req) {
+export async function session(req,activate=false) {
   const bearer=/^Bearer (.+)$/.exec(req.get('Authorization')||'')?.[1];
   let id;
   if(bearer){
@@ -10,8 +11,8 @@ export async function session(req) {
   }
   requireOk(id?.uid,'Sign in to Studio Manager.',401);
   const doc=await refs.staff.doc(id.uid).get();
-  const record=doc.data();
-  requireOk(doc.exists&&['artist','owner'].includes(record.role)&&record.email===emailId(id.email),'This account does not have studio access.',403);
+  const record=!doc.exists&&activate?await activateReservedOwner(id):doc.data();
+  requireOk(record&&['artist','owner'].includes(record.role)&&record.email===emailId(id.email),'This account does not have studio access.',403);
   return {uid:id.uid,record,...record};
 }
 export function publicUser(actor){

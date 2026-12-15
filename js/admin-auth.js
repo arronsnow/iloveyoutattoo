@@ -126,11 +126,16 @@ window.ILYAuth = (function () {
     if(firebase){
       try{
         await identity.signIn(email,password,google);
-        user=(await call('/me')).user;
+        user=(await call('/session',{method:'POST',body:{}})).user;
         return user;
       }catch(error){
         await identity.end().catch(()=>{});
-        if(error.status===403)throw error;
+        if(error.status===428&&!google){
+          const verify=$('gate-verify');
+          if(verify)verify.hidden=false;
+        }
+        if([403,409,428].includes(error.status))throw error;
+        if(error.status>=500)throw Error('Studio Manager could not load your account. Please try again.');
         throw Error(google?'Google sign-in was not completed. Try the email option.':'Sign-in failed. Check your details or reset your password.');
       }
     }
@@ -290,7 +295,20 @@ window.ILYAuth = (function () {
         catch{setError('Check the email or contact the studio owner.');}
         finally{reset.disabled=false;}
       };
-      form.append(reset);
+      const verify=document.createElement('button');
+      verify.type='button';verify.className='adm-btn';verify.id='gate-verify';
+      verify.textContent='Send verification email';verify.hidden=true;
+      $('gate-email').addEventListener('input',()=>{verify.hidden=true;});
+      verify.onclick=async()=>{
+        verify.disabled=reset.disabled=true;setBusy(true);
+        try{
+          const sent=await identity.verifyEmail($('gate-email').value.trim(),$('gate-password').value);
+          setError(sent?'Open the verification email and sign in again.':'Your email is verified. Sign in again.');
+          verify.hidden=true;
+        }catch{setError('Unable to send the link. Check your sign-in details and try again.');}
+        finally{verify.disabled=reset.disabled=false;setBusy(false);}
+      };
+      form.append(verify,reset);
       fetch('/data/site.json',{cache:'no-store'}).then(r=>r.json()).then(site=>{
         if(!site.googleSignIn)return;
         const google=document.createElement('button');
@@ -311,6 +329,7 @@ window.ILYAuth = (function () {
       if (!email || !password) { setError('Email and password, please.'); return; }
 
       setError('');
+      if($('gate-verify'))$('gate-verify').hidden=true;
       setBusy(true);
       signIn(email, password).then(function (u) {
         setBusy(false);

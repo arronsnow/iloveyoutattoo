@@ -13,7 +13,9 @@ async function api(req){
   if(method!=='GET'&&method!=='DELETE')requireOk(req.is('application/json')&&map(body),'JSON is required.');
   if(method==='POST'&&path==='/requests')return receive(req);
   if(method==='POST'&&path==='/activity')return activity(req);
-  const actor=await session(req);
+  const login=method==='POST'&&path==='/session';
+  const actor=await session(req,login);
+  if(login)return {user:publicUser(actor)};
   if(method==='GET'&&path==='/me')return {user:publicUser(actor)};
   if(method==='GET'&&path==='/activity')return stats(actor);
   if(method==='GET'&&path==='/status'){
