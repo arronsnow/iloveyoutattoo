@@ -1,7 +1,7 @@
-import {initializeApp} from 'firebase/app';
+import {initializeApp} from '@firebase/app';
 import {initializeAuth,browserSessionPersistence,browserPopupRedirectResolver,connectAuthEmulator,
  signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,sendPasswordResetEmail,sendEmailVerification,
- reauthenticateWithCredential,EmailAuthProvider,updatePassword} from 'firebase/auth';
+ reauthenticateWithCredential,EmailAuthProvider,updatePassword} from '@firebase/auth';
 
 const ready=(async()=>{
   const local=['127.0.0.1','localhost'].includes(location.hostname);

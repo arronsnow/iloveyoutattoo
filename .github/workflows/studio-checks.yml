@@ -1,0 +1,36 @@
+name: Studio checks
+on:
+  push:
+    branches: [studio-updates]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Check public pages and editor
+        run: npm --prefix worker test
+      - name: Install pinned Firebase dependencies
+        run: |
+          npm ci --prefix firebase
+          npm ci --prefix firebase/functions
+      - name: Check server and private access
+        working-directory: firebase
+        run: |
+          npm test
+          npm run test:emulators
+          npm run test:owner
+          npm run test:hosting

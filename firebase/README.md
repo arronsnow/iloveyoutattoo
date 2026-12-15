@@ -2,6 +2,14 @@
 
 This is a separate deployment of the public site and Studio Manager. Publishing here updates Firestore and Storage. A visitor sees the change on the next page load. The existing Worker and GitHub workflow remain available for the current site. Changes do not sync between the two.
 
+## Original photos and new uploads
+
+On the hosted Firebase site, sign in as an owner and open **Photo galleries → Original photo library → Import missing originals**. Keep the tab open. Pause between batches or reopen the panel after an interruption. The progress meter must show all 400 objects verified. Select **Verify all files** to re-read every object. If a file differs, stop and review it. The importer never replaces an existing object.
+
+The initial collection covers 362 source images, 37 packs containing 218 thumbnail previews and one shop video. The release keeps the original paths in order in `originals.json`. Firebase Hosting provides a recovery copy under `/initial-media/`. The server reads verified copies from the private Storage bucket at `studio-originals-v1/` for the existing image and preview URLs. A missing or invalid original temporarily falls back to the initial Hosting file. These are the same already public assets as the original site. The private local rehearsal still uses local photos.
+
+Use **Reuse an original photo** to add an existing picture to the current gallery, then review and publish. Upload new work, set positions, edit captions, choose covers and reorder items in Studio Manager. Published changes use Firestore and Storage. Removing a photo from a gallery changes its listing and leaves the file available for restoration. Permanent erasure of a public image requires review of the bucket, release backups, caches and original repository.
+
 ## Payment Center
 
 The [Payment Center guide](PAYMENTS.md) covers private tickets, deposits, refunds, revenue reporting and optional merchant verification. Use **Checkout options** for links shown to customers. Opening a ticket, recording a receipt or exporting a report never updates the website.
@@ -30,7 +38,7 @@ The staging build is ready for review. Its server must be running before anyone 
 2. Firebase sends the artist a password setup link. Send the editor address separately once a hosted editor is available. The artist sets a password, verifies the address if prompted, and signs in. Until their first successful sign-in, the row shows **Pending**. Use **Resend setup email** if necessary.
 3. Each artist sees their profile, schedule, work and flash. They can position their portrait, choose an existing portfolio image, edit captions and update daily availability. Zoie also manages her piercing introduction and photos. She remains on the tattoo roster. Artist accounts cannot change checkout, client requests, booking destinations, the roster or other artists' work.
 4. Use **Remove** to revoke an artist's access before changing their address, replacing a person or removing their profile. Their public work stays in place. Remove the old login and invite the new address to transfer access. A duplicate, unassigned or disabled Firebase identity may need review by the project administrator.
-5. Only a project administrator can reserve owners. Keep those roles separate from artist invitations. Each owner can manage the whole studio, including staff, booking destinations, checkout links, history and the private inbox.
+5. Only a project administrator can reserve owners. Keep those roles separate from artist invitations. Site owners can manage staff, booking destinations, checkout links, history and the private inbox. Revenue permissions are separate. Only the shop manager can grant financial visibility.
 
 ## For the owner
 

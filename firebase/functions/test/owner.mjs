@@ -95,6 +95,17 @@ assert.equal((await refs.content.get()).size,docs.size);
 assert.deepEqual(JSON.parse((await site.get()).get('payload')),edited);
 assert.equal((await refs.staff.doc(shop.uid).get()).get('role'),'owner');
 console.log('Second owner activated separately without overwriting content');
+async function ownerCheck(token,route,code){
+  const response=await fetch(url+'/api/'+route,{headers:{Authorization:'Bearer '+token}});
+  assert.equal(response.status,code,route);
+  return response.json();
+}
+assert.equal((await ownerCheck(shopToken,'me',200)).user.revenue,'manage');
+assert.equal((await ownerCheck(verified,'me',200)).user.revenue,'view');
+await ownerCheck(verified,'finance',403);
+await ownerCheck(shopToken,'finance',200);
+assert.equal((await ownerCheck(verified,'revenue',200)).gross,0);
+console.log('Manager and developer access verified');
 await refs.staff.doc(intended.uid).set({role:'removed',email:intended.email});
 await attempt(verified,403);
 console.log('A subsequent login kept all edits, and a removed account stayed blocked');

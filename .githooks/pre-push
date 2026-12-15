@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+while read -r local_ref local_sha remote_ref remote_sha
+do
+  case "$local_sha" in 0000000000000000000000000000000000000000) continue ;; esac
+  case "$remote_ref" in
+    refs/heads/studio-updates|refs/heads/main|refs/heads/clean-urls|refs/heads/site/*|refs/heads/studio/*|refs/heads/fix/*|refs/heads/feature/*|refs/tags/v*) ;;
+    *) echo "Use a project branch name. See CONTRIBUTING.md." >&2; exit 1 ;;
+  esac
+  base="$remote_sha"
+  if [ "$base" = 0000000000000000000000000000000000000000 ]; then
+    base="$(git merge-base "$local_sha" refs/remotes/origin/main)"
+  fi
+  git diff --check "$base" "$local_sha"
+  pattern="$(git config --local --get studio.excludedPattern || true)"
+  if [ -n "$pattern" ]; then
+    printf '' | grep -Ei "$pattern" >/dev/null || test "$?" = 1
+    if { printf '%s\n' "$remote_ref"; git log --format=fuller "$base..$local_sha"; git diff --no-ext-diff --unified=0 "$base" "$local_sha" | grep '^+' || true; } | grep -Ei "$pattern" >/dev/null; then
+      echo 'Review excluded text or commit metadata before publishing.' >&2
+      exit 1
+    fi
+  fi
+done

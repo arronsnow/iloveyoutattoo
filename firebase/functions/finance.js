@@ -4,7 +4,8 @@ import {randomUUID} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {FieldPath} from 'firebase-admin/firestore';
 import {db,refs,studioProject} from './services.js';
-import {requireOwner,requireOk,digest,key} from './model.js';
+import {requireManager,summary} from './revenue.js';
+import {requireOk,digest,key} from './model.js';
 import {configuredProvider} from './providers.js';
 import './shared/ledger.js';
 
@@ -84,7 +85,7 @@ async function settle(actor,t,gateway,lookup){
 }
 
 export async function finance(actor,method,query,input,gateway){
-  requireOwner(actor);
+  requireManager(actor);
   gateway=gateway||configuredProvider(testing,studioProject);
   if(method==='GET'){
     const cursor=query?.cursor;
@@ -138,4 +139,30 @@ export async function finance(actor,method,query,input,gateway){
     return {...row,version:row.version+1,pending};
   });
   return settle(actor,reserved,gateway);
+}
+
+// A separate endpoint prevents ever sending full ticket documents to viewers.
+export async function revenue(actor,query={}){
+  requireOk(['manage','view'].includes(actor?.revenue),'Revenue access required.',403);
+  const {start='',end=''}=query;
+  for(const d of [start,end])requireOk(typeof d==='string'&&(!d||/^\d{4}-\d\d-\d\d$/.test(d)&&
+    Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d),'Check the date range.');
+  requireOk(!start||!end||start<=end,'Check the date range.');
+  const parts=new Map(),result={gross:0,refunds:0,net:0,deposits:0,due:0,open:0};
+  let page=tickets.orderBy(FieldPath.documentId()).limit(100);
+  for(;;){
+    const batch=await page.get();
+    const r=summary(batch.docs.map(d=>d.data()),start,end);
+    for(const k of Object.keys(result))result[k]+=r[k];
+    for(const row of r.methods){
+      const m=parts.get(row.name)||{name:row.name,gross:0,refunds:0,net:0};
+      for(const k of ['gross','refunds','net'])m[k]+=row[k];
+      parts.set(row.name,m);
+    }
+    if(batch.size<100)break;
+    page=page.startAfter(batch.docs.at(-1));
+  }
+  const current=(await refs.staff.doc(actor.uid).get()).data();
+  requireOk(isDeepStrictEqual(current,actor.record),'Your access changed. Sign in again.',403);
+  return {...result,methods:[...parts.values()],testing};
 }

@@ -66,6 +66,7 @@ export async function initializeOwner(owner,{manual=false,id}={}){
       user.name=owner.displayName||'Jenni';
       user.artist='jenni';
     }
+    if(initial&&manual&&!assignment)user.initialManager=true;
     if(initial)for(const row of rows)tx.create(refs.content.doc(key(row.path)),row);
     tx.create(refs.staff.doc(owner.uid),user);
     if(assignment)tx.update(assignment.ref,{activatedAt:new Date().toISOString()});

@@ -6,9 +6,13 @@ Read the [Blaze cost review and staging release plan](firebase/BLAZE.md) before 
 
 See [Studio Manager on Firebase](firebase/README.md) for the owner guide, local emulator tests and staging instructions. The [free staging workflow](firebase/README.md#working-with-the-free-staging-project) uses the registered staging app with a local server and locked Firestore. This is a separate publishing target. The current site continues to use its existing backend until a deliberate cutover. The static preview and Worker instructions below apply to the original deployment.
 
+## Studio review
+
+See the [owner's checklist](STUDIO-REVIEW.md), [release guidelines](CONTRIBUTING.md) and [photo import instructions](firebase/README.md#original-photos-and-new-uploads). The front end remains the place to manage content. Changes on the Firebase editor are separate from the current public deployment.
+
 ## Private Payment Center
 
-In Firebase Studio Manager, owners use **Payment Center** to open a ticket, collect a deposit and track the balance across multiple payment methods. The ticket history, refunds and CSV reports are separate from public **Checkout options**. Use the [owner guide and provider setup](firebase/PAYMENTS.md) for the distinction between manually recorded payments and provider checks. Merchant connections are off by default.
+In Firebase Studio Manager, the shop owner uses **Payment Center** to open a ticket, collect a deposit and track the balance across multiple payment methods. The ticket history, refunds and CSV reports are separate from public **Checkout options**. Use the [owner guide and provider setup](firebase/PAYMENTS.md) for the distinction between manually recorded payments and provider checks. Merchant connections are off by default.
 
 ## Running Locally
 

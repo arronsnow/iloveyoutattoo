@@ -770,6 +770,7 @@ window.StudioDesk = function (ui) {
     if(key==='connections')StudioConnections.render({go,preview});
     if(key==='requests')StudioHub.inbox();
     if(key==='finance')StudioFinance.open();
+    else window.StudioFinance?.clear();
     if(key==='payments')StudioPayments.render();
     if(key==='guests')guests();
     if(key==='schedule')schedules();

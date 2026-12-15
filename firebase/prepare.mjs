@@ -1,6 +1,7 @@
 import {cp,mkdir,rm,writeFile,readFile,readdir,access} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
+import {prepareLibrary} from './library.mjs';
 import {resolve,join} from 'node:path';
 const here=fileURLToPath(new URL('.',import.meta.url));
 const root=resolve(here,'..'),site=join(here,'site');
@@ -27,7 +28,8 @@ const initial=await Promise.all(paths.map(async path=>
 await writeFile(join(shared,'initial.json'),JSON.stringify(Object.fromEntries(initial)));
 const pages=['','about','admin','aftercare','artist','booking','events','flash','guests','piercing','piercingbooking','portfolio','store','team'];
 // Never publish the repository root. JSON, logs, backend source and secrets stay out.
-const assets=['css','js','thumbs','images','sitemap.xml','robots.txt',...pages.filter(Boolean)];
+await prepareLibrary(root,site,shared,spark);
+const assets=['css','js',...(spark?['thumbs','images']:[]),'sitemap.xml','robots.txt',...pages.filter(Boolean)];
 await Promise.all(assets.map(async name=>{
   const src=resolve(root,name);
   if(name==='images')await access(join(src,'hero-team.jpg'));

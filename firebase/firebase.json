@@ -8,7 +8,7 @@
     "public":"site", "ignore":["firebase.json","**/.*","**/node_modules/**"],
     "predeploy":["npm --prefix \"$PROJECT_DIR\" run build"],
     "headers":[
-      {"source":"/thumbs/**","headers":[{"key":"Cache-Control","value":"public,max-age=86400"}]},
+      {"source":"/initial-media/**","headers":[{"key":"Cache-Control","value":"public,max-age=86400"}]},
       {"source":"/images/**","headers":[{"key":"Cache-Control","value":"public,max-age=86400"}]},
       {"source":"/admin/**","headers":[{"key":"Cache-Control","value":"no-store"},{"key":"X-Frame-Options","value":"DENY"}]},
       {"source":"**","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}]}
@@ -16,6 +16,7 @@
     "rewrites":[
       {"source":"/api/**","function":{"functionId":"studio","region":"us-east1"}},
       {"source":"/data/**","function":{"functionId":"studio","region":"us-east1"}},
+      {"source":"/thumbs/**","function":{"functionId":"studio","region":"us-east1"}},
       {"source":"/images/**","function":{"functionId":"studio","region":"us-east1"}}
     ]
   },

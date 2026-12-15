@@ -2,7 +2,8 @@ import {onRequest} from 'firebase-functions/v2/https';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {Timestamp} from 'firebase-admin/firestore';
 import {refs,db,bucket,studioProject} from './services.js';
-import {finance} from './finance.js';
+import {library,serveOriginal} from './library.js';
+import {finance,revenue} from './finance.js';
 import {session,staff,publicUser} from './staff.js';
 import {inbox,receive,activity,stats} from './requests.js';
 import {read,publish,history,addPhoto,picture} from './content.js';
@@ -21,6 +22,9 @@ async function api(req){
   const actor=await session(req,login);
   if(login)return {user:publicUser(actor)};
   if(method==='GET'&&path==='/me')return {user:publicUser(actor)};
+  if(method==='GET'&&path==='/revenue')return revenue(actor,req.query);
+  requireOk(actor.role!=='viewer','Read-only revenue account.',403);
+  if(path==='/media')return library(actor,method,body);
   if(path==='/finance')return finance(actor,method,req.query,body);
   if(method==='GET'&&path==='/activity')return stats(actor);
   if(method==='GET'&&path==='/status'){
@@ -52,6 +56,7 @@ export const studio=onRequest({secrets:paymentSecrets,region:'us-east1',minInsta
     if(req.path.startsWith('/api/'))return res.json(await api(req));
     if(req.method==='GET'){
       const path=decodeURIComponent(req.path.slice(1));
+      if((path.startsWith('images/')||path.startsWith('thumbs/'))&&await serveOriginal(path,res))return;
       if(path.startsWith('images/'))return await picture(path,res);
       if(path.startsWith('data/'))return res.json(await read(path));
     }

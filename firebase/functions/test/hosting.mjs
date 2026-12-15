@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 assert.equal(process.env.GCLOUD_PROJECT,'demo-ily-studio');
 const host='http://127.0.0.1:5000';
-const [login,config,photo,front,robots]=await Promise.all(['/admin/','/js/admin-config.js','/images/hero-team.jpg','/','/robots.txt'].map(path=>fetch(host+path)));
+const {readFile}=await import('node:fs/promises');
+const records=JSON.parse(await readFile(new URL('../shared/originals.json',import.meta.url),'utf8'));
+const hero=records.find(r=>r.path==='images/hero-team.jpg');
+const [login,config,photo,front,robots]=await Promise.all(['/admin/','/js/admin-config.js','/initial-media/'+hero.file,'/','/robots.txt'].map(path=>fetch(host+path)));
 assert.equal(login.status,200);
 const markup=await login.text();
 assert.match(markup,/firebase-session.js[^]*admin-auth.js/);

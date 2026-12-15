@@ -1,5 +1,11 @@
 # Payment Center
 
+## Who sees revenue
+
+The verified shop owner has full ticket and refund controls. The verified developer reservation gets read-only totals. No other owner or artist receives revenue rights through their role alone. The private setup records bind both the user ID and email. Never put addresses for privileged access in public code.
+
+In **Staff access**, the shop owner can select **Share revenue** or **Revoke revenue** on an active artist. Use **Invite revenue viewer** for someone without an artist profile. A viewer gets date and method totals only. The summary omits ticket descriptions, customer details, receipt IDs, staff names and exports. Revocation blocks subsequent server reads. An already open summary clears on tab hide and refreshes within five minutes. As with any report, revocation cannot recall information already seen.
+
 ## A ticket from deposit to final payment
 
 **Checkout options** controls the public links available for each product or service. **Payment Center** keeps the private owner records. Opening a link never counts as a payment. Enter each receipt once. There is no automatic matching, background import or booking confirmation.

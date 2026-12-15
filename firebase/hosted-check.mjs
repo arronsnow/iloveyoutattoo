@@ -15,7 +15,7 @@ export async function checkHosted(){
   assert.equal(hosting.public,'site');
   assert.equal(functions[0].codebase,'studio');
   assert.equal(functions[0].runtime,'nodejs24');
-  for(const path of ['/api/**','/data/**','/images/**']){
+  for(const path of ['/api/**','/data/**','/images/**','/thumbs/**']){
     const rewrite=hosting.rewrites.find(r=>r.source===path);
     assert.deepEqual(rewrite?.function,{functionId:'studio',region:'us-east1'});
   }
@@ -27,14 +27,17 @@ export async function checkHosted(){
   assert.doesNotMatch(auth,/SPARK_LOCAL|workers\.dev/);
   assert.match(robots,/Disallow: \/\s*$/);
   const paths=files.map(s=>s.replaceAll('\\','/'));
-  const thumb=/^thumbs\/(?:shop|guests)-\d+\.json$/;
+  const thumb=/^initial-media\/\d+\.json$/;
   for(const path of paths) {
     if(thumb.test(path)){
       const pack=JSON.parse(await file('site/'+path));
       assert.ok(Object.entries(pack).every(([src,img])=>src.startsWith('/images/')&&img.startsWith('data:image/webp;base64,')),path);
     }else assert.doesNotMatch(path,/^(data|functions|worker|studioSetup|sitemap\.xml)(\/|$)|\.(?:json|mjs|env|log|pem|key)$/i);
   }
-  assert.ok(paths.includes('admin/index.html')&&paths.includes('images/hero-team.jpg'));
+  assert.ok(paths.includes('admin/index.html')&&!paths.some(p=>/^(images|thumbs)\//.test(p)));
+  const records=JSON.parse(await file('functions/shared/originals.json'));
+  assert.ok(records.length>0&&records.every(r=>paths.includes('initial-media/'+r.file)));
+  assert.ok(records.some(r=>r.path==='images/hero-team.jpg'));
   let bytes=0;
   for(const path of paths){
     const info=await stat(join(root,'site',path));

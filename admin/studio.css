@@ -404,3 +404,13 @@ dialog::backdrop { background:#0c0805cc; }
   .adm-gate-card { padding:24px 20px; }
   #gate-form .adm-f input,#user-form .adm-f input,#user-form select { font-size:16px; }
 }
+
+#media-library { margin-bottom:20px; }
+#media-library .adm-hint { margin-block:10px; line-height:1.5; }
+.media-progress { display:block; width:100%; height:7px; accent-color:var(--brass); margin:10px 0 16px; }
+.original-picker { border-top:1px solid var(--edge); margin-top:14px; padding-top:14px; }
+.original-picker summary { color:var(--brass); cursor:pointer; }
+.original-picker input { width:100%; margin:12px 0 0; font-size:16px; background:var(--bg); color:var(--cream); padding:10px; border:1px solid var(--edge); border-radius:6px; }
+.original-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,122px),1fr)); gap:10px; }
+.original-grid button { padding:6px; min-width:0; overflow-wrap:anywhere; }
+.original-grid img { display:block; width:100%; aspect-ratio:1; object-fit:cover; margin-bottom:4px; }

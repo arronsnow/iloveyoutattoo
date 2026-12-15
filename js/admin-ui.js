@@ -1019,6 +1019,7 @@
      this just keeps the admin from offering it. */
   function applyRole() {
     var owner = A.isOwner();
+    const viewer=A.user()?.role==='viewer';
     var ownerOnly = ['overview', 'connections', 'requests', 'finance', 'history', 'schedule', 'guests', 'fresh', 'events', 'store', 'payments', 'aftercare', 'reviews', 'shop', 'hours', 'sections', 'theme', 'users'];
 
     document.querySelectorAll('#nav button').forEach(function (b) {
@@ -1026,6 +1027,10 @@
       // the local preview has no accounts to manage
       var hide = (!owner && ownerOnly.indexOf(panel) >= 0) ||
                  (panel==='finance' && !window.ILY_FIREBASE && !window.ilyFinanceDemo) || (A.isOffline() && panel === 'users') || (panel==='requests' && !window.ILY_FIREBASE && !window.ilySampleBox);
+      if(panel==='finance'){
+        hide=window.ILY_FIREBASE?!['manage','view'].includes(A.user()?.revenue):!window.ilyFinanceDemo||!owner;
+        if(A.user()?.revenue==='view')b.lastChild.textContent='Revenue';
+      }else if(viewer)hide=true;
       b.hidden = hide;
       if (hide) b.classList.remove('on');
     });
@@ -1040,7 +1045,7 @@
       sep.hidden = !any;
     });
 
-    if (!owner && window.ILY_FIREBASE) {
+    if (!owner && !viewer && window.ILY_FIREBASE) {
       const title=(name,label,help)=>{
         document.querySelector('#nav [data-panel="'+name+'"]').lastChild.textContent=label;
         $('p-'+name).querySelector('h2').textContent=label;
@@ -1055,7 +1060,7 @@
     var who = $('who');
     var u = A.user() || {};
     if (who) {
-      who.textContent = (u.name || u.email || '') + (owner ? '' : ' · artist');
+      who.textContent = (u.name || u.email || '') + (owner ? '' : viewer ? ' · Revenue viewer' : ' · artist');
     }
     var out = $('signout');
     if (out) out.hidden = A.isOffline();
@@ -1079,7 +1084,10 @@
         $('p-' + panel).classList.add('on');
 
         desk.navigate(panel);
-        if (panel === 'photos' && !$('photo-file').disabled) { renderGalleryPicker(); renderPhotos(); }
+        if (panel === 'photos' && !$('photo-file').disabled) {
+          renderGalleryPicker(); renderPhotos();
+          window.StudioLibrary?.open(()=>currentGallery,renderPhotos);
+        }
         if (panel === 'events') renderCollections();
         if (panel === 'shop') renderShop();
         if (panel === 'sections') renderHome();
@@ -1158,11 +1166,16 @@
 
       $('workspace').inert = true;
       $('nav').inert = true;
-      return D.loadAll();
+      if(A.user()?.role!=='viewer')return D.loadAll();
     }).then(async function () {
       applyRole();
-      await desk.start();
-      renderAll();
+      if(A.user()?.role!=='viewer'){
+        await desk.start();
+        renderAll();
+      }else{
+        $('mobile-preview').hidden=$('view-draft').hidden=true;
+        $('menu').textContent='Revenue  ▾';
+      }
       $('workspace').inert = false;
       $('nav').inert = false;
     }).catch(function (e) {

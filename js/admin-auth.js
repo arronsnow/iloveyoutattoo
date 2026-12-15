@@ -178,6 +178,10 @@ window.ILYAuth = (function () {
 
   var backend = {
     status: () => call('/status'),
+    revenue: (start,end) => call('/revenue?'+new URLSearchParams({start,end})),
+    shareRevenue: (email,revenueView) => call('/users/'+encodeURIComponent(email),{method:'PATCH',body:{revenueView}}),
+    originals: () => call('/media'),
+    importMedia: files => call('/media',{method:'POST',body:{files}}),
     ledger: cursor => call('/finance'+(cursor?'?cursor='+encodeURIComponent(cursor):'')),
     record: body => call('/finance',{method:'POST',body}),
     requests: () => call('/requests'),

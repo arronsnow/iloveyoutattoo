@@ -46,6 +46,7 @@
   // Owner roles are reserved by the project administrator outside this form.
   function showInvites(list,users) {
     const people=D.get('artists')||[];
+    const manager=A.user().revenue==='manage';
     const ownerRows=users.filter(u=>u.role==='owner');
     const members=users.filter(u=>u.role==='artist');
     const waiting=members.filter(u=>u.pending).length;
@@ -87,12 +88,33 @@
       host.append(btn);
     }
     list.append(el('h3','','Owners'));
-    for(const u of ownerRows)row(u.name,u.email,u.email===A.user().email?'You · Full access':'Full access');
+    for(const u of ownerRows)row(u.name,u.email,u.email===A.user().email?
+      (manager?'You · Manage revenue':A.user().revenue==='view'?'You · View revenue':'You · Site owner'):'Site owner');
+    if(manager){
+      const tools=el('div','staff-actions');
+      list.append(el('h3','','Revenue access'),el('p','adm-hint','Artists start without revenue access. Share totals by date and payment method only. Viewers cannot see client details, individual receipts, exports or refund controls.'),tools);
+      action(tools,'+ Invite revenue viewer',()=>inviteForm('',[],true));
+      for(const u of users.filter(u=>u.role==='viewer')){
+        const actions=row(u.name,u.email,u.pending?'Pending':'Revenue only');
+        if(u.pending)action(actions,'Resend setup email',async()=>{await StudioSession.reset(u.email);note('Setup link requested.');});
+        action(actions,'Revoke access',async()=>{
+          if(!confirm('Remove read-only access for '+u.email+'?'))return;
+          await A.removeUser(u.email);renderUsers();
+        },true);
+      }
+    }
     if(members.length)list.append(el('h3','','Artists'));
     for(const u of members){
       const person=people.find(a=>a.slug===u.artist);
       const current=person&&Object.hasOwn(u.galleries,person.gallery||person.slug);
       const buttons=row(person?.name||u.name,u.email,current?(u.pending?'Pending':'Active'):'Profile changed',person);
+      if(manager&&!u.pending&&current){
+        const next=!u.revenueView;
+        action(buttons,next?'Share revenue':'Revoke revenue',async()=>{
+          if(!confirm((next?'Share read-only revenue totals with ':'Remove revenue access for ')+u.email+'?'))return;
+          await A.backend.shareRevenue(u.email,next);renderUsers();
+        });
+      }
       if(u.pending&&current)action(buttons,'Resend setup email',async()=>{
         try{await StudioSession.reset(u.email);}
         catch{throw Error('Could not request a new link. Check the address and try again later.');}
@@ -111,7 +133,7 @@
     pick.onclick=()=>inviteForm('',free);
   }
 
-  function inviteForm(selected,free){
+  function inviteForm(selected,free,viewer=false){
     if(D.dirtyKeys().includes('artists'))return toast('Publish or discard team edits before inviting an artist.',true);
     const host=$('user-form');host.replaceChildren();host.hidden=false;
     const form=el('form');
@@ -125,8 +147,9 @@
       'Includes Zoie’s tattoo and piercing portfolios.':'Access includes only this profile, hours, work and flash.';};
     select.onchange();
     wrap.append(label,select,scope);
-    form.append(el('h3','','Invite an artist'),wrap);
-    const email=labelledInput(form,'Artist email','email','','Use a private address. Firebase sends a link so the artist can set their own password.');
+    if(viewer)form.append(el('h3','','Invite a revenue viewer'),el('p','adm-hint','This person can view revenue totals only. To share with an existing artist, use Share revenue beside their name.'));
+    else form.append(el('h3','','Invite an artist'),wrap);
+    const email=labelledInput(form,viewer?'Viewer email':'Artist email','email','','Use a private address. Firebase sends a link so the artist can set their own password.');
     email.required=true;email.autocomplete='off';
     const send=el('button','adm-btn primary','Send invitation');
     send.type='submit';
@@ -141,10 +164,10 @@
       if(D.dirtyKeys().includes('artists')){msg.textContent='Publish your team edits first.';return;}
       const target=email.value.trim().toLowerCase();
       const artist=select.value;
-      if(!confirm('Give '+target+' access to '+select.selectedOptions[0].text+' and send a password setup link?'))return;
+      if(!confirm('Give '+target+' access to '+(viewer?'read-only revenue totals':select.selectedOptions[0].text)+' and send a password setup link?'))return;
       cancel.disabled=send.disabled=select.disabled=email.disabled=true;
       try{
-        await A.saveUser({email:target,artist,role:'artist'});
+        await A.saveUser(viewer?{email:target,role:'viewer'}:{email:target,artist,role:'artist'});
         let result=window.ILY_SPARK_LOCAL?
           'Setup email requested. The artist can choose a password from the link. This staging editor only opens on the computer running it.':
           'Setup email requested. Ask the artist to choose a password from the link and sign in at '+location.origin+'/admin/.';
@@ -158,7 +181,7 @@
         cancel.disabled=send.disabled=select.disabled=email.disabled=false;
       }
     };
-    (selected?email:select).focus();
+    (selected||viewer?email:select).focus();
   }
 
   function renderUsers() {
@@ -171,7 +194,7 @@
       $('user-form').hidden=true;
       $('user-form').replaceChildren();
       $('p-users').querySelector('h2').textContent='Staff access';
-      $('p-users').querySelector('.adm-sub').textContent='Choose an artist and enter their email. Only owners can manage staff, payments and client requests.';
+      $('p-users').querySelector('.adm-sub').textContent='Choose an artist and enter their email. Only the shop manager can grant revenue access.';
     }
     list.appendChild(el('p', 'adm-note', 'Loading…'));
 

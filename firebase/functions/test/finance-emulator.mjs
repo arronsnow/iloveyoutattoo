@@ -42,7 +42,7 @@ export async function checkLedger(api,token,artist,owner){
   assert.equal((await api('/api/finance?cursor=TEST-001',token)).tickets[0].id,'TEST-002');
   await api('/api/finance?cursor=../bad',token,null,400);
   assert.equal((await db.collection('studioTickets').limit(1).get()).empty,true);
-  const actor={uid:owner.uid,record:(await refs.staff.doc(owner.uid).get()).data(),role:'owner',name:'Test owner'};
+  const actor={uid:owner.uid,record:(await refs.staff.doc(owner.uid).get()).data(),role:'owner',revenue:'manage',name:'Test owner'};
   const run=(body,gateway)=>finance(actor,'POST',{},body,gateway);
   const race=await Promise.allSettled(['A','B'].map(k=>run({...payment,id:'TEST-002',ref:'RACE-'+k})));
   assert.equal(race.filter(r=>r.status==='fulfilled').length,1);

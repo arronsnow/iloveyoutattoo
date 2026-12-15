@@ -26,16 +26,57 @@ window.StudioFinance=(()=>{
   const api=()=>demo||A.backend;
   let data,tab='tickets',period='recent',status='all',term='',start='',end='',generation=0;
   const sortTime=t=>t.pending?.at||t.closed?.at||t.events.at(-1)?.at||t.created;
-  const active=()=>A.isOwner()&&!!(window.ILY_FIREBASE||demo);
+  const viewOnly=()=>window.ILY_FIREBASE&&A.user()?.revenue==='view';
+  const active=()=>A.isOwner()&&(window.ILY_FIREBASE?A.user()?.revenue==='manage':!!demo);
   function clear(){
-    data=null;generation++;
+    clearTimeout(refresh);data=null;generation++;
     $('fin-body').replaceChildren();
     document.querySelectorAll('.fin-modal').forEach(d=>d.remove());
     $('fin-new').disabled=true;
     term='';
   }
   A.onNeedsSignIn(clear);
+  let refresh;
+  async function summary(){
+    clear();
+    const run=generation;
+    const body=$('fin-body');
+    $('fin-new').hidden=$('fin-options').hidden=true;
+    $('fin-mode').textContent='Read-only revenue · Studio totals in USD, by date recorded in Eastern time.';
+    const range=pick({recent:'Last 30 days',today:'Today',month:'This month',last:'Last month',all:'All dates'},'Report period');
+    range.value=period;
+    range.onchange=()=>{period=range.value;summary();};
+    body.append(group(range,button('Refresh',summary,'desk-link')),hint('Checking access…'));
+    try{
+      const r=await A.backend.revenue(...dates());
+      if(run!==generation||!viewOnly())return;
+      body.lastChild.remove();
+      const metrics=el('div','fin-metrics');
+      for(const [label,value] of [['Net collected',r.net],['Payments',r.gross],['Refunds',r.refunds],['Deposits received',r.deposits]]){
+        const item=el('div','fin-metric');
+        item.append(el('span','',label),el('strong','',L.money(value)));metrics.append(item);
+      }
+      body.append(metrics,hint((r.testing?'Staging data · ':'')+'Deposits are included in payments. Net is before fees.'),
+        hint(L.money(r.due)+' outstanding across '+r.open+' open tickets for all dates.'));
+      const list=el('div','fin-list');
+      for(const m of r.methods){
+        const line=el('div','fin-breakdown');
+        line.append(group(el('strong','',m.name),el('strong','',L.money(m.net))),
+          hint(L.money(m.gross)+' received · '+L.money(m.refunds)+' refunded'));
+        list.append(line);
+      }
+      if(r.methods.length)body.append(list);
+      refresh=setTimeout(()=>{if(run===generation&&!document.hidden)summary();},300000);
+    }catch(e){
+      if(run===generation)body.replaceChildren(hint(e.message));
+    }
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(!viewOnly()||!$('p-finance').classList.contains('on'))return;
+    if(document.hidden)clear();else summary();
+  });
   async function open(){
+    if(viewOnly())return summary();
     if(!active())return;
     clear();
     const run=generation;
@@ -344,5 +385,5 @@ window.StudioFinance=(()=>{
     };
     ui.show();
   }
-  return {open};
+  return {open,clear};
 })();
