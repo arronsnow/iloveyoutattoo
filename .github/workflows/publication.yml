@@ -1,0 +1,105 @@
+name: Publication review
+on:
+  push:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  review:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare media metadata reader
+        run: |
+          if ! command -v exiftool >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libimage-exiftool-perl
+          fi
+      - name: Inspect outgoing text, filenames, media and commit details
+        env:
+          FILTER: ${{ secrets.STUDIO_PUBLICATION_PATTERN }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, pathlib, re, subprocess, sys, tempfile
+
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+
+          def fail(scope):
+              sys.exit('Check publication guidelines for ' + scope + '.')
+
+          value = os.environ.get('FILTER')
+          if not value:
+              fail('repository configuration')
+          try:
+              pattern = re.compile(value, re.I)
+          except re.error:
+              fail('repository configuration')
+
+          def check(text, scope):
+              if pattern.search(text):
+                  fail(scope)
+
+          with open(os.environ['GITHUB_EVENT_PATH']) as f:
+              event = json.load(f)
+          pr = event.get('pull_request') or {}
+          check(os.environ['GITHUB_REF'], 'branch or tag name')
+          check(os.environ.get('GITHUB_HEAD_REF', ''), 'source branch name')
+          check((pr.get('title') or '') + '\n' + (pr.get('body') or ''), 'review text')
+          tip, base = os.environ['TIP'], os.environ.get('BASE')
+          if event.get('deleted'):
+              sys.exit(0)
+          if base and base != '0' * 40 and subprocess.call(
+              ['git','cat-file','-e',base+'^{commit}'],stderr=subprocess.DEVNULL) == 0:
+              commits = git('rev-list', base+'..'+tip).decode().split()
+          else:
+              commits = [row['id'] for row in event.get('commits', [])]
+          commits = list(dict.fromkeys([tip, *commits]))
+          media = tempfile.TemporaryDirectory()
+          folder = pathlib.Path(media.name)
+          seen = set()
+          previews = 0
+          for sha in commits:
+              check(git('show','-s','--format=fuller',sha).decode('utf-8','replace'), 'commit details')
+              tree = git('ls-tree','-r','-z',sha).split(b'\0')
+              for entry in filter(None,tree):
+                  info, path = entry.split(b'\t',1)
+                  check(path.decode('utf-8','replace'), 'a filename')
+                  _, kind, oid = info.split()
+                  if kind != b'blob' or oid in seen:
+                      continue
+                  seen.add(oid)
+                  data = git('cat-file','blob',oid)
+                  ext = path.lower().rsplit(b'.',1)[-1]
+                  if ext in (b'jpg', b'jpeg', b'png', b'webm', b'gif', b'webp', b'avif', b'mp4', b'heic'):
+                      (folder/(oid.decode()+'.'+ext.decode())).write_bytes(data)
+                      continue
+                  if b'\0' in data[:8192]:
+                      fail('unrecognized binary object '+oid[:10].decode())
+                  if (path.startswith(b'thumbs/') or b'/thumbs/' in path) and ext == b'json':
+                      for encoded in json.loads(data).values():
+                          if not encoded.startswith('data:image/webp;base64,'):
+                              fail('preview format')
+                          previews += 1
+                          (folder/(str(previews)+'.webp')).write_bytes(base64.b64decode(encoded.split(',',1)[1],validate=True))
+                      data = re.sub(rb'data:image/webp;base64,[A-Za-z0-9+/=]+',b'',data)
+                  if pattern.search(data.decode('utf-8','replace')):
+                      fail('content in '+sha[:10]+' object '+oid[:10].decode())
+          count = len(list(folder.iterdir()))
+          if count:
+              result = subprocess.run(['exiftool','-j','-a','-G1','-n',str(folder)],
+                stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+              if result.returncode or len(json.loads(result.stdout)) != count:
+                  fail('unreadable media metadata')
+              check(result.stdout.decode('utf-8','replace'), 'media metadata')
+          media.cleanup()
+          print('Reviewed',len(commits),'commit(s),',len(seen),'distinct files and',count,'media records.')
+          PY

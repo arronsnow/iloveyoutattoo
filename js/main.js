@@ -1,103 +1,153 @@
-/* I Love You Tattoo - Main JS */
-
-// ── NAV: darken on scroll ──
-const nav = document.getElementById('main-nav');
-if (nav) {
-  window.addEventListener('scroll', () => {
-    nav.style.background = window.scrollY > 40
-      ? 'rgba(10,5,0,0.99)'
-      : 'rgba(18,10,2,0.97)';
-  });
-}
-
-// ── NAV: hamburger toggle ──
-const hamburger = document.getElementById('nav-hamburger');
-const navLinks  = document.getElementById('nav-links');
-if (hamburger && navLinks) {
-  hamburger.addEventListener('click', () => {
-    navLinks.classList.toggle('open');
-  });
-}
-
-// ── HOURS: highlight today's row ──
-const days = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
-const today = days[new Date().getDay()];
-document.querySelectorAll('.hours-table tr').forEach(row => {
-  const dayCell = row.querySelector('td');
-  if (dayCell && dayCell.textContent.trim().toLowerCase() === today) {
-    row.classList.add('today');
+/* Public navigation and scrollable photo strips. */
+(() => {
+  const nav = document.getElementById('main-nav');
+  const hamburger = document.getElementById('nav-hamburger');
+  if (!nav || !hamburger) return;
+  const controls = [...nav.querySelectorAll('button[aria-controls]')];
+  function toggle(button, open) {
+    const panel = document.getElementById(button.getAttribute('aria-controls'));
+    button.setAttribute('aria-expanded', String(open));
+    if (button === hamburger) panel.classList.toggle('open', open);
+    else panel.hidden = !open;
   }
-});
-
-// ── SCROLL REVEAL ──
-// NB: reveal the reviews slider as a whole, never .review-card - the
-// off-screen slides sit inside an overflow:hidden track, so they'd never
-// intersect and would stay stuck at opacity 0 when you slide to them.
-const revealEls = document.querySelectorAll('.section-title, .trust-item, .reviews-slider, .value-card, .showcase-item');
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.style.opacity = '1';
-        e.target.style.transform = 'translateY(0)';
-        observer.unobserve(e.target);
+  function close() { controls.forEach(b => toggle(b, false)); }
+  for (const button of controls) {
+    button.onclick = () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      for (const b of controls) {
+        if (b === hamburger && button.closest('#nav-links')) continue;
+        toggle(b, b === button && open);
       }
-    });
-  }, { threshold: 0.1 });
-  revealEls.forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(18px)';
-    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-    observer.observe(el);
-  });
-}
-/* ─────────────────────────────────────────
-   RANDOM SHOWCASE (home)
-   Each tile shows a random piece from that artist, reshuffled on every
-   visit, so the homepage looks different each time. Every artist keeps
-   exactly one tile so nobody is ever left off.
-
-   Ranges come from data-lo/data-hi on each <img>. Gallery files are
-   numbered contiguously, so any index in range resolves. If you add
-   photos, bump data-hi on that tile in index.html.
-   ───────────────────────────────────────── */
-(function () {
-  const grid = document.getElementById('showcase-grid');
-  if (!grid) return;
-
-  const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-
-  grid.querySelectorAll('img[data-folder]').forEach(img => {
-    const lo = parseInt(img.dataset.lo, 10);
-    const hi = parseInt(img.dataset.hi, 10);
-    if (!Number.isFinite(lo) || !Number.isFinite(hi)) return;
-    const n = String(randInt(lo, hi)).padStart(3, '0');
-    img.src = `images/tattoo galleries/${img.dataset.folder}/${img.dataset.prefix}_${n}.jpg`;
-  });
-
-  // Shuffle tile order too - the grid is uniform squares, so position
-  // carries no meaning and varying it keeps the section feeling alive.
-  const tiles = Array.from(grid.children);
-  for (let i = tiles.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    };
   }
-  tiles.forEach(t => grid.appendChild(t));
+  document.addEventListener('click', e => {
+    if (!nav.contains(e.target) || e.target.closest('a')) close();
+  });
+  document.addEventListener('focusin', e => {
+    if (!nav.contains(e.target)) close();
+    else for (const b of controls) {
+      if (b !== hamburger && !b.parentElement.contains(e.target)) toggle(b, false);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = controls.filter(b => b.getAttribute('aria-expanded') === 'true').pop();
+    if (open) { toggle(open, false); open.focus(); }
+  });
+  matchMedia('(max-width: 1050px)').addEventListener('change', close);
 })();
 
+for (const arrows of document.querySelectorAll('.rail-arrows')) {
+  const [prev, next] = arrows.children;
+  const strip = document.getElementById(next.getAttribute('aria-controls'));
+  function refresh() {
+    const max = strip.scrollWidth - strip.clientWidth;
+    prev.disabled = strip.scrollLeft <= 1;
+    next.disabled = strip.scrollLeft >= max - 1;
+    arrows.hidden = max <= 1;
+  }
+  function page(direction) {
+    const tile = strip.querySelector(':scope > :not([hidden])');
+    if (!tile) return;
+    const width = tile.offsetWidth + parseFloat(getComputedStyle(strip).columnGap);
+    strip.scrollBy({left: direction * width * Math.max(1, Math.floor((strip.clientWidth + 1) / width))});
+  }
+  prev.onclick = () => page(-1);
+  next.onclick = () => page(1);
+  strip.addEventListener('scroll', refresh, {passive:true});
+  new ResizeObserver(refresh).observe(strip);
+  new MutationObserver(refresh).observe(strip, {childList:true, subtree:true, attributes:true, attributeFilter:['hidden']});
+  refresh();
+}
 
-/* ─────────────────────────────────────────
-   REVIEWS SLIDER (home)
+// Both home images follow the owner's shop gallery, including preview drafts.
+if (document.querySelector('.front-cover, #studio-scene') && window.Studio) {
+  Promise.all([window.studioSite, Studio.gallery('shop').catch(() => [])]).then(([site, photos]) => {
+    const cover = Studio.coverPhoto(site || {}, photos);
+    const fallback = Studio.coverPhoto({}, []);
+    function show(img, photo) {
+      if (!img) return;
+      img.onerror = () => { img.onerror = null; img.src = fallback.src; img.alt = fallback.caption; };
+      if(img.id==='studio-scene')window.StudioThumb(img,photo);
+      else if(img.getAttribute('src')!==photo.src)img.src = photo.src;
+      img.alt = photo.caption || 'Inside I Love You Tattoo';
+    }
+    show(document.querySelector('.team-picture img'), cover);
+    show(document.getElementById('studio-scene'), photos.find(p => p.src !== cover.src) || fallback);
+  });
+}
 
-   Reads data/reviews.json so the list can grow to all 68 Google
-   reviews without touching markup. Falls back to whatever cards are
-   already in the HTML if the file is missing or fails to load, so the
-   section never renders empty.
+// Artist links, booking roster and Fresh Ink share the team page's data.
+if (window.Studio) {
+  window.studioArtists = Studio.read('artists').then(list =>
+    list.filter(a => a.name && Studio.id(a.slug)));
+  window.studioArtists.then(async artists => {
+    const menu = document.querySelector('.nav-dropdown-menu-inner');
+    if (menu && artists.length) {
+      menu.replaceChildren(...artists.map(a => {
+        const link = document.createElement('a');
+        link.href = '/team/#' + a.slug;
+        link.textContent = a.name;
+        return link;
+      }));
+    }
+    document.querySelectorAll('[data-roster-count]').forEach(n => n.textContent = artists.length);
+    document.querySelectorAll('[data-roster]').forEach(n => n.textContent = artists.map(a => a.name).join(', '));
 
-   Supports per-review avatars and attached photos - Google's public
-   API provides neither, so those fields only populate if the data
-   comes from a source that has them (see README).
-   ───────────────────────────────────────── */
+    const reminder = document.getElementById('consult-artist');
+    if (reminder) {
+      const update = () => {
+        const artist = artists.find(a => location.hash === '#artist-' + a.slug);
+        reminder.hidden = !artist;
+        reminder.textContent = artist ? 'Prefer ' + artist.name + '? Include their name in your request below.' : '';
+      };
+      update();
+      window.addEventListener('hashchange', update);
+    }
+    const grid = document.getElementById('showcase-grid');
+    if (!grid) return;
+    const status = document.getElementById('work-status');
+    let pending = artists.length;
+    function updateStatus() {
+      status.hidden = !!grid.querySelector('.showcase-item:not([hidden])');
+      if (!pending) status.textContent = 'Visit the artist profiles for more work.';
+    }
+    updateStatus();
+    // Append the tiles in admin order, regardless of network timing.
+    for (const a of Studio.homeOrder(artists, await window.studioSite || {})) {
+      const tile = document.createElement('a');
+      tile.className = 'showcase-item';
+      tile.hidden = true;
+      grid.append(tile);
+      Studio.gallery(a.gallery || a.slug).then(photos => {
+        const latest = Studio.featured(a, photos);
+        if (!latest) return tile.remove();
+        const url = Studio.instagram(latest.instagram);
+        tile.href = url || '/portfolio/#piece-' + encodeURIComponent(latest.src);
+        if (url) {
+          tile.target = '_blank';
+          tile.rel = 'noopener noreferrer';
+          tile.setAttribute('aria-label', a.name + ' on Instagram (new tab)');
+        }
+        const img = new Image();
+        img.alt = (latest.title || 'Work') + ' by ' + a.name;
+        img.loading = 'lazy';
+        img.onerror = () => { tile.remove(); updateStatus(); };
+        window.StudioThumb(img,latest);
+        const label = document.createElement('span');
+        label.className = 'showcase-label';
+        label.textContent = a.name;
+        tile.append(img, label);
+        tile.hidden = false;
+      }).catch(() => tile.remove()).finally(() => { pending--; updateStatus(); });
+    }
+  }).catch(() => {
+    const status = document.getElementById('work-status');
+    if (status) status.textContent = 'Unable to load recent work. Try again later.';
+  });
+}
+
+// Only show testimonials after the studio adds them.
 (function () {
   var root  = document.getElementById('reviews-slider');
   var track = document.getElementById('reviews-track');
@@ -117,7 +167,7 @@ if ('IntersectionObserver' in window) {
   }
 
   function stars(n) {
-    n = Math.max(0, Math.min(5, Math.round(n || 5)));
+    n = Math.max(0, Math.min(5, Math.round(n)));
     return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
   }
 
@@ -134,11 +184,13 @@ if ('IntersectionObserver' in window) {
 
   /* ── build slides from JSON ── */
   function render(data) {
-    var list = (data && data.reviews) || [];
+    var list = (data.reviews || []).filter(r => r && typeof r.text === 'string' && r.text.trim());
     if (!list.length) return false;
 
+    root.hidden = false;
     track.innerHTML = list.map(function (r) {
-      var rating = r.rating || 5;
+      var rating = Number(r.rating);
+      var hasRating = Number.isInteger(rating) && rating >= 1 && rating <= 5;
 
       var avatar = r.avatar
         ? '<img class="review-avatar" src="' + esc(r.avatar) + '" alt="" loading="lazy">'
@@ -151,18 +203,18 @@ if ('IntersectionObserver' in window) {
           }).join('') + '</div>'
         : '';
 
-      var srcLabel = esc(data.source || 'Google') + ' review';
-      var link = r.url
+      var srcLabel = esc(r.source || data.source || 'Google') + ' review';
+      var link = Studio.link(r.url)
         ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + srcLabel + '</a>'
         : srcLabel;
 
       return '<div class="review-card" role="group" aria-roledescription="slide">' +
         '<div class="review-head">' + avatar +
-          '<div class="stars" aria-label="' + rating + ' out of 5 stars">' + stars(rating) + '</div>' +
+          (hasRating ? '<div class="stars" aria-label="' + rating + ' out of 5 stars">' + stars(rating) + '</div>' : '') +
         '</div>' +
         '<p class="review-text">&ldquo;' + esc(r.text || '') + '&rdquo;</p>' +
         photos +
-        '<div class="review-author">' + esc(r.author || 'Anonymous') + '</div>' +
+        '<div class="review-author">' + esc(r.author || r.name || 'Anonymous') + '</div>' +
         '<div class="review-source">' + link + '</div>' +
         (when(r.date) ? '<div class="review-date">' + esc(when(r.date)) + '</div>' : '') +
       '</div>';
@@ -173,15 +225,18 @@ if ('IntersectionObserver' in window) {
       img.addEventListener('error', function () { img.style.display = 'none'; });
     });
 
-    // honest count + a way through to the rest
-    var foot = document.createElement('div');
-    foot.className = 'reviews-foot';
-    var total = data.totalCount || list.length;
-    var shown = list.length;
-    foot.innerHTML = (shown < total ? 'Showing ' + shown + ' of ' + total + ' reviews · ' : total + ' reviews · ') +
-      '<a href="' + esc(data.profileUrl || data.reviewUrl || '#') +
-      '" target="_blank" rel="noopener">Read them all on Google →</a>';
-    root.appendChild(foot);
+    const profile = Studio.link(data.profileUrl);
+    if (profile) {
+      const foot = document.createElement('div');
+      const link = document.createElement('a');
+      link.href = profile;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Read more on Google →';
+      foot.className = 'reviews-foot';
+      foot.append(link);
+      root.append(foot);
+    }
 
     wirePhotos();
     return true;
@@ -225,7 +280,7 @@ if ('IntersectionObserver' in window) {
       return;
     }
 
-    // 68 dots would be unusable - switch to a counter past MAX_DOTS
+    // Switch to a counter for larger collections.
     var useDots = slides.length <= MAX_DOTS;
     dotsBox.hidden = !useDots;
     counter.hidden = useDots;
@@ -292,19 +347,8 @@ if ('IntersectionObserver' in window) {
   function stop()  { clearInterval(timer); timer = null; }
   function restart() { stop(); start(); }
 
-  /* ── load, then build ──
-     If the fetch fails (offline, file://, missing file) the cards already
-     in the HTML stay put and the slider still works. */
-  // Guarded: if fetch is missing or throws outright, still run setup so the
-  // hardcoded cards remain a working slider rather than a dead section.
-  try {
-    if (typeof fetch !== 'function') throw new Error('no fetch');
-    fetch('data/reviews.json', { cache: 'no-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { if (data) { render(data); } })
-      .catch(function () { /* keep the fallback markup */ })
-      .then(setup, setup);
-  } catch (e) {
-    setup();
-  }
+  fetch('/data/reviews.json', {cache:'no-cache'})
+    .then(r => r.ok ? r.json() : null)
+    .then(data => { if (data && render(data)) setup(); })
+    .catch(() => { root.hidden = true; });
 })();

@@ -12,3 +12,5 @@
    downloads changed files instead of publishing them.
    ───────────────────────────────────────── */
 window.ILY_ADMIN_API = 'https://iloveyou-tattoo-admin.iloveyoutattoo.workers.dev';
+// This Pages deployment uses the existing staff service for uploads and content.
+window.ILY_PAGES_EDITS = true;

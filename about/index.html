@@ -3,9 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Visit I Love You Tattoo in Maryville, Tennessee. See the studio, meet the team and explore photos from the shop.">
+  <link rel="canonical" href="https://iloveyou.tattoo/about/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="I Love You Tattoo">
+  <meta property="og:title" content="The Shop | I Love You Tattoo">
+  <meta property="og:description" content="Visit I Love You Tattoo in Maryville, Tennessee. See the studio, meet the team and explore photos from the shop.">
+  <meta property="og:url" content="https://iloveyou.tattoo/about/">
+  <meta property="og:image" content="https://iloveyou.tattoo/images/hero-team.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <title>The Shop | I Love You Tattoo</title>
-  <link rel="stylesheet" href="/css/main.css">
-  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/main.css?v=20261215a">
+  <script src="/js/theme.js?v=20261215a"></script>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     .shop-video-hero {
@@ -91,37 +100,6 @@
       transition: transform 0.4s ease;
     }
     .shop-gallery-item:hover img { transform: scale(1.06); }
-    .lightbox {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0,0,0,0.92); z-index: 9999;
-      align-items: center; justify-content: center;
-    }
-    .lightbox.active { display: flex; }
-    .lightbox-img { max-width: 90vw; max-height: 90vh; object-fit: contain; }
-    .lb-close {
-      position: absolute; top: 24px; right: 32px;
-      display: flex; align-items: center; justify-content: center;
-      width: 44px; height: 44px; line-height: 1;
-      font-size: 32px; color: var(--muted);
-      cursor: pointer; background: none; border: none;
-    }
-    .lb-close:hover { color: var(--cream); }
-    .lb-prev, .lb-next {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      font-size: 36px; color: var(--muted);
-      cursor: pointer; background: none; border: none; padding: 20px;
-    }
-    .lb-prev { left: 8px; }
-    .lb-next { right: 8px; }
-    .lb-prev:hover, .lb-next:hover { color: var(--gold-lt); }
-
-    /* ─────────────────────────────────────────
-       RESPONSIVE
-       This page had no breakpoints at all, so on a phone the two-column
-       layout held: 80px of padding each side left ~196px of text, the
-       logo panel collapsed to 29px, and the gallery stayed at 5 columns
-       of 74px thumbnails.
-       ───────────────────────────────────────── */
     @media (max-width: 1100px) {
       .shop-video-content { padding: 0 48px; }
       .shop-video-content .page-hero-title { font-size: 48px; }
@@ -168,59 +146,50 @@
 
       .shop-gallery-header { padding: 30px 20px 16px; }
       .shop-gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 3px; }
-      .lb-prev, .lb-next { padding: 10px; font-size: 28px; }
-      .lb-close { top: 14px; right: 18px; }
     }
   </style>
+  <link rel="stylesheet" href="/css/public.css?v=20261215a">
+  <link rel="stylesheet" href="/css/visit.css?v=20261215a">
 </head>
-<body>
-
-  <nav id="main-nav">
-    <div class="nav-logo"><a href="/"><img src="/images/logo.png" alt="I Love You Tattoo"></a></div>
-    <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+<body class="public-site page-about">
+  <a class="jump-content" href="#content">Skip to content</a>
+  <nav id="main-nav" aria-label="Main">
+    <a href="/" class="wordmark"><img src="/images/logo-transparent.png" alt="" width="44" height="58"><span data-site="name">I Love You Tattoo</span></a>
+    <button class="nav-hamburger" id="nav-hamburger" aria-label="Menu" aria-controls="nav-links" aria-expanded="false"><span></span><span></span><span></span></button>
     <div class="nav-links" id="nav-links">
-      <a href="/">Home</a>
-      <div class="nav-dropdown">
-        <a href="/team/" class="nav-dropdown-trigger">The Team ▾</a>
-        <div class="nav-dropdown-menu">
-          <div class="nav-dropdown-menu-inner">
-            <a href="/team/#jenni">Jenni</a>
-            <a href="/team/#cory">Cory</a>
-            <a href="/team/#skylar">Skylar</a>
-            <a href="/team/#millie">Millie</a>
-            <a href="/team/#gia">Gia</a>
-            <a href="/team/#remy">Remy</a>
-            <a href="/team/#eathan">Eathan</a>
-            <a href="/team/#zoie">Zoie</a>
-          </div>
-        </div>
+      <a class="home-link" href="/">Home</a>
+      <a href="/portfolio/">Portfolio</a>
+      <div class="artist-menu">
+        <a href="/team/">Artists</a>
+        <button class="menu-caret" aria-label="Choose an artist" aria-expanded="false" aria-controls="artist-pop"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div id="artist-pop" class="pop-menu nav-dropdown-menu-inner" hidden><a href="/team/">All artists</a></div>
       </div>
-      <a href="/about/" class="active">The Shop</a>
-      <a href="/guests/">Guest Artists</a>
+      <a href="/piercing/">Body piercing</a>
+      <a href="/about/" aria-current="page">The shop</a>
+      <a href="/guests/">Guest artists</a>
       <a href="/events/">Events</a>
       <a href="/aftercare/">Aftercare</a>
       <a href="/store/">Store</a>
     </div>
-    <div class="nav-right">
-      <a data-site-href="social.instagram" href="https://instagram.com/iloveyou.tattoo" target="_blank" class="nav-social" aria-label="Instagram">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
-      </a>
-      <a data-site-href="social.facebook" href="http://facebook.com/143tattoo" target="_blank" class="nav-social" aria-label="Facebook">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-      </a>
-      <a href="/booking/" class="nav-book">Consult</a>
+    <div class="consult-menu">
+      <button class="nav-book" aria-expanded="false" aria-controls="consult-pop">Book a consult <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+      <div class="pop-menu" id="consult-pop" hidden>
+        <a href="/booking/">Tattoo consult <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+        <a href="/piercingbooking/">Piercing consult <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+      </div>
     </div>
   </nav>
 
+  <main id="content" tabindex="-1">
   <div class="shop-video-hero">
     <video autoplay muted loop playsinline class="shop-video">
       <source src="/images/shop-video.webm" type="video/webm">
     </video>
     <div class="shop-video-overlay">
       <div class="shop-video-content">
-        <div class="page-hero-eyebrow">Est. 2021 · Maryville, Tennessee</div>
+        <div class="page-hero-eyebrow">Est. <span data-site="established">2021</span> · <span data-site="address.locality">Maryville, TN</span></div>
         <h1 class="page-hero-title">The <em>Shop</em></h1>
-        <p class="page-hero-sub">143 Cherokee Heights Drive · Maryville, TN 37801</p>
+        <p class="page-hero-sub"><a href="https://www.google.com/maps/search/?api=1&amp;query=143+Cherokee+Heights+Drive+Maryville+TN+37801" data-site-href="mapHref" target="_blank" rel="noopener"><span data-site="address.street">143 Cherokee Heights Drive</span><br><span data-site="address.cityState">Maryville, TN 37801</span></a></p>
       </div>
     </div>
   </div>
@@ -251,84 +220,40 @@
     <div class="shop-gallery-grid" id="shop-grid"></div>
   </div>
 
-  <div class="lightbox" id="lightbox">
-    <button class="lb-close" id="lb-close">✕</button>
-    <button class="lb-prev" id="lb-prev">‹</button>
-    <img class="lightbox-img" id="lb-img" src="" alt="">
-    <button class="lb-next" id="lb-next">›</button>
+  <div class="studio-more">
+    <span id="shop-count" role="status">Loading photos…</span>
+    <button type="button" class="btn-outline" id="shop-more" hidden>Show more photos</button>
   </div>
+  </main>
 
-  <div class="bottom-bar">
-    <span>© 2025 I Love You Tattoo · Est. 2021 · Maryville, TN · 143 Cherokee Heights Drive</span>
-    <span><span data-site="phone">(865) 724-1322</span> · <a data-site-href="emailHref" href="mailto:iloveyoutattoo143@gmail.com"><span data-site="email">iloveyoutattoo143@gmail.com</span></a></span>
-    <a class="staff-cog" href="/admin/" aria-label="Staff sign in" title="Staff sign in">
+  <footer class="studio-footer">
+    <div class="footer-row">
+      <div><a href="/" class="wordmark"><img src="/images/logo-transparent.png" alt="" width="44" height="58"><span data-site="name">I Love You Tattoo</span></a>
+        <div class="follow-links"><a data-site-href="social.instagram" href="https://instagram.com/iloveyou.tattoo" target="_blank" rel="noopener">Instagram</a>
+        <a data-site-href="social.facebook" href="https://facebook.com/143tattoo" target="_blank" rel="noopener">Facebook</a></div>
+      </div>
+      <div><h2>Visit the shop</h2><a href="https://www.google.com/maps/search/?api=1&amp;query=143+Cherokee+Heights+Drive+Maryville+TN+37801" data-site-href="mapHref" target="_blank" rel="noopener"><span data-site="address.street">143 Cherokee Heights Drive</span><br><span data-site="address.cityState">Maryville, TN 37801</span></a></div>
+      <div><h2>Walk-in hours</h2><span data-site="walkIns">Tuesday – Saturday, 12pm – 7pm</span><p data-site="appointmentNote">Appointments can be arranged outside walk-in hours. Walk-ins depend on artist availability.</p></div>
+      <div><h2>Get in touch</h2><a data-site-href="phoneHref" href="tel:8657241322"><span data-site="phone">(865) 724-1322</span></a><br><a data-site-href="emailHref" href="mailto:iloveyoutattoo143@gmail.com"><span data-site="email">iloveyoutattoo143@gmail.com</span></a></div>
+    </div>
+    <div class="colophon">
+      <span>© <span data-site="name">I Love You Tattoo</span> · Est. <span data-site="established">2021</span></span>
+      <a href="/portfolio/">Portfolio</a><a href="/flash/">Flash</a><a href="/team/">Artists</a><a href="/piercing/">Body piercing</a><a href="/booking/">Tattoo consult</a><a href="/piercingbooking/">Piercing consult</a><a href="/aftercare/">Aftercare</a>
+      <a class="staff-cog" href="/admin/" aria-label="Staff sign in" title="Staff sign in">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.48.48 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.47.47 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
     </a>
-  </div>
+    </div>
+  </footer>
 
-  <script src="/js/site.js"></script>
-  <script src="/js/main.js"></script>
-  <script>
-    /* Shop photos come from data/galleries/shop.json, maintained by the
-       admin, so adding one is a data change rather than a code change.
-       The set is shuffled and sliced so the wall looks different on each
-       visit rather than always showing the same photos. */
-    var SHOW = 40;
-    var imgs = [];
-    var grid = document.getElementById('shop-grid');
-
-    fetch('/data/galleries/shop.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (doc) {
-        var pool = (doc.photos || []).map(function (ph) {
-          return typeof ph === 'string' ? ph : ph.src;
-        });
-        for (var i = pool.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var swap = pool[i]; pool[i] = pool[j]; pool[j] = swap;
-        }
-        imgs = pool.slice(0, SHOW);
-
-        imgs.forEach(function (src, idx) {
-          var item = document.createElement('div');
-          item.className = 'shop-gallery-item';
-          var img = document.createElement('img');
-          img.src = src;
-          img.loading = 'lazy';
-          img.alt = 'Shop photo';
-          img.onerror = function () { item.style.display = 'none'; };
-          item.appendChild(img);
-          item.addEventListener('click', function () { openLb(idx); });
-          grid.appendChild(item);
-        });
-      })
-      .catch(function (err) {
-        if (window.console) console.error('shop gallery:', err);
-      });
-
-    var current = 0;
-    var lb = document.getElementById('lightbox');
-    var lbImg = document.getElementById('lb-img');
-
-    function openLb(idx) {
-      current = idx;
-      lbImg.src = imgs[current];
-      lb.classList.add('active');
-    }
-    function closeLb() { lb.classList.remove('active'); }
-    function prevLb() { current = (current - 1 + imgs.length) % imgs.length; lbImg.src = imgs[current]; }
-    function nextLb() { current = (current + 1) % imgs.length; lbImg.src = imgs[current]; }
-
-    document.getElementById('lb-close').addEventListener('click', closeLb);
-    document.getElementById('lb-prev').addEventListener('click', prevLb);
-    document.getElementById('lb-next').addEventListener('click', nextLb);
-    lb.addEventListener('click', function(e) { if (e.target === lb) closeLb(); });
-    document.addEventListener('keydown', function(e) {
-      if (!lb.classList.contains('active')) return;
-      if (e.key === 'Escape') closeLb();
-      if (e.key === 'ArrowLeft') prevLb();
-      if (e.key === 'ArrowRight') nextLb();
-    });
-  </script>
+  <script src="/js/connections.js?v=20261215a"></script>
+  <script src="/js/site.js?v=20261215a"></script>
+  <script src="/js/admin-config.js?v=20261215a"></script>
+  <script src="/js/analytics.js?v=20261215a"></script>
+  <script src="/js/content.js?v=20261215a"></script>
+  <script src="/js/discovery.js?v=20261215a"></script>
+  <script src="/js/thumbs.js?v=20261215a"></script>
+  <script src="/js/visit.js?v=20261215a"></script>
+  <script src="/js/main.js?v=20261215a"></script>
+  <script src="/js/studio.js?v=20261215a"></script>
 </body>
 </html>

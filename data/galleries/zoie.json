@@ -2,11 +2,35 @@
   "id": "zoie",
   "title": "Zoie's work",
   "photos": [
-    "/images/tattoo galleries/zoie tattoo/zoietattoo_002.jpg",
-    "/images/tattoo galleries/zoie tattoo/zoietattoo_003.jpg",
-    "/images/tattoo galleries/zoie tattoo/zoietattoo_004.jpg",
-    "/images/tattoo galleries/zoie tattoo/zoietattoo_005.jpg",
-    "/images/tattoo galleries/zoie tattoo/zoietattoo_006.jpg",
-    "/images/tattoo galleries/zoie tattoo/zoietattoo_007.jpg"
+    {
+      "src": "/images/tattoo galleries/zoie tattoo/zoietattoo_002.jpg",
+      "title": "Little turtle",
+      "tags": "Black & gray, Animals, Tiny tattoos",
+      "spotlight": 15
+    },
+    {
+      "src": "/images/tattoo galleries/zoie tattoo/zoietattoo_003.jpg",
+      "tags": "Black & gray, Tiny tattoos, Animals"
+    },
+    {
+      "src": "/images/tattoo galleries/zoie tattoo/zoietattoo_004.jpg",
+      "tags": "Black & gray, Tiny tattoos"
+    },
+    {
+      "src": "/images/tattoo galleries/zoie tattoo/zoietattoo_005.jpg",
+      "tags": "Black & gray, Illustrations"
+    },
+    {
+      "src": "/images/tattoo galleries/zoie tattoo/zoietattoo_006.jpg",
+      "title": "Love letter",
+      "tags": "Black & gray, Tiny tattoos",
+      "spotlight": 5
+    },
+    {
+      "src": "/images/tattoo galleries/zoie tattoo/zoietattoo_007.jpg",
+      "title": "Tiny ice cream cone",
+      "tags": "Black & gray, Tiny tattoos",
+      "spotlight": 23
+    }
   ]
 }

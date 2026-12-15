@@ -2,7 +2,10 @@
   "_comment": "Single source of truth for shop details. Edited in the admin; rendered by js/site.js into any element carrying a data-site attribute.",
   "name": "I Love You Tattoo",
   "established": "2021",
-  "tagline": "CRAFT + CARE\nSINCE 2021",
+  "headline": "Tattoos made",
+  "secondLine": "with love.",
+  "shopStory": "Jenni opened I Love You Tattoo in 2021 with a place in mind where artists could learn from one another. That’s why we host visiting artists and invite our neighbors in to paint and draw on art nights.\n\nCome by with a sketch, a reference photo, or just an idea. We’ll sit down with you and find the right artist for it.",
+  "tagline": "CRAFT + CARE\nmade for forever",
   "address": {
     "street": "143 Cherokee Heights Drive",
     "city": "Maryville",
@@ -19,9 +22,10 @@
   "hours": [
     {
       "day": "Monday",
-      "open": "by appointment",
-      "close": "by appointment",
-      "closed": false
+      "open": "",
+      "close": "",
+      "closed": false,
+      "appointmentOnly": true
     },
     {
       "day": "Tuesday",
@@ -55,9 +59,18 @@
     },
     {
       "day": "Sunday",
-      "open": "by appointment",
-      "close": "by appointment",
-      "closed": false
+      "open": "",
+      "close": "",
+      "closed": false,
+      "appointmentOnly": true
     }
-  ]
+  ],
+  "appointmentNote": "Appointments can be arranged outside walk-in hours. Walk-ins depend on artist availability.",
+  "guestForm": "https://www.jotform.com/app/251847711631154",
+  "tattooForm": "https://www.jotform.com/app/251847711631154",
+  "piercingForm": "https://form.jotform.com/250787022365155",
+  "analytics": {
+    "enabled": false,
+    "measurementId": ""
+  }
 }

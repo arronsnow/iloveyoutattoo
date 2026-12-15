@@ -3,3 +3,5 @@ Allow: /
 
 # Staff tools - keep out of search results
 Disallow: /admin/
+
+Sitemap: https://iloveyou.tattoo/sitemap.xml

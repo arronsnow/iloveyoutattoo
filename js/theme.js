@@ -1,3 +1,39 @@
+/* Public pages embedded by the signed-in owner can render the editor's
+   current content. Direct visits always read published data. */
+(() => {
+  if (window === window.parent || !new URLSearchParams(location.search).has('studio-preview')) return;
+  let snapshot;
+  try {
+    if (parent.location.origin !== location.origin ||
+        parent.document.getElementById('preview-frame')?.contentWindow !== window) return;
+    snapshot = parent.ILYPreview;
+  } catch { return; }
+  if (!snapshot) return;
+  window.ILYDraftView=true;
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+    const key = url.pathname.slice(1);
+    if (url.origin === location.origin && Object.hasOwn(snapshot.docs,key)) {
+      return Promise.resolve(Response.json(snapshot.docs[key]));
+    }
+    return nativeFetch(input,init);
+  };
+  const image = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+  Object.defineProperty(HTMLImageElement.prototype, 'src', { ...image, set(src) {
+    image.set.call(this,snapshot.images[src] || src);
+  }});
+  document.addEventListener('click',e => {
+    const a=e.target.closest('a');
+    if(!a)return;
+    e.preventDefault();
+    const url = new URL(a.href);
+    if(url.origin !== location.origin || url.pathname==='/tattoobooking/' || url.pathname.startsWith('/admin')) return;
+    url.searchParams.set('studio-preview','1');
+    location.href=url.href;
+  },true);
+  window.ILYTPreview=true;
+})();
 /* ─────────────────────────────────────────
    I Love You Tattoo - Theme runtime
 
